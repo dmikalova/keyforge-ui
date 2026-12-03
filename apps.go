@@ -1,0 +1,120 @@
+package kfui
+
+// Group is a group of apps on the landing page.
+type Group string
+
+// The groups, in landing page order.
+const (
+	GroupLearn     Group = "Learn"
+	GroupTools     Group = "Tools"
+	GroupMiniGames Group = "Mini games"
+)
+
+// Groups lists the groups in landing page order.
+var Groups = []Group{GroupLearn, GroupTools, GroupMiniGames}
+
+// App is one site of keyforge.cards.
+type App struct {
+	// ID is the key of the app, such as "gallery".
+	ID string
+	// Name is the page name in the header, such as "Cards".
+	Name string
+	// Host is the host of the site, such as "gallery.keyforge.cards".
+	Host string
+	// Repo is the name of the source repository, such as
+	// "keyforge-gallery".
+	Repo string
+	// Description is one line about the app, for the landing page.
+	Description string
+	// Group is the group of the app on the landing page. The landing page
+	// itself has none.
+	Group Group
+}
+
+// The app IDs.
+const (
+	Landing   = "landing"
+	Learn     = "learn"
+	Decks     = "decks"
+	Gallery   = "gallery"
+	Amasser   = "amasser"
+	KeyFordle = "keyfordle"
+	Chains    = "chains"
+	Bingo     = "bingo"
+)
+
+// Apps are the sites, in landing page order.
+var Apps = []App{
+	{
+		ID: Landing, Name: "keyforge.cards", Host: "keyforge.cards", Repo: "keyforge.cards",
+		Description: "KeyForge tools by David Mikalova",
+	},
+	{
+		ID: Learn, Name: "Learn", Host: "learn.keyforge.cards", Repo: "keyforge-learn",
+		Description: "Learn to play KeyForge, then search the rules as you play",
+		Group:       GroupLearn,
+	},
+	{
+		ID: Decks, Name: "Decks", Host: "decks.keyforge.cards", Repo: "keyforge-decks",
+		Description: "Search KeyForge decks by the cards in them",
+		Group:       GroupTools,
+	},
+	{
+		ID: Gallery, Name: "Cards", Host: "gallery.keyforge.cards", Repo: "keyforge-gallery",
+		Description: "Search every KeyForge card by house, set, and text",
+		Group:       GroupTools,
+	},
+	{
+		ID: Amasser, Name: "Amasser", Host: "amasser.keyforge.cards", Repo: "keyforge-amasser",
+		Description: "Sync your decks from Master Vault to DoK and TCO",
+		Group:       GroupTools,
+	},
+	{
+		ID: KeyFordle, Name: "KeyFordle", Host: "keyfordle.keyforge.cards", Repo: "keyforge-wordle",
+		Description: "Guess the KeyForge card of the day",
+		Group:       GroupMiniGames,
+	},
+	{
+		ID: Chains, Name: "Chains", Host: "chains.keyforge.cards", Repo: "keyforge-chains",
+		Description: "Sort 16 KeyForge cards into 4 groups, daily",
+		Group:       GroupMiniGames,
+	},
+	{
+		ID: Bingo, Name: "Bingo", Host: "bingo.keyforge.cards", Repo: "keyforge-bingo",
+		Description: "Weekly KeyForge bingo to play and track on your phone",
+		Group:       GroupMiniGames,
+	},
+}
+
+// URL returns the home page of the app.
+func (a App) URL() string { return "https://" + a.Host }
+
+// Origin returns the scheme and host of the app, without a slash.
+func (a App) Origin() string { return "https://" + a.Host }
+
+// SourceURL returns the source repository of the app.
+func (a App) SourceURL() string { return "https://github.com/dmikalova/" + a.Repo }
+
+// AppByID returns the app with the ID.
+func AppByID(id string) (App, bool) {
+	for _, a := range Apps {
+		if a.ID == id {
+			return a, true
+		}
+	}
+
+	return App{}, false
+}
+
+// InGroup returns the apps of a group, in landing page order.
+func InGroup(g Group) []App {
+	var out []App
+
+	for _, a := range Apps {
+		if a.Group == g {
+			out = append(out, a)
+		}
+	}
+
+	return out
+}

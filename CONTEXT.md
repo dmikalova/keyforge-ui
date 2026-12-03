@@ -1,0 +1,11 @@
+# Context
+
+| Term       | Meaning                                                                          |
+| ---------- | -------------------------------------------------------------------------------- |
+| App        | One site of keyforge.cards, such as Cards (gallery) or KeyFordle.                |
+| Registry   | The list of apps: name, host, repository, description and group.                 |
+| Group      | A group of apps on the landing page: Learn, Tools or Mini games.                 |
+| House      | A KeyForge house. Each house has a theme, with colors from its card frame.       |
+| Sample     | A dev command that reads the house colors from regions of card images.           |
+| Mark       | The MKLV key. It is the favicon template and the icon at the left of the header. |
+| Disclaimer | The notice that KeyForge is the property of Ghost Galaxy.                        |

@@ -1,0 +1,81 @@
+package kfui
+
+import "github.com/dmikalova/mklv-ui/layout"
+
+// PublicBucket is the public bucket of the shared KeyForge files: the card
+// images, the icons, the art and the fonts.
+const PublicBucket = "https://storage.googleapis.com/mklv-keyforge-cards-public/"
+
+// Logo is the flat KeyForge logo in the header (keyforge-data
+// assets/art/logo, ADR 0010).
+var Logo = layout.Image{
+	Src:    PublicBucket + "images/art/logo/keyforge-flat.webp",
+	Alt:    "KeyForge",
+	Width:  816,
+	Height: 400,
+}
+
+// Disclaimer is the notice of the rights of Ghost Galaxy. Every site shows
+// it in its About dialog.
+const Disclaimer = "Unofficial fan site. KeyForge and its logos, key tokens, house " +
+	"symbols, card text and card images are the property of Ghost Galaxy. " +
+	"Ghost Galaxy does not endorse this site."
+
+// The standard credits. A site adds the credits of its own data.
+var (
+	// CreditMasterVault names the source of the card data and images.
+	CreditMasterVault = layout.Credit{
+		Text: "Card data and images: Master Vault, by Ghost Galaxy",
+		URL:  "https://www.keyforgegame.com",
+	}
+	// CreditEmoji names the emoji font.
+	CreditEmoji = layout.Credit{
+		Text: "Emoji: Noto Color Emoji, by Google (SIL Open Font License)",
+		URL:  "https://github.com/googlefonts/noto-emoji",
+	}
+	// CreditDatastar names the Datastar library.
+	CreditDatastar = layout.Credit{
+		Text: "Datastar, by Star Federation (MIT License)",
+		URL:  "https://github.com/starfederation/datastar",
+	}
+)
+
+// The cookies of the sites (project-standards ADR 0012).
+var (
+	// CookieTheme keeps the theme that the reader chose.
+	CookieTheme = layout.Entry{
+		Name:     ThemeCookie,
+		Purpose:  "the theme that you chose, for all the keyforge.cards sites",
+		Lifetime: "1 year",
+	}
+	// CookieThemeMode keeps the mode that the reader chose.
+	CookieThemeMode = layout.Entry{
+		Name:     ThemeCookie + "-mode",
+		Purpose:  "dark, light or system mode, as you chose",
+		Lifetime: "1 year",
+	}
+	// CookieTZ keeps the time zone of the reader, for a daily page.
+	CookieTZ = layout.Entry{
+		Name:     "tz",
+		Purpose:  "your time zone, to find your local day",
+		Lifetime: "1 year",
+	}
+)
+
+// Privacy statements.
+const (
+	// NoTracking closes each privacy section.
+	NoTracking = "This site does not track you. It sets no other cookies, " +
+		"and it loads no scripts, fonts or styles from other companies. " +
+		"No cookie is used to count or follow you."
+	// ServerLogs tells what the host keeps of each request.
+	ServerLogs = "The host keeps request logs, with the IP address of each " +
+		"request, for up to 30 days, to run and protect the site."
+	// ServerFeedback tells where a feedback message goes.
+	ServerFeedback = "A feedback message goes to the maintainer in a private " +
+		"Discord channel, with the address of the page."
+)
+
+// FeedbackHelp is the text above the feedback field.
+const FeedbackHelp = "Report a bug, a wrong card or an idea. The message goes " +
+	"to the maintainer of the site, with the address of this page."

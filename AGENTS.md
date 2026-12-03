@@ -1,0 +1,24 @@
+# keyforge-ui
+
+Conventions for this repository. The vocabulary is in
+[CONTEXT.md](CONTEXT.md).
+
+## Validation
+
+Run `mage ci:fix && mage ci:check` before you call work done. It must print
+`ALL GREEN`.
+
+## Rules
+
+- **Hold configuration, not components.** Put a component, a script or a
+  style in mklv-ui. Put only KeyForge values and texts here: themes, the
+  favicon template, the logo, the registry, the texts and the settings.
+- **Do not let the sites drift.** A site sets only what is its own: its
+  intro, its credits, its storage keys and its help. The rest comes from
+  `NewSite`.
+- **A theme never ships below the contrast minimums.** Do not skip
+  `TestThemesPassContrast`. Change the seed of a theme that fails.
+- **Keep the privacy section true.** Change the cookies and the privacy
+  texts in the same change as a new cookie, storage key or server data
+  (project-standards ADR 0012).
+- **Use "KeyFordle" with a capital F.**
