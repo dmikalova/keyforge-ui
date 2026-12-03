@@ -33,7 +33,8 @@ type Site struct {
 	// Server is what the server of the site keeps, in addition to the
 	// request logs and the feedback.
 	Server []string
-	// TZ tells that the site sets the tz cookie.
+	// TZ tells that the site sets the tz cookie. The pages then load the tz
+	// script of mklv-ui, with the cookie on Domain for every site.
 	TZ bool
 
 	// Feedback shows the feedback form. Turn it on only if the site serves
@@ -113,6 +114,8 @@ func NewSite(s Site) (*layout.Site, error) {
 		Styles:         s.Styles,
 		Scripts:        s.Scripts,
 		Datastar:       s.Datastar,
+		TZ:             s.TZ,
+		TZDomain:       tzDomain(s.TZ),
 		Feedback:       s.Feedback,
 		FeedbackHelp:   FeedbackHelp,
 		About: layout.About{
@@ -133,4 +136,14 @@ func NewSite(s Site) (*layout.Site, error) {
 		Random:    s.Random,
 		Shortcuts: s.Shortcuts,
 	}, nil
+}
+
+// tzDomain returns the domain of the tz cookie of a site with the cookie,
+// or "".
+func tzDomain(on bool) string {
+	if !on {
+		return ""
+	}
+
+	return Domain
 }
