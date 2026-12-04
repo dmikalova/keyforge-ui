@@ -12,3 +12,4 @@
 | Preview    | The link preview image of an app (1200×630), from the mklv-ui preview package.   |
 | Tile       | The square preview image of an app (600×600). The landing page shows it.         |
 | Look       | The card art, title, logo and letter tiles of the previews of one app.           |
+| Decklist   | The image of one deck: a column of 12 cards for each house, and a QR code.       |
