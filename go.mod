@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/a-h/templ v0.3.1118
-	github.com/dmikalova/mklv-ui v0.17.0
+	github.com/dmikalova/mklv-ui v0.18.0
 	github.com/dmikalova/project-standards v1.39.1
 	github.com/magefile/mage v1.17.2
 	golang.org/x/image v0.48.0
