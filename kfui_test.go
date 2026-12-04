@@ -168,6 +168,10 @@ func TestNewSite(t *testing.T) {
 		"Ghost Galaxy does not endorse this site.",
 		"https://github.com/dmikalova/keyforge-gallery",
 		`href="/static/css/app.css?v=`,
+		`class="mk-logo mk-logo-outline"`,
+		`<link rel="preload" href="/static/kfui/font/TeutonFett-Regular.woff?v=`,
+		`@font-face{font-family:"TeutonFett";src:url("/static/kfui/font/TeutonFett-Regular.woff?v=`,
+		`--mk-font-heading:"TeutonFett",serif;--mk-font-heading-weight:400`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("page has no %s", want)

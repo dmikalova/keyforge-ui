@@ -13,6 +13,8 @@ var Logo = layout.Image{
 	Alt:    "KeyForge",
 	Width:  816,
 	Height: 400,
+	// The logo is yellow. In light mode an outline keeps its edge visible.
+	Outline: true,
 }
 
 // Disclaimer is the notice of the rights of Ghost Galaxy. Every site shows

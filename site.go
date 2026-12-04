@@ -92,6 +92,7 @@ func NewSite(s Site) (*layout.Site, error) {
 	server = append(server, s.Server...)
 
 	landing, _ := AppByID(Landing)
+	heading := HeadingFont
 
 	return &layout.Site{
 		Name:        app.Name,
@@ -105,12 +106,14 @@ func NewSite(s Site) (*layout.Site, error) {
 			s.Static,
 			static.Mount(assets.Prefix, assets.FS),
 			bundle.Mount(),
+			static.Mount(FontPrefix, fontFS),
 		),
 		Theme:          bundle,
 		Manifest:       s.Manifest,
 		AppleTouchIcon: s.AppleTouchIcon,
 		AppTitle:       s.AppTitle,
 		Fonts:          s.Fonts,
+		HeadingFont:    &heading,
 		Styles:         s.Styles,
 		Scripts:        s.Scripts,
 		Datastar:       s.Datastar,
