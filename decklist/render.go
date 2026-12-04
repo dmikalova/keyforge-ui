@@ -91,15 +91,28 @@ var (
 	neutral     = color.RGBA{0x6b, 0x62, 0x52, 0xff}
 )
 
-// The marks of a special copy: a letter in a colored circle.
+// The marks of a special copy: the mark icon in a color, or a letter in a
+// colored circle if the bucket has no icon.
 var marks = []struct {
 	letter string
-	fill   color.RGBA
-	has    func(Card) bool
+	// icon is the mark icon in the bucket, or "" for the letter only.
+	icon string
+	fill color.RGBA
+	has  func(Card) bool
 }{
-	{"M", color.RGBA{0x5b, 0x4a, 0x9e, 0xff}, func(c Card) bool { return c.Maverick }},
-	{"L", color.RGBA{0x8a, 0x5a, 0x1c, 0xff}, func(c Card) bool { return c.Legacy }},
-	{"A", color.RGBA{0x1d, 0x7a, 0x6e, 0xff}, func(c Card) bool { return c.Anomaly }},
+	{
+		"M",
+		"mark/maverick.svg",
+		color.RGBA{0x5b, 0x4a, 0x9e, 0xff},
+		func(c Card) bool { return c.Maverick },
+	},
+	{
+		"L",
+		"mark/legacy.svg",
+		color.RGBA{0x8a, 0x5a, 0x1c, 0xff},
+		func(c Card) bool { return c.Legacy },
+	},
+	{"A", "", color.RGBA{0x1d, 0x7a, 0x6e, 0xff}, func(c Card) bool { return c.Anomaly }},
 }
 
 // Renderer draws deck list images. It is safe for concurrent use.
@@ -200,6 +213,14 @@ func (r *Renderer) load(ctx context.Context, d Deck, k float64) (iconSet, error)
 
 		for _, c := range h.Cards {
 			add(rarityPath(c), rowIcon)
+			add(rarityFallback, rowIcon)
+
+			for _, m := range marks {
+				if m.has(c) {
+					add(m.icon, markSize)
+				}
+			}
+
 			add(typePath(c.Type), rowIcon)
 
 			for _, b := range c.Bonus {
@@ -255,6 +276,10 @@ func setPath(slug string) string {
 
 func housePath(slug string) string { return "house/" + slug + ".webp" }
 
+// rarityFallback is the rarity icon of a rarity without its own icon in the
+// bucket, such as evil twin before its icon is there.
+const rarityFallback = "rarity/special.svg"
+
 // rarityPath returns the rarity icon of a copy. An anomaly copy shows the
 // anomaly rarity, and the rarities of fixed and variant cards show special.
 func rarityPath(c Card) string {
@@ -263,8 +288,10 @@ func rarityPath(c Card) string {
 	switch {
 	case c.Anomaly:
 		r = "anomaly"
-	case r == "fixed" || r == "variant" || r == "evil twin":
+	case r == "fixed" || r == "variant":
 		r = "special"
+	case r == "evil twin":
+		r = "eviltwin"
 	case r == "":
 		return ""
 	}
@@ -290,7 +317,7 @@ func bonusPath(b string) string {
 	switch b {
 	case "amber":
 		b = "aember"
-	case "aember", "capture", "damage", "draw", "discard":
+	case "aember", "capture", "damage", "draw", "discard", "power":
 	default:
 		return housePath(strings.NewReplacer(" ", "", "-", "").Replace(b))
 	}
@@ -507,7 +534,12 @@ func (p *painter) row(c Card, x, top, pitch float64) {
 	mid := top + pitch/2
 	iy := p.s(mid - rowIcon/2)
 
-	drawIcon(p.dst, p.icon(rarityPath(c), rowIcon), p.s(x), iy, muted)
+	rarity := p.icon(rarityPath(c), rowIcon)
+	if rarity == nil {
+		rarity = p.icon(rarityFallback, rowIcon)
+	}
+
+	drawIcon(p.dst, rarity, p.s(x), iy, muted)
 
 	numFace := p.fonts.face(p.fonts.bold, numSize*p.k)
 	base := p.s(mid) + capHeight(numFace)/2
@@ -561,6 +593,14 @@ func (p *painter) marks(c Card, right int, mid float64) int {
 		d := markSize * p.k
 		x := float64(right) - d
 		y := mid*p.k - d/2
+
+		if icon := p.icon(m.icon, markSize); icon != nil {
+			drawIcon(p.dst, icon, int(x), int(y), m.fill)
+			right = int(x) - p.s(pipGap)
+
+			continue
+		}
+
 		fillRoundRect(p.dst, x, y, x+d, y+d, d/2, m.fill)
 
 		w := measure(face, m.letter)

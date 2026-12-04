@@ -355,3 +355,48 @@ func TestNameFonts(t *testing.T) {
 		t.Error("the banner is empty")
 	}
 }
+
+// TestMarkIcons checks that a maverick draws the mark icon when the source
+// has it, and the letter badge when it does not.
+func TestMarkIcons(t *testing.T) {
+	d := sample()
+	x := colLeft + colWidth - rowRightPad
+	top := rowsTop + rowPitch
+	r := image.Rect(int(x-markSize), int(top+4), int(x), int(top+rowPitch-4))
+
+	whites := func(src Source) int {
+		img, err := New(NewIcons(src)).Render(t.Context(), d, OG)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		n := 0
+
+		for y := r.Min.Y; y < r.Max.Y; y++ {
+			for x := r.Min.X; x < r.Max.X; x++ {
+				if c := img.RGBAAt(x, y); c.R > 0xf0 && c.G > 0xf0 && c.B > 0xf0 {
+					n++
+				}
+			}
+		}
+
+		return n
+	}
+
+	with := (&fakeSource{}).get
+	without := func(ctx context.Context, path string) ([]byte, error) {
+		if strings.HasPrefix(path, "mark/") {
+			return nil, ErrNoIcon
+		}
+
+		return with(ctx, path)
+	}
+
+	if n := whites(without); n == 0 {
+		t.Error("no letter in the badge without a mark icon")
+	}
+
+	if n := whites(with); n != 0 {
+		t.Errorf("the mark icon drew %d white pixels, as a badge", n)
+	}
+}
