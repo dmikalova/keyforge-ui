@@ -92,8 +92,7 @@ var Looks = map[string]Look{
 		Draw: func([]image.Image) preview.Art { return Flow(AmasserFlow, 1) },
 	},
 	kfui.KeyFordle: {
-		Cards: []string{KFMarkPath},
-		Draw:  func(imgs []image.Image) preview.Art { return CardBack(imgs[0], KeyFordleClues) },
+		Draw: func([]image.Image) preview.Art { return CardBack(KeyFordleClues) },
 	},
 	kfui.Chains: {
 		Subtitle: "Find the 4 groups in 16 KeyForge cards. A new puzzle every day.",
@@ -109,21 +108,14 @@ var Looks = map[string]Look{
 		Tiles: ChainsTiles,
 	},
 	kfui.Bingo: {
-		Cards: []string{KeyTokenPath},
-		Draw: func(imgs []image.Image) preview.Art {
-			return Board(OneAway(SampleBoard, 5, 7), 5, imgs[0])
+		Draw: func([]image.Image) preview.Art {
+			st, _ := PageBoardStyle()
+
+			return Board(OneAway(SampleBoard, 5, 7), 5, st)
 		},
 		Tiles: word("BINGO", nil),
 	},
 }
-
-// The art paths in the public bucket.
-const (
-	// KFMarkPath is the KF mark on the KeyFordle card back.
-	KFMarkPath = "images/art/logo/kf.webp"
-	// KeyTokenPath is the key token on a marked bingo spot.
-	KeyTokenPath = "images/icons/token/key-yellow-forged.webp"
-)
 
 // CardLabels are the labels of the parts of Æmber Airhart on the Learn
 // preview. The pins are measured on the card frame, as in the card anatomy
@@ -217,20 +209,50 @@ var Fonts = sync.OnceValues(func() (preview.Fonts, error) {
 
 // Palette returns the palette of the default theme, in dark mode.
 var Palette = sync.OnceValues(func() (preview.Palette, error) {
-	b, err := kfui.Themes()
+	t, err := darkTheme()
 	if err != nil {
 		return preview.Palette{}, err
+	}
+
+	return preview.PaletteOf(t.Colors)
+})
+
+// Roles returns the role colors of the default theme, in dark mode.
+var Roles = sync.OnceValues(func() (map[theme.Role]color.RGBA, error) {
+	t, err := darkTheme()
+	if err != nil {
+		return nil, err
+	}
+
+	out := map[theme.Role]color.RGBA{}
+	for r, hex := range t.Colors {
+		var v uint32
+		if _, err := fmt.Sscanf(hex, "#%06x", &v); err != nil {
+			return nil, fmt.Errorf("kfpreview: role %s: %w", r, err)
+		}
+
+		out[r] = color.RGBA{uint8(v >> 16), uint8(v >> 8), uint8(v), 0xff}
+	}
+
+	return out, nil
+})
+
+// darkTheme returns the default theme in dark mode.
+func darkTheme() (theme.Theme, error) {
+	b, err := kfui.Themes()
+	if err != nil {
+		return theme.Theme{}, err
 	}
 
 	def := b.Config().Default
 	for _, t := range b.Themes() {
 		if t.Name == def && t.Mode == theme.Dark {
-			return preview.PaletteOf(t.Colors)
+			return t, nil
 		}
 	}
 
-	return preview.Palette{}, fmt.Errorf("kfpreview: no dark %q theme", def)
-})
+	return theme.Theme{}, fmt.Errorf("kfpreview: no dark %q theme", def)
+}
 
 // Images gets the images of a Spec.
 type Images func(ctx context.Context, path string) (image.Image, error)
@@ -362,4 +384,16 @@ func CachedImages(get Images) Images {
 
 		return img, nil
 	}
+}
+
+// TileLayer draws the picture of the landing page tile of a spec: a JPEG of
+// its colors and a PNG of its alpha (preview.RenderLayer and preview.Split).
+// A site that serves a live tile, such as the board of the day, serves both.
+func TileLayer(s preview.Spec) (jpg, mask []byte, err error) {
+	layer, err := preview.RenderLayer(s, preview.Square)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return preview.Split(layer, kfui.TileLimit)
 }

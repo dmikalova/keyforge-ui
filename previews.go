@@ -106,3 +106,25 @@ var previewAlts = map[string]string{
 	Chains:    "Chains: 16 KeyForge cards in a 4 by 4 grid",
 	Bingo:     "Bingo: a board of KeyForge bingo spots with key tokens, one spot from a bingo",
 }
+
+// The paths of a live tile on the host of its app: the picture of today,
+// such as the board of the day, and its mask. They answer with CORS, so the
+// landing page can use the mask.
+const (
+	LiveTilePath = "/og/tile.jpg"
+	LiveMaskPath = "/og/tile.png"
+)
+
+// liveTiles are the apps whose tile shows the content of the day: their
+// sites serve LiveTilePath and LiveMaskPath.
+var liveTiles = map[string]bool{Chains: true, Bingo: true}
+
+// LiveTile returns the URLs of the live tile of the app, and false if the
+// tile of the app is the static picture of TileFile.
+func (a App) LiveTile() (img, mask string, ok bool) {
+	if !liveTiles[a.ID] {
+		return "", "", false
+	}
+
+	return a.Origin() + LiveTilePath, a.Origin() + LiveMaskPath, true
+}

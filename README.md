@@ -91,11 +91,15 @@ the files under `/static/kfui/previews/`.
 
 1. Edit the look of the app in `preview/preview.go`: the images (bucket
    paths), the picture (`Draw`: `Anatomy`, `Flow`, `CardBack`, `CardGrid`,
-   `Board` in `preview/art.go`), the logo and the letter tiles.
+   `Board` in `preview/art.go`; `PageBoardStyle` is the look of the Bingo page), the logo and the letter tiles.
 2. Run `mage previews`. It gets the card art from the public bucket and
    draws the images with the mklv-ui `preview` package. A missing card
    image fails the run.
 3. Look at the images, then commit them.
+
+An app in `liveTiles` (Chains, Bingo) serves its own tile of the day at
+`LiveTilePath` and `LiveMaskPath` (`kfpreview.TileLayer`), with CORS, and
+`App.LiveTile` gives the URLs to the landing page.
 
 A site that draws its own previews at run time, such as a day of a daily
 game, uses `kfpreview.Spec` with its own look (its own cards and `Draw`)

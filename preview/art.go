@@ -6,6 +6,7 @@ import (
 	"math/rand/v2"
 
 	"github.com/dmikalova/mklv-ui/preview"
+	"github.com/dmikalova/mklv-ui/theme"
 )
 
 // cardRatio is the width over the height of a card image.
@@ -133,7 +134,7 @@ type Chip struct {
 
 // CardBack draws a face-down card with a "?", and a row of clue chips under
 // it.
-func CardBack(logo image.Image, chips []Chip) preview.Art {
+func CardBack(chips []Chip) preview.Art {
 	return func(c *preview.Canvas, box image.Rectangle) {
 		chipH := 0.0
 		if len(chips) > 0 {
@@ -144,7 +145,7 @@ func CardBack(logo image.Image, chips []Chip) preview.Art {
 		w := h * cardRatio
 		cx := float64(box.Min.X) + float64(box.Dx())/2
 		top := float64(box.Min.Y) + (float64(box.Dy())-chipH-h)/2
-		drawBack(c, logo, image.Rect(int(cx-w/2), int(top), int(cx+w/2), int(top+h)))
+		drawBack(c, image.Rect(int(cx-w/2), int(top), int(cx+w/2), int(top+h)))
 
 		if len(chips) == 0 {
 			return
@@ -154,30 +155,16 @@ func CardBack(logo image.Image, chips []Chip) preview.Art {
 	}
 }
 
-// drawBack draws a card back in r: a frame, the KeyForge mark and a "?".
-func drawBack(c *preview.Canvas, logo image.Image, r image.Rectangle) {
+// drawBack draws a card back in r: a frame and a "?".
+func drawBack(c *preview.Canvas, r image.Rectangle) {
 	rad := float64(r.Dx()) * 0.06
 	c.Box(r, rad, backFill, 10)
 	in := r.Inset(int(float64(r.Dx()) * 0.07))
 	c.Box(in, rad*0.6, backInner, 0)
 	c.Outline(in, rad*0.6, 3*c.Scale, backEdge)
 
-	if logo != nil {
-		lw := float64(in.Dx()) * 0.5
-		top := in.Min.Y + int(float64(in.Dy())*0.08)
-		c.Image(
-			logo,
-			image.Rect(
-				in.Min.X+int((float64(in.Dx())-lw)/2),
-				top,
-				in.Max.X-int((float64(in.Dx())-lw)/2),
-				top+int(lw*0.5),
-			),
-		)
-	}
-
 	size := float64(r.Dy()) * 0.5 / c.Scale
-	c.Text("?", float64(r.Min.X+r.Dx()/2), float64(r.Min.Y)+float64(r.Dy())*0.74, 0.5,
+	c.Text("?", float64(r.Min.X+r.Dx()/2), float64(r.Min.Y)+float64(r.Dy())*0.68, 0.5,
 		preview.TextStyle{Size: size, Title: true, Ink: gold})
 }
 
@@ -207,45 +194,89 @@ func CardGrid(cards []image.Image, cols int) preview.Art {
 
 // BoardCell is one spot of a bingo board.
 type BoardCell struct {
-	Text   string
+	Text string
+	// Free is a spot that starts marked.
+	Free   bool
 	Marked bool
 }
 
-// Board draws a bingo board: a grid of spots, with a key token on each
-// marked spot.
-func Board(cells []BoardCell, cols int, key image.Image) preview.Art {
+// BoardStyle is the look of a bingo board: the colors of the board page.
+type BoardStyle struct {
+	// Cell, Ink and Edge are a spot: its fill, its text and its border.
+	Cell, Ink, Edge color.RGBA
+	// Mark, MarkInk and MarkEdge are a marked spot.
+	Mark, MarkInk, MarkEdge color.RGBA
+}
+
+// PageBoardStyle returns the look of the board of the Bingo page in the
+// default dark theme: the surface for a spot, and the primary container
+// with a check for a marked spot.
+func PageBoardStyle() (BoardStyle, error) {
+	r, err := Roles()
+	if err != nil {
+		return BoardStyle{}, err
+	}
+
+	return BoardStyle{
+		Cell:     r[theme.SurfaceContainerHigh],
+		Ink:      r[theme.OnSurface],
+		Edge:     r[theme.OutlineVariant],
+		Mark:     r[theme.PrimaryContainer],
+		MarkInk:  r[theme.OnPrimaryContainer],
+		MarkEdge: r[theme.Primary],
+	}, nil
+}
+
+// Board draws a bingo board as the Bingo page shows it: a grid of spots in
+// the title font, a marked spot in the mark colors, and a check on a spot
+// that a player marked.
+func Board(cells []BoardCell, cols int, st BoardStyle) preview.Art {
 	return func(c *preview.Canvas, box image.Rectangle) {
-		rects := preview.GridCells(len(cells), box, cols, 1, 0.08)
+		rects := preview.GridCells(len(cells), box, cols, 1, 0.04)
 		for i, cell := range cells {
 			r := rects[i]
-			rad := float64(r.Dx()) * 0.12
-			c.Box(r, rad, paper, 3)
+			rad := float64(r.Dx()) * 0.06
+			fill, text, edge := st.Cell, st.Ink, st.Edge
 
-			// A key token covers a marked spot, as on a printed board.
-			if cell.Marked && key != nil {
-				c.Image(key, r.Inset(int(float64(r.Dx())*0.06)))
-
-				continue
+			if cell.Marked {
+				fill, text, edge = st.Mark, st.MarkInk, st.MarkEdge
 			}
 
-			c.TextIn(cell.Text, r.Inset(int(float64(r.Dx())*0.08)), 3,
-				preview.TextStyle{Size: 15, Ink: ink})
+			c.Box(r, rad, edge, 0)
+			c.Box(r.Inset(max(1, int(2*c.Scale))), rad, fill, 0)
+			c.TextIn(cell.Text, r.Inset(int(float64(r.Dx())*0.09)), 4,
+				preview.TextStyle{Size: float64(r.Dx()) * 0.2 / c.Scale, Title: true, Ink: text})
+
+			if cell.Marked && !cell.Free {
+				s := float64(r.Dx()) * 0.2 / c.Scale
+				c.Text(
+					"✓",
+					float64(r.Max.X)-float64(r.Dx())*0.06,
+					float64(r.Min.Y)+float64(r.Dx())*0.22,
+					1,
+					preview.TextStyle{Size: s, Ink: text},
+				)
+			}
 		}
 	}
 }
 
 // OneAway marks the cells of a board of cols columns so that it is one spot
 // away from a bingo: all but one spot of a row, and a few spots elsewhere.
-// The marks depend only on the seed.
+// A free spot is always marked. The marks depend only on the seed.
 func OneAway(cells []BoardCell, cols int, seed uint64) []BoardCell {
 	out := append([]BoardCell(nil), cells...)
+	for i := range out {
+		out[i].Marked = out[i].Free
+	}
+
 	rng := rand.New(rand.NewPCG(seed, seed^0x9e3779b97f4a7c15))
 	rows := len(out) / cols
-	row := rng.IntN(rows)
-	gap := rng.IntN(cols)
 
-	for x := range cols {
-		out[row*cols+x].Marked = x != gap
+	for _, row := range rng.Perm(rows) {
+		if markRow(out, cols, row, rng) {
+			break
+		}
 	}
 
 	for range len(out) / 6 {
@@ -295,4 +326,36 @@ func Bingo(cells []BoardCell, cols int) bool {
 
 	return full(func(i int) int { return i*cols + i }, cols) ||
 		full(func(i int) int { return i*cols + cols - 1 - i }, cols)
+}
+
+// markRow marks all but one spot of a row, the gap being a spot that is not
+// free. It undoes the marks and reports false if the row has no such spot
+// or if the marks make a bingo in another line.
+func markRow(cells []BoardCell, cols, row int, rng *rand.Rand) bool {
+	var open []int
+
+	for x := range cols {
+		if !cells[row*cols+x].Free {
+			open = append(open, x)
+		}
+	}
+
+	if len(open) == 0 {
+		return false
+	}
+
+	gap := open[rng.IntN(len(open))]
+	before := append([]BoardCell(nil), cells[row*cols:row*cols+cols]...)
+
+	for x := range cols {
+		cells[row*cols+x].Marked = x != gap || cells[row*cols+x].Free
+	}
+
+	if Bingo(cells, cols) {
+		copy(cells[row*cols:row*cols+cols], before)
+
+		return false
+	}
+
+	return true
 }

@@ -110,6 +110,7 @@ func TestOneAway(t *testing.T) {
 	for seed := range uint64(50) {
 		for _, cols := range []int{5, 6} {
 			cells := make([]kfpreview.BoardCell, cols*cols)
+			cells[7].Free, cells[cols+3].Free = true, true
 			marked := kfpreview.OneAway(cells, cols, seed)
 
 			if kfpreview.Bingo(marked, cols) {
