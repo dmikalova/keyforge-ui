@@ -51,7 +51,7 @@ func Anatomy(card image.Image, labels []Callout) preview.Art {
 		}
 
 		// The left labels may reach a little past the box, into the margin.
-		left = max(0, left-50*c.Scale)
+		left = max(0, left-min(50*c.Scale, float64(box.Min.X)-8*c.Scale))
 		h := min(float64(box.Dy())*0.96, (float64(box.Dx())-left-right)/cardRatio)
 		w := h * cardRatio
 		cx := float64(box.Min.X) + left + (float64(box.Dx())-left-right)/2
