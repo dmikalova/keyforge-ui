@@ -44,3 +44,10 @@ func (Theme) Preview() error {
 
 	return sh.Run("open", themePreview)
 }
+
+// Previews draws the preview images of the apps into previews/ with
+// cmd/kf-previews: the link preview and the square tile of each app, with
+// card art from the public bucket. Look at the images, then commit them.
+func Previews() error {
+	return sh.RunV("go", "run", "./cmd/kf-previews", "-out", "previews")
+}

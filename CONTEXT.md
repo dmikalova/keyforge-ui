@@ -9,3 +9,6 @@
 | Sample     | A dev command that reads the house colors from regions of card images.           |
 | Mark       | The MKLV key. It is the favicon template and the icon at the left of the header. |
 | Disclaimer | The notice that KeyForge is the property of Ghost Galaxy.                        |
+| Preview    | The link preview image of an app (1200×630), from the mklv-ui preview package.   |
+| Tile       | The square preview image of an app (600×600). The landing page shows it.         |
+| Look       | The card art, title, logo and letter tiles of the previews of one app.           |

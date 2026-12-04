@@ -21,4 +21,6 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 - **Keep the privacy section true.** Change the cookies and the privacy
   texts in the same change as a new cookie, storage key or server data
   (project-standards ADR 0012).
+- **Commit the preview images.** Run `mage previews` after a change to a
+  look or to the registry. Look at each image before you commit it.
 - **Use "KeyFordle" with a capital F.**

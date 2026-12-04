@@ -107,6 +107,7 @@ func NewSite(s Site) (*layout.Site, error) {
 			static.Mount(assets.Prefix, assets.FS),
 			bundle.Mount(),
 			static.Mount(FontPrefix, fontFS),
+			static.Mount(previewPrefix, previews),
 		),
 		Theme:          bundle,
 		Manifest:       s.Manifest,
