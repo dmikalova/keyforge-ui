@@ -220,13 +220,16 @@ func Board(cells []BoardCell, cols int, key image.Image) preview.Art {
 			r := rects[i]
 			rad := float64(r.Dx()) * 0.12
 			c.Box(r, rad, paper, 3)
+
+			// A key token covers a marked spot, as on a printed board.
+			if cell.Marked && key != nil {
+				c.Image(key, r.Inset(int(float64(r.Dx())*0.06)))
+
+				continue
+			}
+
 			c.TextIn(cell.Text, r.Inset(int(float64(r.Dx())*0.08)), 3,
 				preview.TextStyle{Size: 15, Ink: ink})
-
-			if cell.Marked && key != nil {
-				k := r.Inset(int(float64(r.Dx()) * 0.1))
-				c.Image(key, k)
-			}
 		}
 	}
 }
