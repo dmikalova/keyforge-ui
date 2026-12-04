@@ -14,6 +14,7 @@ import (
 	"github.com/dmikalova/mklv-ui/preview"
 	"golang.org/x/image/draw"
 	"golang.org/x/image/font"
+	"golang.org/x/image/font/opentype"
 )
 
 // The layout, in pixels of the 1200×630 image. Render scales it to the size.
@@ -103,16 +104,22 @@ var marks = []struct {
 
 // Renderer draws deck list images. It is safe for concurrent use.
 type Renderer struct {
-	icons *Icons
+	icons    *Icons
+	fallback []*opentype.Font
 }
 
-// New returns a renderer that gets its icons from icons.
-func New(icons *Icons) *Renderer { return &Renderer{icons: icons} }
+// New returns a renderer that gets its icons from icons. The fallback fonts
+// draw a deck name in a script that Teuton Fett and Inter do not have, such
+// as Chinese. A deck name that no font can draw shows as "Deck" and the
+// start of the deck ID.
+func New(icons *Icons, fallback ...*opentype.Font) *Renderer {
+	return &Renderer{icons: icons, fallback: fallback}
+}
 
 // Render draws d at size. It fails if an icon does not load, other than a
 // missing icon, which the image leaves out.
 func (r *Renderer) Render(ctx context.Context, d Deck, size preview.Size) (*image.RGBA, error) {
-	fs, err := newFonts()
+	fs, err := newFonts(r.fallback...)
 	if err != nil {
 		return nil, err
 	}
@@ -383,8 +390,15 @@ func (p *painter) banner() {
 		{r - e*0.4, b - e}, {l + e, b - e}, {l - tip + e*1.6, mid},
 	})
 
-	f, scale := p.fonts.headingFont(p.deck.Name)
-	ft := p.fonts.fit(f, p.deck.Name, nameSize*scale*p.k, nameMin*scale*p.k, int(r-l-8*p.k))
+	name := p.deck.Name
+
+	f, scale := p.fonts.headingFont(name)
+	if f == nil {
+		name = "Deck " + strings.ToUpper(strings.SplitN(p.deck.ID, "-", 2)[0])
+		f, scale = p.fonts.heading, p.fonts.headingScale
+	}
+
+	ft := p.fonts.fit(f, name, nameSize*scale*p.k, nameMin*scale*p.k, int(r-l-8*p.k))
 	w := measure(ft.face, ft.text)
 	cx := (l + r) / 2
 	base := int(mid) + capHeight(ft.face)/2
@@ -474,6 +488,9 @@ func (p *painter) houseHead(h House, x float64) {
 	drawIcon(p.dst, icon, p.s(x), p.s(headTop), ink)
 
 	f, scale := p.fonts.headingFont(h.Name)
+	if f == nil {
+		f, scale = p.fonts.bold, 1
+	}
 	tx := x + headIcon + 8
 	ft := p.fonts.fit(f, h.Name, headSize*scale*p.k, headSize*0.7*scale*p.k, p.s(colWidth-(tx-x)))
 	base := p.s(headTop+headIcon/2) + capHeight(ft.face)/2

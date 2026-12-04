@@ -22,6 +22,9 @@ import (
 type fontSet struct {
 	heading, bold, text *opentype.Font
 	headingScale        float64
+	// fallback are the fonts of a deck name in a script that Teuton Fett
+	// and Inter do not have, such as Chinese.
+	fallback []*opentype.Font
 
 	faces map[faceKey]font.Face
 }
@@ -51,13 +54,14 @@ var sharedFonts = sync.OnceValues(func() (fontSet, error) {
 })
 
 // newFonts returns the fonts with an empty face cache, for one render.
-func newFonts() (*fontSet, error) {
+func newFonts(fallback ...*opentype.Font) (*fontSet, error) {
 	fs, err := sharedFonts()
 	if err != nil {
 		return nil, err
 	}
 
 	fs.faces = map[faceKey]font.Face{}
+	fs.fallback = fallback
 
 	return &fs, nil
 }
@@ -83,9 +87,25 @@ func (fs *fontSet) face(f *opentype.Font, size float64) font.Face {
 	return face
 }
 
-// headingFont returns Teuton Fett with its scale, or Inter Bold if Teuton
-// Fett lacks a letter of s.
+// headingFont returns the font of a heading with its scale: Teuton Fett,
+// else Inter Bold, else the first fallback font that has every letter of s.
+// It returns nil if no font has them all.
 func (fs *fontSet) headingFont(s string) (*opentype.Font, float64) {
+	if covers(fs.heading, s) {
+		return fs.heading, fs.headingScale
+	}
+
+	for _, f := range append([]*opentype.Font{fs.bold}, fs.fallback...) {
+		if covers(f, s) {
+			return f, 1
+		}
+	}
+
+	return nil, 1
+}
+
+// covers reports whether f has a glyph for every letter of s.
+func covers(f *opentype.Font, s string) bool {
 	var buf sfnt.Buffer
 
 	for _, r := range s {
@@ -93,12 +113,12 @@ func (fs *fontSet) headingFont(s string) (*opentype.Font, float64) {
 			continue
 		}
 
-		if i, err := fs.heading.GlyphIndex(&buf, r); err != nil || i == 0 {
-			return fs.bold, 1
+		if i, err := f.GlyphIndex(&buf, r); err != nil || i == 0 {
+			return false
 		}
 	}
 
-	return fs.heading, fs.headingScale
+	return true
 }
 
 // fitted is a text in a face that fits a width.
