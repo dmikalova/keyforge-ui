@@ -134,3 +134,26 @@ func TestOneAway(t *testing.T) {
 		}
 	}
 }
+
+// TestCachedImages checks that a loaded image is kept and a failure is not.
+func TestCachedImages(t *testing.T) {
+	t.Parallel()
+
+	calls := 0
+	get := kfpreview.CachedImages(func(_ context.Context, p string) (image.Image, error) {
+		calls++
+		if p == "bad" {
+			return nil, errors.New("404")
+		}
+
+		return image.NewRGBA(image.Rect(0, 0, 1, 1)), nil
+	})
+
+	for _, p := range []string{"a", "a", "bad", "bad"} {
+		_, _ = get(context.Background(), p)
+	}
+
+	if calls != 3 {
+		t.Errorf("%d loads, want 3", calls)
+	}
+}

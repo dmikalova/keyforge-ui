@@ -332,3 +332,34 @@ func or(a, b string) string {
 
 	return b
 }
+
+// CachedImages returns an Images that keeps each image that get loads, so a
+// site that draws its previews at run time loads each image once. A failed
+// load is not kept.
+func CachedImages(get Images) Images {
+	var (
+		mu   sync.Mutex
+		imgs = map[string]image.Image{}
+	)
+
+	return func(ctx context.Context, path string) (image.Image, error) {
+		mu.Lock()
+		img, ok := imgs[path]
+		mu.Unlock()
+
+		if ok {
+			return img, nil
+		}
+
+		img, err := get(ctx, path)
+		if err != nil {
+			return nil, err
+		}
+
+		mu.Lock()
+		imgs[path] = img
+		mu.Unlock()
+
+		return img, nil
+	}
+}
