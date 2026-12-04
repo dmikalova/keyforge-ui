@@ -146,7 +146,7 @@ func TestNewSite(t *testing.T) {
 	}
 
 	if site.Name != "Cards" || site.Origin != "https://gallery.keyforge.cards" ||
-		site.Parent.URL != "https://keyforge.cards" || site.Logo.Src != kfui.Logo.Src {
+		site.Parent.URL != "https://keyforge.cards" || site.LogoText != "KeyForge" || site.Logo.Src != "" {
 		t.Errorf("site %+v", site)
 	}
 
@@ -160,7 +160,7 @@ func TestNewSite(t *testing.T) {
 		"<title>KeyForge card gallery</title>",
 		"Search every KeyForge card",
 		`<a class="mk-mark" href="https://keyforge.cards"`,
-		"keyforge-flat.webp",
+		`<span class="mk-logo-text">KeyForge</span>`,
 		`<span class="mk-name">Cards</span>`,
 		`data-mk-tile="untamed"`,
 		"<code>kf-theme</code>", "<code>kf-theme-mode</code>",
@@ -168,7 +168,6 @@ func TestNewSite(t *testing.T) {
 		"Ghost Galaxy does not endorse this site.",
 		"https://github.com/dmikalova/keyforge-gallery",
 		`href="/static/css/app.css?v=`,
-		`class="mk-logo mk-logo-outline"`,
 		`<link rel="preload" href="/static/kfui/font/TeutonFett-Regular.woff?v=`,
 		`@font-face{font-family:"TeutonFett";src:url("/static/kfui/font/TeutonFett-Regular.woff?v=`,
 		`--mk-font-heading:"TeutonFett",serif;--mk-font-heading-weight:400`,

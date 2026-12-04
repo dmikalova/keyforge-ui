@@ -101,7 +101,7 @@ func NewSite(s Site) (*layout.Site, error) {
 		Origin:      app.Origin(),
 		SiteName:    Domain,
 		Parent:      layout.Link{URL: landing.URL(), Label: Domain},
-		Logo:        Logo,
+		LogoText:    LogoText,
 		Files: static.New(
 			s.Static,
 			static.Mount(assets.Prefix, assets.FS),

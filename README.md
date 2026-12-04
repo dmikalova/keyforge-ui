@@ -6,7 +6,7 @@ keyforge.cards sites use it. It holds only configuration and text:
 - The house themes: the default theme and one theme for each house, in
   dark and light. The default mode is System.
 - The favicon template: the MKLV key. The header shows it as the mark.
-- The flat KeyForge logo in the public bucket, with an outline in light mode.
+- The text logo "KeyForge" before the page name, in the heading font.
 - The heading font, TeutonFett, on the page name and on h1. NewSite serves
   it under `/static/kfui/` with a versioned URL. A site uses
   `var(--mk-font-heading)` on its other headings.
@@ -53,7 +53,7 @@ site, err := kfui.NewSite(kfui.Site{
 | `ThemeConfig`      | The theme config, from `theme/themes.json`              |
 | `Apps`, `AppByID`  | The app registry                                        |
 | `Groups`, `InGroup`| The groups of the landing page                          |
-| `Logo`             | The flat KeyForge logo                                  |
+| `LogoText`         | The text logo before the page name: "KeyForge"          |
 | `HeadingFont`      | The heading font, TeutonFett                            |
 | `Disclaimer`       | The notice of the rights of Ghost Galaxy                |
 | `Credit*`          | The standard credits                                    |

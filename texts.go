@@ -6,16 +6,9 @@ import "github.com/dmikalova/mklv-ui/layout"
 // images, the icons, the art and the fonts.
 const PublicBucket = "https://storage.googleapis.com/mklv-keyforge-cards-public/"
 
-// Logo is the flat KeyForge logo in the header (keyforge-data
-// assets/art/logo, ADR 0010).
-var Logo = layout.Image{
-	Src:    PublicBucket + "images/art/logo/keyforge-flat.webp",
-	Alt:    "KeyForge",
-	Width:  816,
-	Height: 400,
-	// The logo is yellow. In light mode an outline keeps its edge visible.
-	Outline: true,
-}
+// LogoText is the text logo before the page name in the header, in the
+// heading font.
+const LogoText = "KeyForge"
 
 // Disclaimer is the notice of the rights of Ghost Galaxy. Every site shows
 // it in its About dialog.
