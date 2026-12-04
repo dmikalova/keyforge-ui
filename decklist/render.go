@@ -3,6 +3,8 @@ package decklist
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"image"
 	"image/color"
@@ -72,6 +74,8 @@ const (
 	barLeft      = 44.0
 	barRight     = 1156.0
 	enhancedText = "Enhanced"
+	extrasTop    = 528.0
+	extrasSize   = 16.0
 )
 
 // The colors of the card frame. The panel is parchment, the ink is dark,
@@ -155,6 +159,7 @@ func (r *Renderer) Render(ctx context.Context, d Deck, size preview.Size) (*imag
 	p.background()
 	p.banner()
 	p.columns()
+	p.extras()
 	p.bar()
 
 	if err := p.qr(); err != nil {
@@ -231,6 +236,10 @@ func (r *Renderer) load(ctx context.Context, d Deck, k float64) (iconSet, error)
 
 	if d.Token != nil {
 		add(typePath(d.Token.Type), rowIcon)
+	}
+
+	for _, c := range d.Extras {
+		add(typePath(c.Type), rowIcon)
 	}
 
 	out := iconSet{}
@@ -417,20 +426,28 @@ func (p *painter) banner() {
 		{r - e*0.4, b - e}, {l + e, b - e}, {l - tip + e*1.6, mid},
 	})
 
-	name := p.deck.Name
-
-	f, scale := p.fonts.headingFont(name)
-	if f == nil {
-		name = "Deck " + strings.ToUpper(strings.SplitN(p.deck.ID, "-", 2)[0])
-		f, scale = p.fonts.heading, p.fonts.headingScale
+	spans, ok := p.fonts.nameSpans(p.deck.Name)
+	if !ok {
+		name := "Deck " + strings.ToUpper(strings.SplitN(p.deck.ID, "-", 2)[0])
+		spans = []span{{font: p.fonts.heading, scale: p.fonts.headingScale, text: name}}
 	}
 
-	ft := p.fonts.fit(f, name, nameSize*scale*p.k, nameMin*scale*p.k, int(r-l-8*p.k))
-	w := measure(ft.face, ft.text)
+	spans, w := p.fonts.fitSpans(spans, nameSize*p.k, nameMin*p.k, int(r-l-8*p.k))
 	cx := (l + r) / 2
-	base := int(mid) + capHeight(ft.face)/2
-	drawText(p.dst, ft.face, ft.text, int(cx)-w/2+p.s(1), base+p.s(2), color.RGBA{0, 0, 0, 0xa0})
-	drawText(p.dst, ft.face, ft.text, int(cx)-w/2, base, white)
+
+	capH := 0
+	for _, s := range spans {
+		capH = max(capH, capHeight(s.face))
+	}
+
+	base := int(mid) + capH/2
+	x := int(cx) - w/2
+
+	for _, s := range spans {
+		drawText(p.dst, s.face, s.text, x+p.s(1), base+p.s(2), color.RGBA{0, 0, 0, 0xa0})
+		drawText(p.dst, s.face, s.text, x, base, white)
+		x += measure(s.face, s.text)
+	}
 
 	face := p.fonts.face(p.fonts.text, labelSize*p.k)
 	label := "DECK LIST"
@@ -438,7 +455,7 @@ func (p *painter) banner() {
 	gap := p.s(6)
 	lw := measure(face, label)
 
-	x := int(cx) - lw/2
+	x = int(cx) - lw/2
 	if icon != nil {
 		x += (p.s(labelIcon) + gap) / 2
 		drawIcon(
@@ -493,7 +510,13 @@ func (p *painter) rows() int {
 // columns draws the houses, one column each.
 func (p *painter) columns() {
 	n := p.rows()
-	pitch := min(rowPitch, (rowsBottom-rowsTop)/float64(n))
+
+	bottom := rowsBottom
+	if len(p.deck.Extras) > 0 {
+		bottom = extrasTop
+	}
+
+	pitch := min(rowPitch, (bottom-rowsTop)/float64(n))
 
 	for i, h := range p.deck.Houses {
 		if i >= 3 {
@@ -677,4 +700,51 @@ func (p *painter) token(t Card, base int, mid float64) {
 
 	ft := p.fonts.fit(p.fonts.text, t.Title, barSize*p.k, barSize*0.8*p.k, p.s(330))
 	drawText(p.dst, ft.face, ft.text, x, base, ink)
+}
+
+// extras draws the cards outside the houses in a compact row above the
+// bottom bar: the type icon, the number and the name of each, in cells of
+// equal width.
+func (p *painter) extras() {
+	n := len(p.deck.Extras)
+	if n == 0 {
+		return
+	}
+
+	cell := (barRight - barLeft) / float64(n)
+	mid := (extrasTop + barRule) / 2
+	num := p.fonts.face(p.fonts.bold, extrasSize*p.k)
+	base := p.s(mid) + capHeight(num)/2
+
+	for i, c := range p.deck.Extras {
+		x := barLeft + float64(i)*cell
+		end := p.s(x + cell - 10)
+		tx := p.s(x)
+
+		if icon := p.icon(typePath(c.Type), rowIcon); icon != nil {
+			drawIcon(p.dst, icon, tx, p.s(mid-rowIcon/2), muted)
+			tx += p.s(rowIcon + 5)
+		}
+
+		if c.Number != "" {
+			drawText(p.dst, num, c.Number, tx, base, ink)
+			tx += measure(num, c.Number) + p.s(5)
+		}
+
+		ft := p.fonts.fit(p.fonts.text, c.Title, extrasSize*p.k, extrasSize*0.9*p.k, end-tx)
+		drawText(p.dst, ft.face, ft.text, tx, base, ink)
+	}
+}
+
+// Version returns the version of the image of d: the hash of the deck, the
+// layout and the icon set of the last Icons.Warm. Put it in the image URL.
+func (r *Renderer) Version(d Deck) string {
+	iv := r.icons.Version()
+	if iv == "" {
+		return d.Version()
+	}
+
+	sum := sha256.Sum256([]byte(d.Version() + "/" + iv))
+
+	return hex.EncodeToString(sum[:5])
 }

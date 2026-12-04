@@ -3,6 +3,7 @@ package decklist
 import (
 	"image"
 	"image/color"
+	"slices"
 	"strings"
 	"sync"
 
@@ -175,4 +176,121 @@ func capHeight(face font.Face) int {
 	}
 
 	return (-b.Min.Y).Ceil()
+}
+
+// span is a part of a text in one font.
+type span struct {
+	font  *opentype.Font
+	scale float64
+	text  string
+	face  font.Face
+}
+
+// nameSpans splits a deck name into spans. If one font has every letter, it
+// is one span in that font (headingFont). Else each letter takes the first
+// font that has it, and a space stays in the span before it. ok is false if
+// no font has a letter.
+func (fs *fontSet) nameSpans(s string) ([]span, bool) {
+	if f, scale := fs.headingFont(s); f != nil {
+		return []span{{font: f, scale: scale, text: s}}, true
+	}
+
+	fonts := append([]*opentype.Font{fs.heading, fs.bold}, fs.fallback...)
+
+	var (
+		out []span
+		buf sfnt.Buffer
+	)
+
+	for _, r := range s {
+		if r == ' ' && len(out) > 0 {
+			out[len(out)-1].text += " "
+
+			continue
+		}
+
+		pick := -1
+
+		for i, f := range fonts {
+			if g, err := f.GlyphIndex(&buf, r); err == nil && g != 0 {
+				pick = i
+
+				break
+			}
+		}
+
+		if pick < 0 {
+			return nil, false
+		}
+
+		scale := 1.0
+		if pick == 0 {
+			scale = fs.headingScale
+		}
+
+		if n := len(out); n > 0 && out[n-1].font == fonts[pick] {
+			out[n-1].text += string(r)
+		} else {
+			out = append(out, span{font: fonts[pick], scale: scale, text: string(r)})
+		}
+	}
+
+	return out, true
+}
+
+// fitSpans sets the faces of the spans at the largest size from size down
+// to minSize at which they fit width pixels, and returns their width. If
+// they do not fit at minSize, it cuts letters from the end and ends the
+// text with an ellipsis.
+func (fs *fontSet) fitSpans(spans []span, size, minSize float64, width int) ([]span, int) {
+	out := slices.Clone(spans)
+
+	for sz := size; ; sz *= 0.95 {
+		sz = max(sz, minSize)
+
+		w := 0
+		for i := range out {
+			out[i].face = fs.face(out[i].font, sz*out[i].scale)
+			w += measure(out[i].face, out[i].text)
+		}
+
+		if w <= width {
+			return out, w
+		}
+
+		if sz <= minSize {
+			break
+		}
+	}
+
+	for w := spansWidth(out); w > width; w = spansWidth(out) {
+		last := &out[len(out)-1]
+		r := []rune(strings.TrimSuffix(last.text, "…"))
+
+		if len(r) <= 1 {
+			if len(out) == 1 {
+				last.text = "…"
+
+				return out, measure(last.face, last.text)
+			}
+
+			out = out[:len(out)-1]
+			out[len(out)-1].text = strings.TrimSuffix(out[len(out)-1].text, "…") + "…"
+
+			continue
+		}
+
+		last.text = strings.TrimRight(string(r[:len(r)-1]), " ,.-") + "…"
+	}
+
+	return out, spansWidth(out)
+}
+
+func spansWidth(spans []span) int {
+	w := 0
+	for _, s := range spans {
+		w += measure(s.face, s.text)
+	}
+
+	return w
 }

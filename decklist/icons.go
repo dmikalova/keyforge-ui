@@ -3,12 +3,15 @@ package decklist
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"image"
 	"image/color"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 
@@ -69,6 +72,8 @@ type Icons struct {
 	mu    sync.Mutex
 	files map[string]*iconFile
 	drawn map[drawKey]image.Image
+	// version is the hash of the icons of the last Warm.
+	version string
 }
 
 type iconFile struct {
@@ -232,4 +237,91 @@ func drawIcon(dst *image.RGBA, img image.Image, x, y int, c color.RGBA) {
 	}
 
 	draw.Draw(dst, r, img, img.Bounds().Min, draw.Over)
+}
+
+// IconPaths returns the paths of every icon that an image can show: the
+// fixed rarity, type, bonus and mark icons, and the icons of the house and
+// set slugs. Warm them, so Version covers them.
+func IconPaths(houses, sets []string) []string {
+	out := []string{}
+
+	for _, r := range []string{"common", "uncommon", "rare", "special", "anomaly", "eviltwin"} {
+		out = append(out, "rarity/"+r+".svg")
+	}
+
+	for _, t := range []string{
+		"creature", "action", "artifact", "upgrade", "tokencreature",
+		"prophecy", "archonpower", "tide",
+	} {
+		out = append(out, "type/"+t+".svg")
+	}
+
+	for _, b := range []string{"aember", "capture", "damage", "draw", "discard", "power"} {
+		out = append(out, "bonus/"+b+".webp")
+	}
+
+	for _, m := range marks {
+		if m.icon != "" {
+			out = append(out, m.icon)
+		}
+	}
+
+	for _, h := range houses {
+		out = append(out, housePath(h))
+	}
+
+	for _, s := range sets {
+		out = append(out, setPath(s))
+	}
+
+	return out
+}
+
+// Warm gets the icons at paths into the cache, and sets the version of the
+// icon set to a hash of their bytes. A missing icon counts as missing. It
+// returns the first error other than a missing icon, and then keeps the
+// version it had.
+func (ic *Icons) Warm(ctx context.Context, paths []string) error {
+	sorted := slices.Clone(paths)
+	slices.Sort(sorted)
+	sorted = slices.Compact(sorted)
+
+	files := make([][]byte, len(sorted))
+	errs := make([]error, len(sorted))
+
+	var wg sync.WaitGroup
+
+	for i, p := range sorted {
+		wg.Go(func() { files[i], errs[i] = ic.file(ctx, p) })
+	}
+
+	wg.Wait()
+
+	h := sha256.New()
+
+	for i, p := range sorted {
+		switch {
+		case errors.Is(errs[i], ErrNoIcon):
+			_, _ = fmt.Fprintf(h, "%s missing\n", p)
+		case errs[i] != nil:
+			return errs[i]
+		default:
+			_, _ = fmt.Fprintf(h, "%s %d %x\n", p, len(files[i]), sha256.Sum256(files[i]))
+		}
+	}
+
+	ic.mu.Lock()
+	ic.version = hex.EncodeToString(h.Sum(nil)[:5])
+	ic.mu.Unlock()
+
+	return nil
+}
+
+// Version returns the version of the icon set from the last Warm, or "" if
+// no Warm finished.
+func (ic *Icons) Version() string {
+	ic.mu.Lock()
+	defer ic.mu.Unlock()
+
+	return ic.version
 }

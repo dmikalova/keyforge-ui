@@ -24,7 +24,7 @@ import (
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "1"
+const layoutVersion = "2"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.
@@ -57,6 +57,10 @@ type Deck struct {
 	Houses []House
 	// Token is the token creature of the deck, or nil.
 	Token *Card
+	// Extras are the cards of the deck outside its houses: the prophecies,
+	// the archon power and the tide. A compact row above the bottom bar
+	// shows them. Their Type picks the icon: prophecy, archonpower, tide.
+	Extras []Card
 }
 
 // Set is the set of a deck.

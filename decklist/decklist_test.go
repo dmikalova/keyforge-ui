@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -17,6 +18,7 @@ import (
 	"time"
 
 	"github.com/dmikalova/mklv-ui/preview"
+	"golang.org/x/image/font/opentype"
 )
 
 // fakeSource serves a circle for every SVG and a colored square for every
@@ -305,19 +307,43 @@ func TestWriteSamples(t *testing.T) {
 		t.Skip("set DECKLIST_OUT to write the samples")
 	}
 
-	r := New(NewIcons(BucketSource(&http.Client{Timeout: 10 * time.Second})))
+	client := &http.Client{Timeout: 30 * time.Second}
 
-	og, err := r.JPEG(t.Context(), sample(), OG, OGLimit)
+	fonts, err := FetchFonts(t.Context(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	pr, err := r.PNG(t.Context(), sample(), Print)
+	r := New(NewIcons(BucketSource(client)), fonts...)
+
+	d := sample()
+	d.Extras = extras()
+
+	cjk := sample()
+	cjk.Name = "“山賊伯爵”特爾奇·瑪律科姆 Ü"
+
+	kr := sample()
+	kr.Name = "용감한 기사 엘리자베스"
+
+	out2 := map[string][]byte{}
+
+	for name, dk := range map[string]Deck{"sample-og.jpg": d, "sample-cjk.jpg": cjk, "sample-kr.jpg": kr} {
+		b, err := r.JPEG(t.Context(), dk, OG, OGLimit)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		out2[name] = b
+	}
+
+	pr, err := r.PNG(t.Context(), d, Print)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	for name, b := range map[string][]byte{"sample-og.jpg": og, "sample-print.png": pr} {
+	out2["sample-print.png"] = pr
+
+	for name, b := range out2 {
 		if err := os.WriteFile(filepath.Join(out, name), b, 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -398,5 +424,122 @@ func TestMarkIcons(t *testing.T) {
 
 	if n := whites(with); n != 0 {
 		t.Errorf("the mark icon drew %d white pixels, as a badge", n)
+	}
+}
+
+func extras() []Card {
+	return []Card{
+		{Number: "001", Title: "Fate of the Nonbelievers", Type: "prophecy"},
+		{Number: "002", Title: "Expect the Unexpected", Type: "prophecy"},
+		{Number: "003", Title: "Forge Ahead with Confidence", Type: "prophecy"},
+		{Number: "004", Title: "Overreach", Type: "prophecy"},
+		{Number: "500", Title: "Bloodless Coup of the Many Names", Type: "archonpower"},
+	}
+}
+
+// TestExtras checks the compact row of the cards outside the houses: the
+// 12 rows still have ink, and the row has ink in each cell.
+func TestExtras(t *testing.T) {
+	d := sample()
+	d.Extras = extras()
+	img := render(t, d, OG)
+
+	pitch := (extrasTop - rowsTop) / 12
+
+	for col := range 3 {
+		x := colLeft + float64(col)*colStep
+
+		for row := range 12 {
+			top := rowsTop + float64(row)*pitch
+			if inkIn(img, image.Rect(int(x), int(top), int(x+colWidth), int(top+pitch))) == 0 {
+				t.Errorf("column %d row %d has no ink", col, row)
+			}
+		}
+	}
+
+	cell := (barRight - barLeft) / float64(len(d.Extras))
+	for i := range d.Extras {
+		x := barLeft + float64(i)*cell
+		if inkIn(img, image.Rect(int(x), int(extrasTop)+2, int(x+cell), int(barRule)-1)) == 0 {
+			t.Errorf("extra %d has no ink", i)
+		}
+	}
+}
+
+// TestIconVersion checks that the image version changes with the icon set.
+func TestIconVersion(t *testing.T) {
+	data := map[string]string{"rarity/rare.svg": "a"}
+	src := func(_ context.Context, path string) ([]byte, error) {
+		if v, ok := data[path]; ok {
+			return []byte(v), nil
+		}
+
+		return nil, ErrNoIcon
+	}
+
+	paths := IconPaths([]string{"mars"}, []string{"worldscollide"})
+	if !slices.Contains(paths, "mark/maverick.svg") || !slices.Contains(paths, "house/mars.webp") {
+		t.Errorf("IconPaths: %v", paths)
+	}
+
+	d := sample()
+	icons := NewIcons(src)
+	r := New(icons)
+
+	if r.Version(d) != d.Version() || icons.Version() != "" {
+		t.Error("a version before a Warm")
+	}
+
+	if err := icons.Warm(t.Context(), paths); err != nil {
+		t.Fatal(err)
+	}
+
+	v1 := r.Version(d)
+
+	icons2 := NewIcons(func(ctx context.Context, path string) ([]byte, error) {
+		if path == "rarity/rare.svg" {
+			return []byte("b"), nil
+		}
+
+		return src(ctx, path)
+	})
+	if err := icons2.Warm(t.Context(), paths); err != nil {
+		t.Fatal(err)
+	}
+
+	if v1 == d.Version() || New(icons2).Version(d) == v1 {
+		t.Error("the version did not change with the icons")
+	}
+}
+
+// TestNameSpans checks the split of a name into fonts.
+func TestNameSpans(t *testing.T) {
+	fs, err := newFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if s, ok := fs.nameSpans("Lt. Lastbud"); !ok || len(s) != 1 || s[0].font != fs.heading {
+		t.Errorf("a Latin name: %v %v", s, ok)
+	}
+
+	if _, ok := fs.nameSpans("Lt. 婭"); ok {
+		t.Error("a name with a letter that no font has")
+	}
+
+	// Inter as a fallback font draws the letters it has in its own span.
+	fs.fallback = []*opentype.Font{fs.text}
+	if s, ok := fs.nameSpans("Ab Ω"); !ok || len(s) != 1 {
+		t.Errorf("Inter Bold has Greek: %v %v", s, ok)
+	}
+
+	spans, w := fs.fitSpans(
+		[]span{{font: fs.heading, scale: 1, text: strings.Repeat("Long ", 30)}},
+		40,
+		22,
+		300,
+	)
+	if w > 300 || !strings.HasSuffix(spans[len(spans)-1].text, "…") {
+		t.Errorf("a long name is not cut: %d %q", w, spans[0].text)
 	}
 }
