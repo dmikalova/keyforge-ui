@@ -6,6 +6,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/dmikalova/mklv-ui/lang"
 	"github.com/dmikalova/mklv-ui/layout"
 	"github.com/dmikalova/mklv-ui/theme"
 
@@ -206,6 +207,37 @@ func TestNewSiteTZ(t *testing.T) {
 		`<script src="/static/mklv-ui/js/tz.js?v=`,
 		`data-domain="keyforge.cards"`,
 		`<span class="mk-name">KeyFordle</span>`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("page has no %s", want)
+		}
+	}
+}
+
+// TestNewSiteLanguages checks the language cookie in the About dialog and
+// the Language dialog of a site with languages.
+func TestNewSiteLanguages(t *testing.T) {
+	t.Parallel()
+
+	site, err := kfui.NewSite(kfui.Site{App: kfui.Gallery, Static: fstest.MapFS{}, Languages: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	site.Language = kfui.Language([]lang.Language{{Code: "en"}, {Code: "de"}})
+
+	var b strings.Builder
+	if err := layout.Shell(site, layout.Page{Lang: "de"}).
+		Render(context.Background(), &b); err != nil {
+		t.Fatal(err)
+	}
+
+	html := b.String()
+	for _, want := range []string{
+		"<code>kf-lang</code>",
+		`<html lang="de"`,
+		`data-mk-cookie="kf-lang" data-mk-param="lang" data-mk-default="en" data-mk-domain="keyforge.cards"`,
+		`Deutsch (de)`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("page has no %s", want)

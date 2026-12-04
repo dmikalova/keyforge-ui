@@ -33,6 +33,10 @@ type Site struct {
 	// Server is what the server of the site keeps, in addition to the
 	// request logs and the feedback.
 	Server []string
+	// Languages tells that the site has the Language setting. The About
+	// dialog then lists the language cookie. The site sets the languages
+	// with Language.
+	Languages bool
 	// TZ tells that the site sets the tz cookie. The pages then load the tz
 	// script of mklv-ui, with the cookie on Domain for every site.
 	TZ bool
@@ -82,6 +86,10 @@ func NewSite(s Site) (*layout.Site, error) {
 	cookies := []layout.Entry{CookieTheme, CookieThemeMode}
 	if s.TZ {
 		cookies = append(cookies, CookieTZ)
+	}
+
+	if s.Languages {
+		cookies = append(cookies, CookieLang)
 	}
 
 	server := []string{ServerLogs}
