@@ -49,8 +49,12 @@ type Look struct {
 	Title string
 	// Subtitle replaces the description of the app.
 	Subtitle string
-	// Cards are the card images, as paths in the public bucket.
+	// Cards are the images of the picture, as paths in the public bucket:
+	// card images, and the art and tokens that Draw uses.
 	Cards []string
+	// Draw makes the picture from the loaded Cards, in their order. A look
+	// without Draw shows the cards in a fan.
+	Draw func(imgs []image.Image) preview.Art
 	// Logo shows the KeyForge logo above the title of the wide image.
 	Logo bool
 	// Tiles is a word in tiles under the subtitle.
@@ -60,7 +64,6 @@ type Look struct {
 // Looks are the looks of the apps by app ID.
 var Looks = map[string]Look{
 	kfui.Landing: {
-		Title:    "keyforge.cards",
 		Subtitle: "KeyForge tools, mini games and a rules guide",
 		Cards: cards(
 			"windsofexchange/221", "callofthearchons/048", "worldscollide/356",
@@ -68,10 +71,10 @@ var Looks = map[string]Look{
 		),
 	},
 	kfui.Learn: {
-		Title:    "Learn to play",
 		Subtitle: "Your first game in ten minutes. Then search the rules as you play.",
 		Logo:     true,
-		Cards:    cards("callofthearchons/048", "windsofexchange/221", "callofthearchons/351"),
+		Cards:    cards("aemberskies/275"),
+		Draw:     func(imgs []image.Image) preview.Art { return Anatomy(imgs[0], CardLabels) },
 	},
 	kfui.Decks: {
 		Cards: cards(
@@ -86,24 +89,86 @@ var Looks = map[string]Look{
 		),
 	},
 	kfui.Amasser: {
-		Cards: cards("callofthearchons/192", "windsofexchange/050", "callofthearchons/077"),
+		Draw: func([]image.Image) preview.Art { return Flow(AmasserFlow, 1) },
 	},
 	kfui.KeyFordle: {
-		Cards: cards("callofthearchons/296", "callofthearchons/300", "callofthearchons/096"),
-		Tiles: word(
-			"KEYFORDLE",
-			[]color.RGBA{green, yellow, green, red, green, yellow, red, green, green},
-		),
+		Cards: []string{KFMarkPath},
+		Draw:  func(imgs []image.Image) preview.Art { return CardBack(imgs[0], KeyFordleClues) },
 	},
 	kfui.Chains: {
-		Cards: cards("callofthearchons/059", "callofthearchons/325", "callofthearchons/040"),
+		Subtitle: "Find the 4 groups in 16 KeyForge cards. A new puzzle every day.",
+		Cards: cards(
+			"callofthearchons/001", "callofthearchons/008", "callofthearchons/015",
+			"callofthearchons/022", "callofthearchons/037", "callofthearchons/040",
+			"callofthearchons/048", "callofthearchons/059", "callofthearchons/077",
+			"callofthearchons/096", "callofthearchons/192", "callofthearchons/232",
+			"callofthearchons/296", "callofthearchons/300", "callofthearchons/325",
+			"callofthearchons/345",
+		),
+		Draw:  func(imgs []image.Image) preview.Art { return CardGrid(imgs, 4) },
 		Tiles: ChainsTiles,
 	},
 	kfui.Bingo: {
-		Cards: cards("callofthearchons/360", "callofthearchons/258", "ageofascension/333"),
+		Cards: []string{KeyTokenPath},
+		Draw: func(imgs []image.Image) preview.Art {
+			return Board(OneAway(SampleBoard, 5, 7), 5, imgs[0])
+		},
 		Tiles: word("BINGO", nil),
 	},
 }
+
+// The art paths in the public bucket.
+const (
+	// KFMarkPath is the KF mark on the KeyFordle card back.
+	KFMarkPath = "images/art/logo/kf.webp"
+	// KeyTokenPath is the key token on a marked bingo spot.
+	KeyTokenPath = "images/icons/token/key-yellow-forged.webp"
+)
+
+// CardLabels are the labels of the parts of Æmber Airhart on the Learn
+// preview. The pins are measured on the card frame, as in the card anatomy
+// of keyforge-learn.
+var CardLabels = []Callout{
+	{Text: "House", X: 0.1, Y: 0.07, Row: 0.1},
+	{Text: "Æmber bonus", X: 0.11, Y: 0.185, Row: 0.27},
+	{Text: "Power", X: 0.11, Y: 0.58, Row: 0.58},
+	{Text: "Name", X: 0.62, Y: 0.555, Right: true, Row: 0.36},
+	{Text: "Armor", X: 0.88, Y: 0.58, Right: true, Row: 0.58},
+	{Text: "Traits", X: 0.6, Y: 0.665, Right: true, Row: 0.78},
+}
+
+// AmasserFlow is the path of the decks: from Master Vault, through Amasser,
+// to Decks of KeyForge and The Crucible Online.
+var AmasserFlow = [][]string{
+	{"Master Vault"},
+	{"Amasser"},
+	{"Decks of KeyForge", "The Crucible Online"},
+}
+
+// KeyFordleClues are the clues of a guess on the KeyFordle preview.
+var KeyFordleClues = []Chip{
+	{Text: "House ✓", Fill: green},
+	{Text: "Power ↑", Fill: yellow},
+	{Text: "Set ↓", Fill: red},
+}
+
+// SampleBoard is a 5×5 bingo board for the static Bingo preview.
+var SampleBoard = func() []BoardCell {
+	spots := []string{
+		"Forge a key", "Chain 3", "Steal 2", "Archive 3", "Ward",
+		"Taunt", "Purge a card", "Exalt", "Elusive", "Check",
+		"Capture 3", "Enrage", "Play 5 cards", "Ready", "Poison",
+		"Board wipe", "Splash", "Stun", "Hazardous", "Deploy",
+		"Assault", "Tide", "Omni", "Alpha", "Fight 3 times",
+	}
+
+	out := make([]BoardCell, len(spots))
+	for i, s := range spots {
+		out[i] = BoardCell{Text: s}
+	}
+
+	return out
+}()
 
 // ChainsTiles are the 4 group colors of Chains.
 var ChainsTiles = []preview.Tile{
@@ -193,7 +258,7 @@ func Spec(ctx context.Context, app kfui.App, l Look, get Images) (preview.Spec, 
 	}
 
 	s := preview.Spec{
-		Title:    or(l.Title, app.Name),
+		Title:    or(l.Title, app.PreviewTitle()),
 		Subtitle: or(l.Subtitle, app.Description),
 		Footer:   app.Host,
 		Tiles:    tiles(l.Tiles, pal),
@@ -216,6 +281,9 @@ func Spec(ctx context.Context, app kfui.App, l Look, get Images) (preview.Spec, 
 	}
 
 	s.Cards = imgs
+	if l.Draw != nil {
+		s.Art, s.Cards = l.Draw(imgs), nil
+	}
 
 	return s, nil
 }

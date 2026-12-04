@@ -30,12 +30,12 @@ func TestLooks(t *testing.T) {
 			continue
 		}
 
-		if len(l.Cards) == 0 || len(l.Cards) > 7 {
-			t.Errorf("%s: %d cards, want 1 to 7", a.ID, len(l.Cards))
+		if l.Draw == nil && (len(l.Cards) == 0 || len(l.Cards) > 7) {
+			t.Errorf("%s: %d cards in a fan, want 1 to 7", a.ID, len(l.Cards))
 		}
 
 		for _, c := range l.Cards {
-			if !strings.HasPrefix(c, "images/cards/") || !strings.HasSuffix(c, ".webp") {
+			if !strings.HasPrefix(c, "images/") || !strings.HasSuffix(c, ".webp") {
 				t.Errorf("%s: card path %q", a.ID, c)
 			}
 		}
@@ -53,8 +53,8 @@ func TestSpec(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if s.Title != "Learn to play" || s.Footer != a.Host || s.Logo == nil || len(s.Cards) != 3 {
-		t.Errorf("spec %q %q logo %v cards %d", s.Title, s.Footer, s.Logo != nil, len(s.Cards))
+	if s.Title != "Learn to play" || s.Footer != a.Host || s.Logo == nil || s.Art == nil {
+		t.Errorf("spec %q %q logo %v art %v", s.Title, s.Footer, s.Logo != nil, s.Art != nil)
 	}
 
 	if _, err := preview.Render(s, preview.OG); err != nil {
@@ -99,5 +99,38 @@ func TestSpecFailsOnMissingArt(t *testing.T) {
 		missing,
 	) {
 		t.Errorf("Spec with missing art: %v", err)
+	}
+}
+
+// TestOneAway checks that a marked board has no bingo, and that one spot
+// more gives one.
+func TestOneAway(t *testing.T) {
+	t.Parallel()
+
+	for seed := range uint64(50) {
+		for _, cols := range []int{5, 6} {
+			cells := make([]kfpreview.BoardCell, cols*cols)
+			marked := kfpreview.OneAway(cells, cols, seed)
+
+			if kfpreview.Bingo(marked, cols) {
+				t.Fatalf("seed %d, %d columns: a bingo already", seed, cols)
+			}
+
+			near := false
+
+			for i := range marked {
+				if marked[i].Marked {
+					continue
+				}
+
+				marked[i].Marked = true
+				near = near || kfpreview.Bingo(marked, cols)
+				marked[i].Marked = false
+			}
+
+			if !near {
+				t.Errorf("seed %d, %d columns: no spot gives a bingo", seed, cols)
+			}
+		}
 	}
 }

@@ -6,8 +6,8 @@ type Group string
 // The groups, in landing page order.
 const (
 	GroupLearn     Group = "Learn"
-	GroupTools     Group = "Tools"
-	GroupMiniGames Group = "Mini games"
+	GroupTools     Group = "KeyForge Tools"
+	GroupMiniGames Group = "KeyForge Mini Games"
 )
 
 // Groups lists the groups in landing page order.

@@ -16,7 +16,7 @@ keyforge.cards sites use it. It holds only configuration and text:
   cookies and the privacy statements.
 - The cookie and domain settings.
 - The dev commands that sample the house colors from the card images.
-- The preview images of the apps: the link preview and the square tile,
+- The preview images of the apps: the link preview and the tile picture,
   made by `mage previews` and embedded.
 
 The components and their behavior are in mklv-ui. Do not add a component
@@ -60,7 +60,8 @@ site, err := kfui.NewSite(kfui.Site{
 | `Cookie*`          | The cookies of the privacy section                      |
 | `App.OG`           | The link preview of an app: versioned URL, size and alt |
 | `App.PreviewFile`  | The static name of the link preview, for `/og.jpg`      |
-| `App.TileFile`     | The static name of the square tile                      |
+| `App.TileFile`     | The static name of the tile picture (with TileMaskFile) |
+| `App.PreviewTitle` | The large title of the previews of the app              |
 | `Previews`         | The embedded preview images                             |
 
 ## Change the house themes
@@ -82,18 +83,23 @@ no theme files.
 ## Change the preview images
 
 The previews of each app are in `previews/`: `<app>.jpg` (1200×630) for the
-link preview and `<app>-square.jpg` (600×600) for the landing page tile.
-`NewSite` serves them under `/static/kfui/previews/`.
+link preview, in the default dark theme, and the picture of the landing page
+tile (600×600): `<app>-tile.jpg` with its alpha mask `<app>-tile.png`. The
+landing page lays the picture over the theme colors of the reader and adds
+`App.PreviewTitle` as text, so the tile follows the theme. `NewSite` serves
+the files under `/static/kfui/previews/`.
 
-1. Edit the look of the app in `preview/preview.go`: the card art (bucket
-   paths), the title, the logo and the letter tiles.
+1. Edit the look of the app in `preview/preview.go`: the images (bucket
+   paths), the picture (`Draw`: `Anatomy`, `Flow`, `CardBack`, `CardGrid`,
+   `Board` in `preview/art.go`), the logo and the letter tiles.
 2. Run `mage previews`. It gets the card art from the public bucket and
    draws the images with the mklv-ui `preview` package. A missing card
    image fails the run.
 3. Look at the images, then commit them.
 
 A site that draws its own previews at run time, such as a day of a daily
-game, uses `kfpreview.Spec` with its own cards and `preview.Render`.
+game, uses `kfpreview.Spec` with its own look (its own cards and `Draw`)
+and `preview.Render`. `OneAway` marks a bingo board one spot from a bingo.
 
 ## Development
 

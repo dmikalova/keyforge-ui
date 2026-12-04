@@ -3,6 +3,7 @@ package kfui_test
 import (
 	"bytes"
 	"image/jpeg"
+	"image/png"
 	"io/fs"
 	"net/http/httptest"
 	"strings"
@@ -25,7 +26,7 @@ func TestPreviews(t *testing.T) {
 			limit int
 		}{
 			{"previews/" + a.ID + ".jpg", kfui.PreviewWidth, kfui.PreviewHeight, kfui.PreviewLimit},
-			{"previews/" + a.ID + "-square.jpg", kfui.TileSize, kfui.TileSize, kfui.TileLimit},
+			{"previews/" + a.ID + "-tile.jpg", kfui.TileSize, kfui.TileSize, kfui.TileLimit},
 		} {
 			b, err := fs.ReadFile(kfui.Previews(), img.name)
 			if err != nil {
@@ -86,6 +87,29 @@ func TestOGServesPreview(t *testing.T) {
 
 		if w.Code != 200 || w.Header().Get("Content-Type") != "image/jpeg" {
 			t.Errorf("%s: %d %s", name, w.Code, w.Header().Get("Content-Type"))
+		}
+	}
+}
+
+// TestTileMasks checks that each tile picture has a PNG mask of its size.
+func TestTileMasks(t *testing.T) {
+	t.Parallel()
+
+	for _, a := range kfui.Apps {
+		b, err := fs.ReadFile(kfui.Previews(), strings.TrimPrefix(a.TileMaskFile(), "kfui/"))
+		if err != nil {
+			t.Errorf("%s: %v (run mage previews)", a.ID, err)
+
+			continue
+		}
+
+		cfg, err := png.DecodeConfig(bytes.NewReader(b))
+		if err != nil || cfg.Width != kfui.TileSize || cfg.Height != kfui.TileSize {
+			t.Errorf("%s mask: %dx%d %v", a.ID, cfg.Width, cfg.Height, err)
+		}
+
+		if a.PreviewTitle() == "" || a.PreviewAlt() == "" {
+			t.Errorf("%s: no preview title or alt", a.ID)
 		}
 	}
 }

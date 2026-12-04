@@ -50,30 +50,25 @@ func run(dir string) error {
 			return fmt.Errorf("%s: %w", app.ID, err)
 		}
 
-		for _, img := range []struct {
-			name  string
-			size  preview.Size
-			limit int
-		}{
-			{app.ID + ".jpg", preview.OG, kfui.PreviewLimit},
-			{app.ID + "-square.jpg", preview.Square, kfui.TileLimit},
-		} {
-			if err := write(filepath.Join(dir, img.name), spec, img.size, img.limit); err != nil {
-				return fmt.Errorf("%s: %w", img.name, err)
-			}
+		if err := write(filepath.Join(dir, app.ID+".jpg"), spec); err != nil {
+			return fmt.Errorf("%s: %w", app.ID, err)
+		}
+
+		if err := writeTile(filepath.Join(dir, app.ID+"-tile"), spec); err != nil {
+			return fmt.Errorf("%s tile: %w", app.ID, err)
 		}
 	}
 
 	return nil
 }
 
-func write(path string, spec preview.Spec, size preview.Size, limit int) error {
-	img, err := preview.Render(spec, size)
+func write(path string, spec preview.Spec) error {
+	img, err := preview.Render(spec, preview.OG)
 	if err != nil {
 		return err
 	}
 
-	b, err := preview.JPEG(img, limit)
+	b, err := preview.JPEG(img, kfui.PreviewLimit)
 	if err != nil {
 		return err
 	}
@@ -81,4 +76,27 @@ func write(path string, spec preview.Spec, size preview.Size, limit int) error {
 	log.Printf("%s: %d KB", path, len(b)/1024)
 
 	return os.WriteFile(path, b, 0o600)
+}
+
+// writeTile writes the picture of the square tile, without its background
+// and title: <path>.jpg, its colors, and <path>.png, its alpha. The landing
+// page lays it over the theme colors of the reader.
+func writeTile(path string, spec preview.Spec) error {
+	layer, err := preview.RenderLayer(spec, preview.Square)
+	if err != nil {
+		return err
+	}
+
+	jpg, mask, err := preview.Split(layer, kfui.TileLimit)
+	if err != nil {
+		return err
+	}
+
+	log.Printf("%s: %d KB + %d KB mask", path, len(jpg)/1024, len(mask)/1024)
+
+	if err := os.WriteFile(path+".jpg", jpg, 0o600); err != nil {
+		return err
+	}
+
+	return os.WriteFile(path+".png", mask, 0o600)
 }
