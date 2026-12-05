@@ -37,7 +37,10 @@ versioned URL of the font, with a cache of one year (`immutable`). A
 browser gets a font only when the page shows text in it.
 
 To use a card font on a site, set `font-family: var(--kf-font-stat)` or
-`font-family: var(--kf-font-card)` on the element.
+`font-family: var(--kf-font-card)` on the element. Or put the class `kf-stat`
+(`kfui.ClassStat`) or `kf-card-font` (`kfui.ClassCardFont`) on it. The
+card view (`Card.View`) puts them on the power, the armor, the Æmber and
+the traits.
 
 ## Teuton Fett
 
@@ -50,9 +53,9 @@ into keyforge-amasser in commit `10ebbb4` ("chore(amasser): add
 TeutonFett-Regular font", 2026-09-27), with no source and no license file.
 keyforge-ui and login copied it from there.
 
-- Do not add other Teuton weights until we know the license of our copy.
-- Make sure that the license allows the use as a web font and in server
-  images before the next change to Teuton.
+On 2026-12-05 the owner of the sites decided to keep Teuton Fett on the
+sites and in the images. Use Teuton Fett for the titles and the house
+names. Do not add other Teuton weights.
 
 ## Bundled files
 

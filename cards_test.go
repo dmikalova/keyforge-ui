@@ -94,8 +94,8 @@ func TestCardViewSections(t *testing.T) {
 			name: "full",
 			s:    kfui.Full,
 			want: []string{
-				`<dt>Power</dt><dd>8</dd><dt>Armor</dt><dd>0</dd>`,
-				`<dt>Traits</dt><dd>Giant • Æmber Troll</dd>`,
+				`<dt>Power</dt><dd class="kf-stat">8</dd><dt>Armor</dt><dd class="kf-stat">0</dd>`,
+				`<dt>Traits</dt><dd class="kf-card-font">Giant • Æmber Troll</dd>`,
 				`<dt>Notes</dt><dd>Always a Maverick · Always 2+ copies</dd>`,
 				`<p>Troll cannot reap.</p><p>Action: Troll heals 3 damage.</p>`,
 				`<p class="mk-card-flavor">Big and green.</p>`,

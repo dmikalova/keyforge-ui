@@ -215,7 +215,11 @@ func (c Card) View(s Section) peek.View {
 	var facts []peek.Fact
 
 	if s&SectionStats != 0 {
-		for _, f := range []peek.Fact{{Label: "Power", Value: c.Power}, {Label: "Armor", Value: c.Armor}, {Label: "Æmber", Value: c.Aember}} {
+		for _, f := range []peek.Fact{
+			{Label: "Power", Value: c.Power, Class: ClassStat},
+			{Label: "Armor", Value: c.Armor, Class: ClassStat},
+			{Label: "Æmber", Value: c.Aember, Class: ClassStat},
+		} {
 			if f.Value != "" {
 				facts = append(facts, f)
 			}
@@ -223,7 +227,11 @@ func (c Card) View(s Section) peek.View {
 	}
 
 	if s&SectionTraits != 0 && len(c.Traits) > 0 {
-		facts = append(facts, peek.Fact{Label: "Traits", Value: traitList(c.Traits)})
+		facts = append(facts, peek.Fact{
+			Label: "Traits",
+			Value: traitList(c.Traits),
+			Class: ClassCardFont,
+		})
 	}
 
 	if s&SectionNotes != 0 && len(c.Notes) > 0 {
@@ -387,3 +395,12 @@ func icon(group string, known map[string]bool, name string) string {
 
 	return IconBase + group + "/" + s + ".svg"
 }
+
+// The CSS classes of font/card.css. A site puts them on an element to show
+// its text in a font of the printed cards.
+const (
+	// ClassStat shows the power, the armor and the Æmber in Bombardier.
+	ClassStat = "kf-stat"
+	// ClassCardFont shows the type and the traits in Ropa Sans.
+	ClassCardFont = "kf-card-font"
+)
