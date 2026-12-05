@@ -115,7 +115,12 @@ var marks = []struct {
 		color.RGBA{0x8a, 0x5a, 0x1c, 0xff},
 		func(c Card) bool { return c.Legacy },
 	},
-	{"A", "", color.RGBA{0x1d, 0x7a, 0x6e, 0xff}, func(c Card) bool { return c.Anomaly }},
+	{
+		"A",
+		"rarity/anomaly.svg",
+		color.RGBA{0x1d, 0x7a, 0x6e, 0xff},
+		func(c Card) bool { return c.Anomaly },
+	},
 }
 
 // Renderer draws deck list images. It is safe for concurrent use.
