@@ -567,3 +567,20 @@ func TestPacketsAndSet(t *testing.T) {
 		t.Error("the set label at the left has no ink")
 	}
 }
+
+// TestTextFont checks the font of a card name: Ropa Sans for Latin letters,
+// and Inter for a letter that Ropa Sans does not have.
+func TestTextFont(t *testing.T) {
+	fs, err := newFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if f, _ := fs.textFont("Æmber Imp, Kőbányai"); f != fs.card {
+		t.Error("a Latin card name is not in Ropa Sans")
+	}
+
+	if f, _ := fs.textFont("Посланник"); f != fs.text {
+		t.Error("a Cyrillic card name is not in Inter")
+	}
+}

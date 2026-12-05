@@ -173,6 +173,10 @@ func TestNewSite(t *testing.T) {
 		`<link rel="preload" href="/static/kfui/font/TeutonFett-Regular.woff?v=`,
 		`@font-face{font-family:"TeutonFett";src:url("/static/kfui/font/TeutonFett-Regular.woff?v=`,
 		`--mk-font-heading:"TeutonFett",serif;--mk-font-heading-weight:400`,
+		// The card fonts are in the page, with versioned URLs.
+		`src: url("/static/kfui/font/Bombardier-subset.woff2?v=`,
+		`src: url("/static/kfui/font/RopaSans-Regular-subset.woff2?v=`,
+		`--kf-font-stat: "Bombardier"`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("page has no %s", want)

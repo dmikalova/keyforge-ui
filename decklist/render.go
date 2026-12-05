@@ -462,7 +462,8 @@ func (p *painter) setLabel() {
 		return
 	}
 
-	face := p.fonts.face(p.fonts.text, labelSize*p.k)
+	label := strings.ToUpper(p.deck.Set.Name)
+	face := p.fonts.textFace(label, labelSize*p.k)
 	x := p.s(colLeft)
 
 	if icon := p.icon(setPath(p.deck.Set.Slug), labelIcon); icon != nil {
@@ -476,7 +477,7 @@ func (p *painter) setLabel() {
 		x += p.s(labelIcon) + p.s(6)
 	}
 
-	drawText(p.dst, face, strings.ToUpper(p.deck.Set.Name), x, p.s(labelBase), muted)
+	drawText(p.dst, face, label, x, p.s(labelBase), muted)
 }
 
 // qr draws the QR code of the deck page in a white box at the top right.
@@ -590,7 +591,7 @@ func (p *painter) row(c Card, x, top, pitch float64) {
 	}
 
 	nameX := p.s(x + rowNameX)
-	ft := p.fonts.fit(p.fonts.text, c.Title, cardSize*p.k, cardMin*p.k, right-nameX-p.s(4))
+	ft := p.fonts.fitText(c.Title, cardSize*p.k, cardMin*p.k, right-nameX-p.s(4))
 	drawText(p.dst, ft.face, ft.text, nameX, base, name)
 }
 
@@ -687,7 +688,7 @@ func (p *painter) packets(base, left, right int) {
 	}
 
 	text := "Packets: " + strings.Join(names, " · ")
-	ft := p.fonts.fit(p.fonts.text, text, barSize*p.k, barSize*0.7*p.k, right-left)
+	ft := p.fonts.fitText(text, barSize*p.k, barSize*0.7*p.k, right-left)
 	w := measure(ft.face, ft.text)
 	// Center the text on the image, but keep it between left and right.
 	x := min(max(p.dst.Bounds().Dx()/2-w/2, left), right-w)
@@ -710,7 +711,7 @@ func (p *painter) token(t Card, base int, mid float64) int {
 		x += measure(bold, t.Number) + p.s(6)
 	}
 
-	ft := p.fonts.fit(p.fonts.text, t.Title, barSize*p.k, barSize*0.8*p.k, p.s(330))
+	ft := p.fonts.fitText(t.Title, barSize*p.k, barSize*0.8*p.k, p.s(330))
 	drawText(p.dst, ft.face, ft.text, x, base, ink)
 
 	return x + measure(ft.face, ft.text)
@@ -745,7 +746,7 @@ func (p *painter) extras() {
 			tx += measure(num, c.Number) + p.s(5)
 		}
 
-		ft := p.fonts.fit(p.fonts.text, c.Title, extrasSize*p.k, extrasSize*0.9*p.k, end-tx)
+		ft := p.fonts.fitText(c.Title, extrasSize*p.k, extrasSize*0.9*p.k, end-tx)
 		drawText(p.dst, ft.face, ft.text, tx, base, ink)
 	}
 }

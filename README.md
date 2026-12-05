@@ -10,6 +10,10 @@ keyforge.cards sites use it. It holds only configuration and text:
 - The heading font, TeutonFett, on the page name and on h1. NewSite serves
   it under `/static/kfui/` with a versioned URL. A site uses
   `var(--mk-font-heading)` on its other headings.
+- The card fonts: Bombardier for the power and the armor numbers, and Ropa
+  Sans for the type and the traits. A site uses `var(--kf-font-stat)` and
+  `var(--kf-font-card)`. See [docs/fonts.md](docs/fonts.md) for the fonts
+  of the cards and their licenses.
 - The app registry: the name, host, repository, description and group of
   each site.
 - The standard texts: the Ghost Galaxy disclaimer, the credits, the
@@ -64,6 +68,7 @@ site, err := kfui.NewSite(kfui.Site{
 | `Groups`, `InGroup`| The groups of the landing page                          |
 | `LogoText`         | The text logo before the page name: "KeyForge"          |
 | `HeadingFont`      | The heading font, TeutonFett                            |
+| `CardFontsCSS`     | The style sheet of the card fonts                       |
 | `Disclaimer`       | The notice of the rights of Ghost Galaxy                |
 | `Credit*`          | The standard credits                                    |
 | `Cookie*`          | The cookies of the privacy section                      |

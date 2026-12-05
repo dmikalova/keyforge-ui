@@ -1,0 +1,12 @@
+Bombardier, by Apostrophic Labs (2002).
+
+The font file says: "2002, Apostrophic Labs. All rights reserved.
+www.apostrophiclab.com".
+
+The download has no license file. The dafont.com page of the font
+(https://www.dafont.com/bombardier.font) lists the license as "100% Free".
+On dafont.com, "100% Free" means free for personal and commercial use.
+
+Bombardier-subset.woff2 is a subset of BOMBARD_.ttf from that download. It
+has only the digits, the space, the plus, the minus and the letter X.
+See docs/fonts.md.

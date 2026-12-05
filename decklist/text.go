@@ -1,6 +1,7 @@
 package decklist
 
 import (
+	_ "embed"
 	"image"
 	"image/color"
 	"slices"
@@ -17,12 +18,17 @@ import (
 )
 
 // fontSet is the fonts of the image: Teuton Fett for the deck name and the
-// house names, and Inter for the rows. A text with a letter that Teuton
-// Fett does not have falls back to Inter Bold. The fonts are shared. The
-// faces are not safe for concurrent use, so each render has its own.
+// house names, Ropa Sans for the card names and the labels, and Inter Bold
+// for the numbers. A heading with a letter that Teuton Fett does not have
+// falls back to Inter Bold. A text with a letter that Ropa Sans does not
+// have falls back to Inter. The fonts are shared. The faces are not safe
+// for concurrent use, so each render has its own.
 type fontSet struct {
 	heading, bold, text *opentype.Font
 	headingScale        float64
+	// card is Ropa Sans, the font of the type line of the printed cards.
+	card      *opentype.Font
+	cardScale float64
 	// fallback are the fonts of a deck name in a script that Teuton Fett
 	// and Inter do not have, such as Chinese.
 	fallback []*opentype.Font
@@ -46,13 +52,53 @@ var sharedFonts = sync.OnceValues(func() (fontSet, error) {
 		return fontSet{}, err
 	}
 
+	card, err := opentype.Parse(ropaSans)
+	if err != nil {
+		return fontSet{}, err
+	}
+
 	return fontSet{
 		heading:      kf.Title,
 		headingScale: kf.TitleScale,
 		bold:         inter.Title,
 		text:         inter.Text,
+		card:         card,
+		cardScale:    cardScale,
 	}, nil
 })
+
+// ropaSans is Ropa Sans Regular, cut to the Latin letters (docs/fonts.md).
+//
+//go:embed fonts/RopaSans-Regular-subset.ttf
+var ropaSans []byte
+
+// cardScale makes Ropa Sans, a narrow font with short lowercase letters, as
+// large as Inter.
+const cardScale = 1.12
+
+// textFont returns the font of a card name or a label with its scale: Ropa
+// Sans, else Inter if Ropa Sans does not have every letter of s.
+func (fs *fontSet) textFont(s string) (*opentype.Font, float64) {
+	if covers(fs.card, s) {
+		return fs.card, fs.cardScale
+	}
+
+	return fs.text, 1
+}
+
+// fitText is fit in the font of textFont. size and minSize are Inter sizes.
+func (fs *fontSet) fitText(s string, size, minSize float64, width int) fitted {
+	f, scale := fs.textFont(s)
+
+	return fs.fit(f, s, size*scale, minSize*scale, width)
+}
+
+// textFace is face in the font of textFont. size is an Inter size.
+func (fs *fontSet) textFace(s string, size float64) font.Face {
+	f, scale := fs.textFont(s)
+
+	return fs.face(f, size*scale)
+}
 
 // newFonts returns the fonts with an empty face cache, for one render.
 func newFonts(fallback ...*opentype.Font) (*fontSet, error) {

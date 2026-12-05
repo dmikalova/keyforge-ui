@@ -11,8 +11,9 @@ import (
 // /static/kfui/.
 const FontPrefix = "kfui/"
 
-// fontFS holds the heading font, TeutonFett. NewSite mounts it under
-// FontPrefix, so the font has a versioned URL with a long cache.
+// fontFS holds the heading font, TeutonFett, and the card fonts with their
+// style sheet (CardFontsCSS). NewSite mounts it under FontPrefix, so the
+// fonts have versioned URLs with a long cache.
 //
 //go:embed font
 var fontFS embed.FS
@@ -27,3 +28,14 @@ var HeadingFont = layout.HeadingFont{
 	Weight:  400,
 	Preload: true,
 }
+
+// CardFontsCSS is the style sheet of the card fonts (docs/fonts.md). NewSite
+// puts it before the style sheets of the site. It sets two CSS custom
+// properties on :root:
+//
+//   - --kf-font-stat: Bombardier, the font of the power and the armor
+//     numbers.
+//   - --kf-font-card: Ropa Sans, the font of the type line and the traits.
+//
+// A browser gets a font file only when a page shows text in the font.
+const CardFontsCSS = FontPrefix + "font/card.css"

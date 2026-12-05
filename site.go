@@ -123,7 +123,7 @@ func NewSite(s Site) (*layout.Site, error) {
 		AppTitle:       s.AppTitle,
 		Fonts:          s.Fonts,
 		HeadingFont:    &heading,
-		Styles:         s.Styles,
+		Styles:         append([]string{CardFontsCSS}, s.Styles...),
 		Scripts:        s.Scripts,
 		Datastar:       s.Datastar,
 		TZ:             s.TZ,
