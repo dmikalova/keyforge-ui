@@ -39,6 +39,35 @@ type Card struct {
 	Text string
 	// Flavor is the flavor text.
 	Flavor string
+	// Notes are short facts about how the card appears in decks, such as
+	// "Always a Maverick".
+	Notes []string
+	// Sets are the sets that print the card.
+	Sets []Set
+	// Related are the threads of related cards, such as an evil twin.
+	Related []Thread
+}
+
+// Set is one set of the Sets section.
+type Set struct {
+	Name string
+	// Icon is an optional URL of the set icon.
+	Icon string
+	// Mask draws the icon in the text color.
+	Mask bool
+}
+
+// Thread is one thread of related cards: a label, such as "Evil twin", and
+// the cards. Each card links to its gallery page.
+type Thread struct {
+	Label string
+	Cards []CardRef
+}
+
+// CardRef names another card: the gallery card ID and the title.
+type CardRef struct {
+	ID    string
+	Title string
 }
 
 // Section is one part of the card view under the name. A site turns on the
@@ -62,6 +91,14 @@ const (
 	SectionFlavor
 	// SectionGallery is the link to the card page in the gallery.
 	SectionGallery
+	// SectionNotes are the notes, after the traits.
+	SectionNotes
+	// SectionSets are the sets, after the flavor text. The hover peek
+	// hides them (peek.More).
+	SectionSets
+	// SectionRelated are the related cards, after the sets. The hover peek
+	// hides them (peek.More).
+	SectionRelated
 )
 
 // Compact is the card view of a site that only shows a card: the image, the
@@ -69,7 +106,8 @@ const (
 const Compact = SectionLine | SectionGallery
 
 // Full is every section of Card.
-const Full = SectionLine | SectionStats | SectionTraits | SectionText | SectionFlavor | SectionGallery
+const Full = SectionLine | SectionStats | SectionTraits | SectionNotes | SectionText |
+	SectionFlavor | SectionSets | SectionRelated | SectionGallery
 
 // sectionNames are the names of the sections in a peek URL.
 var sectionNames = []struct {
@@ -82,6 +120,9 @@ var sectionNames = []struct {
 	{SectionText, "text"},
 	{SectionFlavor, "flavor"},
 	{SectionGallery, "gallery"},
+	{SectionNotes, "notes"},
+	{SectionSets, "sets"},
+	{SectionRelated, "related"},
 }
 
 // String returns the section names, comma separated, such as
@@ -185,6 +226,10 @@ func (c Card) View(s Section) peek.View {
 		facts = append(facts, peek.Fact{Label: "Traits", Value: traitList(c.Traits)})
 	}
 
+	if s&SectionNotes != 0 && len(c.Notes) > 0 {
+		facts = append(facts, peek.Fact{Label: "Notes", Value: strings.Join(c.Notes, " · ")})
+	}
+
 	if len(facts) > 0 {
 		v.Sections = append(v.Sections, peek.Facts(facts))
 	}
@@ -197,6 +242,10 @@ func (c Card) View(s Section) peek.View {
 		v.Sections = append(v.Sections, peek.Flavor(c.Flavor))
 	}
 
+	if more := c.more(s); len(more) > 0 {
+		v.Sections = append(v.Sections, peek.More(more...))
+	}
+
 	if s&SectionGallery != 0 && c.ID != "" {
 		v.Sections = append(
 			v.Sections,
@@ -205,6 +254,43 @@ func (c Card) View(s Section) peek.View {
 	}
 
 	return v
+}
+
+// more returns the sections that only the dialog shows: the sets and the
+// related cards.
+func (c Card) more(s Section) []templ.Component {
+	var out []templ.Component
+
+	if s&SectionSets != 0 && len(c.Sets) > 0 {
+		chips := make([]peek.Chip, len(c.Sets))
+		for i, st := range c.Sets {
+			chips[i] = peek.Chip{Text: st.Name, Icon: st.Icon, Mask: st.Mask}
+		}
+
+		label := "Sets"
+		if len(c.Sets) == 1 {
+			label = "Set"
+		}
+
+		out = append(out, peek.Heading(label, false), peek.Line(chips))
+	}
+
+	if s&SectionRelated != 0 {
+		for _, t := range c.Related {
+			if len(t.Cards) == 0 {
+				continue
+			}
+
+			links := make([]peek.Link, len(t.Cards))
+			for i, r := range t.Cards {
+				links[i] = peek.Link{URL: GalleryCardURL(r.ID), Label: r.Title, NewTab: true}
+			}
+
+			out = append(out, peek.Heading(t.Label, false), peek.Links(links))
+		}
+	}
+
+	return out
 }
 
 // Template is the card view of c in a template with the element ID id, for

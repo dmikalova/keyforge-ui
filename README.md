@@ -20,8 +20,10 @@ keyforge.cards sites use it. It holds only configuration and text:
   made by `mage previews` and embedded.
 - The card view settings: `Card` maps the data of a card to the card view
   of mklv-ui `peek`. A site turns on its sections (`SectionLine`,
-  `SectionStats`, `SectionTraits`, `SectionText`, `SectionFlavor`,
-  `SectionGallery`). `Compact` is the line and the gallery link.
+  `SectionStats`, `SectionTraits`, `SectionNotes`, `SectionText`,
+  `SectionFlavor`, `SectionSets`, `SectionRelated`, `SectionGallery`).
+  The hover peek hides the sets and the related cards. `Compact` is the
+  line and the gallery link.
   `PeekURL` is the card view of a card from the gallery, for a site
   without card data. The type, rarity and mark icons come from the
   keyforge-data icons.

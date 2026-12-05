@@ -41,6 +41,15 @@ var troll = kfui.Card{
 	Traits:    []string{"giant", "æmber troll"},
 	Text:      "Troll cannot reap.\n\nAction: Troll heals 3 damage.",
 	Flavor:    "Big and green.",
+	Notes:     []string{"Always a Maverick", "Always 2+ copies"},
+	Sets: []kfui.Set{
+		{Name: "Call of the Archons", Icon: "https://img.example/cota.svg", Mask: true},
+		{Name: "Worlds Collide", Icon: "https://img.example/wc.webp"},
+	},
+	Related: []kfui.Thread{
+		{Label: "Evil twin", Cards: []kfui.CardRef{{ID: "troll-et", Title: "Troll"}}},
+		{Label: "Empty"},
+	},
 }
 
 func TestCardViewSections(t *testing.T) {
@@ -74,7 +83,12 @@ func TestCardViewSections(t *testing.T) {
 				`href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank"`,
 				kfui.GalleryLabel,
 			},
-			notWant: []string{"mk-card-facts", "mk-card-text", "mk-card-flavor"},
+			notWant: []string{
+				"mk-card-facts",
+				"mk-card-text",
+				"mk-card-flavor",
+				"mk-card-more",
+			},
 		},
 		{
 			name: "full",
@@ -82,10 +96,16 @@ func TestCardViewSections(t *testing.T) {
 			want: []string{
 				`<dt>Power</dt><dd>8</dd><dt>Armor</dt><dd>0</dd>`,
 				`<dt>Traits</dt><dd>Giant • Æmber Troll</dd>`,
+				`<dt>Notes</dt><dd>Always a Maverick · Always 2+ copies</dd>`,
 				`<p>Troll cannot reap.</p><p>Action: Troll heals 3 damage.</p>`,
 				`<p class="mk-card-flavor">Big and green.</p>`,
+				`<div class="mk-card-more"><h3 class="mk-card-sub">Sets</h3>`,
+				`style="--mk-icon:url(https://img.example/cota.svg);" aria-hidden="true"></span> Call of the Archons</span>`,
+				`<img class="mk-card-icon" src="https://img.example/wc.webp"`,
+				`<h3 class="mk-card-sub">Evil twin</h3>`,
+				`href="https://gallery.keyforge.cards/card/troll-et" target="_blank" rel="noopener">Troll ↗</a>`,
 			},
-			notWant: []string{"Æmber</dt>"},
+			notWant: []string{"Æmber</dt>", "Empty"},
 		},
 	}
 
@@ -117,6 +137,18 @@ func TestCardWithoutID(t *testing.T) {
 
 	if html := renderView(t, c.View(kfui.SectionGallery)); strings.Contains(html, "mk-card-links") {
 		t.Errorf("a card without an ID links to the gallery:\n%s", html)
+	}
+}
+
+func TestCardOneSet(t *testing.T) {
+	t.Parallel()
+
+	c := troll
+	c.Sets = c.Sets[:1]
+
+	html := renderView(t, c.View(kfui.SectionSets))
+	if !strings.Contains(html, `<h3 class="mk-card-sub">Set</h3>`) {
+		t.Errorf("no Set heading in\n%s", html)
 	}
 }
 
