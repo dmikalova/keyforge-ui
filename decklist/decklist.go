@@ -24,7 +24,7 @@ import (
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "2"
+const layoutVersion = "3"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.
@@ -61,6 +61,17 @@ type Deck struct {
 	// the archon power and the tide. A compact row above the bottom bar
 	// shows them. Their Type picks the icon: prophecy, archonpower, tide.
 	Extras []Card
+	// Packets are the Menagerie packets of the deck. The bottom bar shows
+	// them in the middle.
+	Packets []Packet
+}
+
+// Packet is one Menagerie packet of a deck.
+type Packet struct {
+	Name string
+	// Likely is true for a packet that the model is not sure of. The image
+	// marks it with a question mark.
+	Likely bool
 }
 
 // Set is the set of a deck.

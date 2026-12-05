@@ -318,6 +318,7 @@ func TestWriteSamples(t *testing.T) {
 
 	d := sample()
 	d.Extras = extras()
+	d.Packets = []Packet{{Name: "Verokter's Theorem"}, {Name: "Molluscaller", Likely: true}}
 
 	cjk := sample()
 	cjk.Name = "“山賊伯爵”特爾奇·瑪律科姆 Ü"
@@ -541,5 +542,28 @@ func TestNameSpans(t *testing.T) {
 	)
 	if w > 300 || !strings.HasSuffix(spans[len(spans)-1].text, "…") {
 		t.Errorf("a long name is not cut: %d %q", w, spans[0].text)
+	}
+}
+
+// TestPacketsAndSet checks that the bar shows the packets between the token
+// and "Enhanced", and that the set label is at the left under the banner.
+func TestPacketsAndSet(t *testing.T) {
+	mid := image.Rect(500, int(barRule)+2, 700, int(barBase)+6)
+	label := image.Rect(int(colLeft), int(labelBase)-18, int(colLeft)+120, int(labelBase)+4)
+
+	d := sample()
+	if n := inkIn(render(t, d, OG), mid); n != 0 {
+		t.Errorf("bar middle without packets has %d ink pixels", n)
+	}
+
+	d.Packets = []Packet{{Name: "Verokter's Theorem"}, {Name: "Molluscaller", Likely: true}}
+	img := render(t, d, OG)
+
+	if inkIn(img, mid) == 0 {
+		t.Error("bar middle with packets has no ink")
+	}
+
+	if inkIn(img, label) == 0 {
+		t.Error("the set label at the left has no ink")
 	}
 }

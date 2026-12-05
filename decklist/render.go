@@ -15,7 +15,6 @@ import (
 
 	"github.com/dmikalova/mklv-ui/preview"
 	"golang.org/x/image/draw"
-	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
 )
 
@@ -70,10 +69,10 @@ const (
 	barRule      = 566.0
 	barBase      = 596.0
 	barSize      = 18.0
-	barIcon      = 22.0
 	barLeft      = 44.0
 	barRight     = 1156.0
 	enhancedText = "Enhanced"
+	barGap       = 24.0
 	extrasTop    = 528.0
 	extrasSize   = 16.0
 )
@@ -211,7 +210,6 @@ func (r *Renderer) load(ctx context.Context, d Deck, k float64) (iconSet, error)
 	}
 
 	add(setPath(d.Set.Slug), labelIcon)
-	add(setPath(d.Set.Slug), barIcon)
 
 	for _, h := range d.Houses {
 		add(housePath(h.Slug), headIcon)
@@ -449,25 +447,31 @@ func (p *painter) banner() {
 		x += measure(s.face, s.text)
 	}
 
-	face := p.fonts.face(p.fonts.text, labelSize*p.k)
-	label := "DECK LIST"
-	icon := p.icon(setPath(p.deck.Set.Slug), labelIcon)
-	gap := p.s(6)
-	lw := measure(face, label)
+	p.setLabel()
+}
 
-	x = int(cx) - lw/2
-	if icon != nil {
-		x += (p.s(labelIcon) + gap) / 2
+// setLabel draws the set icon and name under the banner, at the left edge
+// of the first house column.
+func (p *painter) setLabel() {
+	if p.deck.Set.Name == "" {
+		return
+	}
+
+	face := p.fonts.face(p.fonts.text, labelSize*p.k)
+	x := p.s(colLeft)
+
+	if icon := p.icon(setPath(p.deck.Set.Slug), labelIcon); icon != nil {
 		drawIcon(
 			p.dst,
 			icon,
-			x-gap-p.s(labelIcon),
+			x,
 			p.s(labelBase)-capHeight(face)/2-p.s(labelIcon)/2,
 			muted,
 		)
+		x += p.s(labelIcon) + p.s(6)
 	}
 
-	drawText(p.dst, face, label, x, p.s(labelBase), muted)
+	drawText(p.dst, face, strings.ToUpper(p.deck.Set.Name), x, p.s(labelBase), muted)
 }
 
 // qr draws the QR code of the deck page in a white box at the top right.
@@ -635,8 +639,8 @@ func (p *painter) marks(c Card, right int, mid float64) int {
 	return right
 }
 
-// bar draws the bottom bar: the token creature at the left, the set in the
-// middle, and "Enhanced" at the right.
+// bar draws the bottom bar: the token creature at the left, the packets in
+// the middle, and "Enhanced" at the right.
 func (p *painter) bar() {
 	draw.Draw(p.dst, image.Rect(p.s(barLeft), p.s(barRule), p.s(barRight), p.s(barRule+1.5)),
 		image.NewUniform(rule), image.Point{}, draw.Src)
@@ -645,46 +649,49 @@ func (p *painter) bar() {
 	base := p.s(barBase)
 	mid := float64(base-capHeight(face)/2) / p.k
 
+	left, right := p.s(barLeft), p.s(barRight)
+
 	if p.deck.Enhanced() {
 		bold := p.fonts.face(p.fonts.bold, barSize*p.k)
 		w := measure(bold, enhancedText)
-		drawText(p.dst, bold, enhancedText, p.s(barRight)-w, base, blue)
+		drawText(p.dst, bold, enhancedText, right-w, base, blue)
+		right -= w + p.s(barGap)
 	}
-
-	p.setName(face, base, mid)
 
 	if t := p.deck.Token; t != nil {
-		p.token(*t, base, mid)
+		left = p.token(*t, base, mid) + p.s(barGap)
 	}
+
+	p.packets(base, left, right)
 }
 
-// setName draws the set icon and name in the middle of the bar.
-func (p *painter) setName(face font.Face, base int, mid float64) {
-	if p.deck.Set.Name == "" {
+// packets draws the Menagerie packets of the deck in the middle of the bar,
+// between the token creature and "Enhanced" (left and right). A likely
+// packet ends with a question mark.
+func (p *painter) packets(base, left, right int) {
+	if len(p.deck.Packets) == 0 {
 		return
 	}
 
-	icon := p.icon(setPath(p.deck.Set.Slug), barIcon)
-	w := measure(face, p.deck.Set.Name)
-	gap := p.s(8)
-
-	total := w
-	if icon != nil {
-		total += p.s(barIcon) + gap
+	names := make([]string, len(p.deck.Packets))
+	for i, pk := range p.deck.Packets {
+		names[i] = pk.Name
+		if pk.Likely {
+			names[i] += "?"
+		}
 	}
 
-	x := p.dst.Bounds().Dx()/2 - total/2
-	if icon != nil {
-		drawIcon(p.dst, icon, x, p.s(mid-barIcon/2), muted)
-		x += p.s(barIcon) + gap
-	}
-
-	drawText(p.dst, face, p.deck.Set.Name, x, base, muted)
+	text := "Packets: " + strings.Join(names, " · ")
+	ft := p.fonts.fit(p.fonts.text, text, barSize*p.k, barSize*0.7*p.k, right-left)
+	w := measure(ft.face, ft.text)
+	// Center the text on the image, but keep it between left and right.
+	x := min(max(p.dst.Bounds().Dx()/2-w/2, left), right-w)
+	drawText(p.dst, ft.face, ft.text, x, base, muted)
 }
 
 // token draws the token creature at the left of the bar: its type icon,
-// number and name.
-func (p *painter) token(t Card, base int, mid float64) {
+// number and name. It returns the x right of the name.
+func (p *painter) token(t Card, base int, mid float64) int {
 	x := p.s(barLeft)
 
 	if icon := p.icon(typePath(t.Type), rowIcon); icon != nil {
@@ -700,6 +707,8 @@ func (p *painter) token(t Card, base int, mid float64) {
 
 	ft := p.fonts.fit(p.fonts.text, t.Title, barSize*p.k, barSize*0.8*p.k, p.s(330))
 	drawText(p.dst, ft.face, ft.text, x, base, ink)
+
+	return x + measure(ft.face, ft.text)
 }
 
 // extras draws the cards outside the houses in a compact row above the
