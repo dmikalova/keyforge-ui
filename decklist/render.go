@@ -183,9 +183,10 @@ func (r *Renderer) JPEG(ctx context.Context, d Deck, size preview.Size, limit in
 	return preview.JPEG(img, limit)
 }
 
-// WebP draws d at size and encodes it as lossless WebP, for print and for
-// the deck page. It is about 60% smaller than PNG and takes about 4 times
-// as long to encode (about 0.25 s at Print).
+// WebP draws d at size and encodes it as lossy WebP at quality 85, for
+// print and for the deck page. At Print it is about half the size of the
+// PNG. In the static (WASM) build it encodes about 6 times as fast as
+// lossless WebP.
 func (r *Renderer) WebP(ctx context.Context, d Deck, size preview.Size) ([]byte, error) {
 	img, err := r.Render(ctx, d, size)
 	if err != nil {
@@ -194,9 +195,9 @@ func (r *Renderer) WebP(ctx context.Context, d Deck, size preview.Size) ([]byte,
 
 	var buf bytes.Buffer
 
-	// Method 1 is about 2 times as fast as the default method 4, for a
-	// file about 5% larger.
-	if err := webp.Encode(&buf, img, webp.Options{Lossless: true, Method: 1}); err != nil {
+	// Method 1 is about 3 times as fast as the default method 4, for a
+	// file about 25% larger.
+	if err := webp.Encode(&buf, img, webp.Options{Quality: 85, Method: 1}); err != nil {
 		return nil, err
 	}
 
