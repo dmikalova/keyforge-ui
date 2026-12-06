@@ -20,12 +20,17 @@ type Accolade struct {
 }
 
 // The accolade band: the parchment between the house columns and the rule.
+// The band goes from accTop to accRule above the rule, and the rule moves
+// down when the deck has fewer lines under it (bottomShift).
 const (
-	accLeft   = 44.0
-	accRight  = 1156.0
-	accTop    = 610.0
-	accBottom = 690.0
-	accGap    = 8.0
+	accLeft  = 44.0
+	accRight = 1156.0
+	accTop   = 610.0
+	// accRule is the space between the band and the rule.
+	accRule = 8.0
+	// accNamedMax is the tallest badge of an accolade with its name.
+	accNamedMax = 110.0
+	accGap      = 8.0
 	// accAspect is the width over the height of a Master Vault accolade
 	// image (153×185).
 	accAspect = 153.0 / 185.0
@@ -59,8 +64,8 @@ func accoladePath(a Accolade) string {
 // accRows) that give the largest badges. If the badges are smaller than
 // accMin, it uses accRows rows of accMin or larger, and the last cell shows
 // "+N" for the rest.
-func accoladeGrid(n int) (rows, per int, h float64) {
-	w, height := accRight-accLeft, accBottom-accTop
+func accoladeGrid(n int, height float64) (rows, per int, h float64) {
+	w := accRight - accLeft
 	fit := func(r, per int) float64 {
 		byH := (height - float64(r-1)*accGap) / float64(r)
 		byW := (w - float64(per-1)*accGap) / float64(per) / accAspect
@@ -84,15 +89,19 @@ func accoladeGrid(n int) (rows, per int, h float64) {
 	return accRows, int((w + accGap) / (h*accAspect + accGap)), h
 }
 
-// accoladeHeight returns the badge height of n accolades: the band height
-// for accNamed or fewer, which show with their names, else the height of
-// accoladeGrid.
-func accoladeHeight(n int) float64 {
+// accoladeBand returns the height of the accolade band when the rule is
+// shift lower than barRule.
+func accoladeBand(shift float64) float64 { return barRule + shift - accRule - accTop }
+
+// accoladeHeight returns the badge height of n accolades in a band of
+// height: the band height up to accNamedMax for accNamed or fewer, which
+// show with their names, else the height of accoladeGrid.
+func accoladeHeight(n int, height float64) float64 {
 	if n <= accNamed {
-		return accBottom - accTop
+		return min(height, accNamedMax)
 	}
 
-	_, _, h := accoladeGrid(n)
+	_, _, h := accoladeGrid(n, height)
 
 	return h
 }
@@ -106,20 +115,24 @@ func (p *painter) accolades() {
 		return
 	}
 
+	band := accoladeBand(p.shift)
+	bottom := accTop + band
+
 	if n <= accNamed {
-		h := accBottom - accTop
+		h := accoladeHeight(n, band)
+		top := accTop + (band-h)/2
 		cell := min((accRight-accLeft-float64(n-1)*accGap)/float64(n), accCellMax)
 		x := (accLeft+accRight)/2 - (float64(n)*(cell+accGap)-accGap)/2
 
 		for _, a := range p.deck.Accolades {
-			p.namedAccolade(a, x, cell, h)
+			p.namedAccolade(a, x, top, cell, h)
 			x += cell + accGap
 		}
 
 		return
 	}
 
-	rows, per, h := accoladeGrid(n)
+	rows, per, h := accoladeGrid(n, band)
 	w := h * accAspect
 	shown := min(n, rows*per)
 
@@ -129,7 +142,7 @@ func (p *painter) accolades() {
 
 	used := min(n, rows*per)
 	rowsUsed := (used + per - 1) / per
-	top := accTop + (accBottom-accTop-(float64(rowsUsed)*(h+accGap)-accGap))/2
+	top := accTop + (bottom-accTop-(float64(rowsUsed)*(h+accGap)-accGap))/2
 
 	for i := range used {
 		row, col := i/per, i%per
@@ -148,15 +161,15 @@ func (p *painter) accolades() {
 	}
 }
 
-// namedAccolade draws an accolade in a cell from x, cell wide: the badge at
-// full height, and its name at the right on one line or two.
-func (p *painter) namedAccolade(a Accolade, x, cell, h float64) {
+// namedAccolade draws an accolade in a cell from x and top, cell wide: the
+// badge at height h, and its name at the right on one line or two.
+func (p *painter) namedAccolade(a Accolade, x, top, cell, h float64) {
 	w := h * accAspect
-	p.badge(a, x, accTop, w, h)
+	p.badge(a, x, top, w, h)
 
 	tx := p.s(x + w + accNameX)
 	width := p.s(x+cell) - tx
-	mid := (accTop + accBottom) / 2
+	mid := top + h/2
 
 	lines := p.fonts.wrap2(a.Name, accNameSize*p.k, accNameMin*p.k, width)
 	if len(lines) == 0 {

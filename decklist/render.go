@@ -144,18 +144,22 @@ func (r *Renderer) Render(ctx context.Context, d Deck, size preview.Size) (*imag
 
 	k := float64(size.W) / baseW
 
-	ic, err := r.load(ctx, d, k)
-	if err != nil {
-		return nil, err
-	}
-
 	p := &painter{
 		dst:   r.canvas(size),
 		k:     k,
 		fonts: fs,
-		icons: ic,
 		deck:  d,
 	}
+	// The shift needs only the fonts. The badge size of the accolades
+	// depends on it.
+	p.shift = p.bottomShift()
+
+	ic, err := r.load(ctx, d, k, accoladeBand(p.shift))
+	if err != nil {
+		return nil, err
+	}
+
+	p.icons = ic
 
 	p.banner()
 	p.columns()
@@ -224,7 +228,7 @@ type iconSet map[drawKey]image.Image
 func (s iconSet) get(path string, px int) image.Image { return s[drawKey{path, px}] }
 
 // load gets the icons that d needs at once.
-func (r *Renderer) load(ctx context.Context, d Deck, k float64) (iconSet, error) {
+func (r *Renderer) load(ctx context.Context, d Deck, k, band float64) (iconSet, error) {
 	want := map[drawKey]bool{}
 	add := func(path string, px float64) {
 		if path != "" {
@@ -265,7 +269,7 @@ func (r *Renderer) load(ctx context.Context, d Deck, k float64) (iconSet, error)
 	}
 
 	if n := len(d.Accolades); n > 0 {
-		h := accoladeHeight(n)
+		h := accoladeHeight(n, band)
 		for _, a := range d.Accolades {
 			add(accoladePath(a), h)
 		}
@@ -373,6 +377,9 @@ type painter struct {
 	fonts *fontSet
 	icons iconSet
 	deck  Deck
+	// shift is how far the rule and the lines under it move down
+	// (bottomShift).
+	shift float64
 }
 
 // s scales a layout length to pixels of the size.

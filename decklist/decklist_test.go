@@ -582,9 +582,10 @@ func TestNameSpans(t *testing.T) {
 }
 
 // TestPacketsAndSet checks that the bar shows the packets between the token
-// and "Enhanced", and that the set label is at the left under the banner.
+// and "Enhanced" on the bottom line, and that the set label is at the left
+// under the banner.
 func TestPacketsAndSet(t *testing.T) {
-	mid := image.Rect(500, int(barRule)+2, 700, int(barBase)+6)
+	mid := image.Rect(500, int(barBase+itemLine)-30, 700, int(barBase+itemLine)+6)
 	label := image.Rect(int(colLeft), int(labelBase)-18, int(colLeft)+120, int(labelBase)+4)
 
 	d := sample()
@@ -693,7 +694,7 @@ func TestAccoladeGrid(t *testing.T) {
 	for _, c := range []struct{ n, rows, per int }{
 		{1, 1, 1}, {5, 1, 5}, {20, 1, 20}, {33, 2, 17}, {40, 2, 20}, {60, 2, 30}, {100, 2, 29},
 	} {
-		rows, per, h := accoladeGrid(c.n)
+		rows, per, h := accoladeGrid(c.n, accoladeBand(0))
 		if rows != c.rows || per != c.per {
 			t.Errorf(
 				"accoladeGrid(%d) = %d rows of %d, want %d of %d",
@@ -705,7 +706,7 @@ func TestAccoladeGrid(t *testing.T) {
 			)
 		}
 
-		if float64(rows)*h+float64(rows-1)*accGap > accBottom-accTop+0.01 {
+		if float64(rows)*h+float64(rows-1)*accGap > accoladeBand(0)+0.01 {
 			t.Errorf("accoladeGrid(%d): %d rows of %.1f px are too tall", c.n, rows, h)
 		}
 	}
@@ -732,7 +733,7 @@ func TestAccoladePath(t *testing.T) {
 // TestAccolades checks the accolade area: empty without accolades, and
 // badges with a name, a plain badge or "+N" with them.
 func TestAccolades(t *testing.T) {
-	area := image.Rect(int(accLeft), int(accTop), int(accRight), int(accBottom))
+	area := image.Rect(int(accLeft), int(accTop), int(accRight), int(accTop+accoladeBand(0)))
 	d := sample()
 
 	if n := inkIn(render(t, d, OG), area); n != 0 {
@@ -825,4 +826,40 @@ func texts(l []fitted) []string {
 	}
 
 	return out
+}
+
+// TestBottomShift checks that the last line under the rule is at the
+// bottom: a deck with fewer lines moves the rule down and gives the
+// accolade band the space.
+func TestBottomShift(t *testing.T) {
+	fs, err := newFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	d := sample()
+	d.Packets = []Packet{{Name: "Molluscaller"}}
+	p := &painter{k: 1, fonts: fs, icons: iconSet{}, deck: d}
+
+	if got := p.bottomShift(); got != itemLine {
+		t.Errorf("1 line of cards and the packets: shift %.1f, want %.1f", got, itemLine)
+	}
+
+	d.Extras = extras()
+	p.deck = d
+
+	if got := p.bottomShift(); got != 0 {
+		t.Errorf("2 lines of cards and the packets: shift %.1f, want 0", got)
+	}
+
+	d.Token, d.Extras = nil, nil
+	p.deck = d
+
+	if got := p.bottomShift(); got != barBase+itemLine-itemsMid-capHalf {
+		t.Errorf("only the packets: shift %.1f", got)
+	}
+
+	if accoladeBand(p.bottomShift()) <= accoladeBand(0) {
+		t.Error("the accolade band does not grow when the rule moves down")
+	}
 }

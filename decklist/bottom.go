@@ -8,8 +8,11 @@ import (
 )
 
 // The bottom of the image, under the rule: the token creature and the cards
-// outside the houses on the first line, and the packets and "Enhanced" on
-// the second line.
+// outside the houses on one or two lines, then the packets and "Enhanced".
+// The constants place the most lines: 2 lines of cards and the packets.
+// With fewer lines, the rule and the lines move down by bottomShift, so the
+// last line is at the bottom and the accolade band above the rule is
+// taller.
 const (
 	barRule  = 698.0
 	barLeft  = 44.0
@@ -31,6 +34,8 @@ const (
 	// itemIconGap is the space after an icon and after the number.
 	itemIconGap = 5.0
 	barGap      = 24.0
+	// capHalf is about half the cap height of the text under the rule.
+	capHalf = 7.0
 	// enhancedText is the mark of a deck with an enhanced card.
 	enhancedText = "Enhanced"
 )
@@ -65,22 +70,55 @@ func (d Deck) items() []item {
 	return out
 }
 
+// barLines returns the lines under the rule: the lines of cards (0, 1 or
+// 2), and whether the packets and "Enhanced" have a line.
+func (p *painter) barLines() (cards int, bar bool) {
+	if items := p.deck.items(); len(items) > 0 {
+		cards = p.itemRows(items)
+	}
+
+	return cards, len(p.deck.Packets) > 0 || p.deck.Enhanced()
+}
+
+// bottomShift returns how far the rule and the lines under it move down,
+// so that the last line is at the bottom: the space of the lines that the
+// deck does not use.
+func (p *painter) bottomShift() float64 {
+	cards, bar := p.barLines()
+
+	var last float64
+
+	switch {
+	case bar && cards > 0:
+		last = barBase + float64(cards-1)*itemLine
+	case bar:
+		last = itemsMid + capHalf
+	case cards > 0:
+		last = itemsMid + float64(cards-1)*itemLine + capHalf
+	default:
+		last = itemsMid
+	}
+
+	return barBase + itemLine - last
+}
+
 // bar draws the rule, the cards under it, and the line of the packets and
 // "Enhanced". Without a card under the rule, the packets and "Enhanced" take
-// the first line.
+// the first line. All of it moves down by p.shift.
 func (p *painter) bar() {
-	draw.Draw(p.dst, image.Rect(p.s(barLeft), p.s(barRule), p.s(barRight), p.s(barRule+1.5)),
+	ruleY := barRule + p.shift
+	draw.Draw(p.dst, image.Rect(p.s(barLeft), p.s(ruleY), p.s(barRight), p.s(ruleY+1.5)),
 		image.NewUniform(rule), image.Point{}, draw.Src)
 
 	face := p.fonts.face(p.fonts.text, barSize*p.k)
-	base := p.s(barBase)
+	base := p.s(barBase + p.shift)
 
 	if items := p.deck.items(); len(items) > 0 {
 		if p.items(items) > 1 {
 			base += p.s(itemLine)
 		}
 	} else {
-		base = p.s(itemsMid) + capHeight(face)/2
+		base = p.s(itemsMid+p.shift) + capHeight(face)/2
 	}
 
 	left, right := p.s(barLeft), p.s(barRight)
@@ -115,20 +153,31 @@ func (p *painter) packets(base, left, right int) {
 	drawText(p.dst, ft.face, ft.text, x, base, muted)
 }
 
-// items draws the cards under the rule on one line, or on two lines if one
-// line does not fit them at itemOneMin. It returns the number of lines.
-func (p *painter) items(items []item) int {
+// itemRows returns the lines of the cards under the rule: 1, or 2 if one
+// line does not fit them at itemOneMin.
+func (p *painter) itemRows(items []item) int {
 	gap := p.s(itemGap)
 	if len(items) == 1 ||
 		sum(p.itemWidths(items, itemOneMin))+gap*(len(items)-1) <= p.s(barRight-barLeft) {
-		p.itemLine(items, itemsMid)
+		return 1
+	}
+
+	return 2
+}
+
+// items draws the cards under the rule on the lines of itemRows. It
+// returns the number of lines.
+func (p *painter) items(items []item) int {
+	mid := itemsMid + p.shift
+	if p.itemRows(items) == 1 {
+		p.itemLine(items, mid)
 
 		return 1
 	}
 
 	h := (len(items) + 1) / 2
-	p.itemLine(items[:h], itemsMid)
-	p.itemLine(items[h:], itemsMid+itemLine)
+	p.itemLine(items[:h], mid)
+	p.itemLine(items[h:], mid+itemLine)
 
 	return 2
 }
@@ -202,7 +251,8 @@ func (p *painter) item(it item, x, end int, size, mid float64) {
 }
 
 // itemWidths returns the width in pixels of each card under the rule at
-// size.
+// size. It counts the space of each icon path, so the line layout does not
+// depend on the icons that loaded.
 func (p *painter) itemWidths(items []item, size float64) []int {
 	num := p.fonts.face(p.fonts.bold, size*p.k)
 	widths := make([]int, len(items))
@@ -211,7 +261,7 @@ func (p *painter) itemWidths(items []item, size float64) []int {
 		w := measure(p.fonts.textFace(it.c.Title, size*p.k), it.c.Title)
 
 		for _, path := range []string{it.kind, it.typ} {
-			if p.icon(path, rowIcon) != nil {
+			if path != "" {
 				w += p.s(rowIcon + itemIconGap)
 			}
 		}
