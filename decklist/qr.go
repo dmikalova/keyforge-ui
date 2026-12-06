@@ -2,7 +2,6 @@ package decklist
 
 import (
 	"image"
-	"image/color"
 	"math"
 	"slices"
 
@@ -16,11 +15,11 @@ const qrQuiet = 2
 // finderSide is the side of a finder pattern, in modules.
 const finderSide = 7
 
-// The colors of the QR code: amber modules on a dark box. Phone cameras
-// read a light-on-dark code.
+// The colors of the QR code: the dark of the name plate on the parchment of
+// the panel. Every scanner reads a dark-on-light code.
 var (
-	qrBack = dark
-	qrInk  = color.RGBA{0xf5, 0xa6, 0x23, 0xff}
+	qrBack = paperTop
+	qrInk  = bannerFill
 )
 
 // drawQR draws text as a QR code that fills r. The caller fills r with qrBack. The

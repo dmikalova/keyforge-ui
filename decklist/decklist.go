@@ -1,5 +1,5 @@
 // Package decklist draws the deck list image of a KeyForge deck: the deck
-// name in a banner, a QR code to the deck page, one column for each house
+// name in a banner, its accolades, a QR code to the deck page, one column for each house
 // with its cards, and a bottom bar with the token creature, the set and the
 // "Enhanced" mark.
 //
@@ -24,7 +24,7 @@ import (
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "6"
+const layoutVersion = "7"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.
@@ -64,6 +64,9 @@ type Deck struct {
 	// Packets are the Menagerie packets of the deck. The bottom bar shows
 	// them in the middle.
 	Packets []Packet
+	// Accolades are the Master Vault accolades of the deck. Their badges
+	// show between the name plate and the QR code.
+	Accolades []Accolade
 }
 
 // Packet is one Menagerie packet of a deck.

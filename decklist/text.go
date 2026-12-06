@@ -192,6 +192,68 @@ func (fs *fontSet) fit(f *opentype.Font, s string, size, minSize float64, width 
 	}
 }
 
+// wrap2 returns s in the font of textFont on one line or two, at the
+// largest size from size down to minSize that fits width. At one size, one
+// line comes before two. Two lines split s at a space, as even as they can
+// be. If s does not fit on two lines at minSize, the second line is cut.
+// size and minSize are Inter sizes.
+func (fs *fontSet) wrap2(s string, size, minSize float64, width int) []fitted {
+	f, scale := fs.textFont(s)
+	words := strings.Fields(s)
+
+	if len(words) == 0 {
+		return nil
+	}
+
+	for sz := size; ; sz *= 0.95 {
+		sz = max(sz, minSize)
+		face := fs.face(f, sz*scale)
+
+		if measure(face, s) <= width {
+			return []fitted{{face, s}}
+		}
+
+		if a, b, ok := split2(face, words, width); ok {
+			return []fitted{{face, a}, {face, b}}
+		}
+
+		if sz > minSize {
+			continue
+		}
+
+		// The first line takes the most words that fit, and the rest is
+		// cut.
+		n := 1
+		for n < len(words)-1 && measure(face, strings.Join(words[:n+1], " ")) <= width {
+			n++
+		}
+
+		first := strings.Join(words[:n], " ")
+		if n == len(words) || measure(face, first) > width {
+			return []fitted{{face, cut(face, s, width)}}
+		}
+
+		return []fitted{{face, first}, {face, cut(face, strings.Join(words[n:], " "), width)}}
+	}
+}
+
+// split2 splits words into two lines that fit width, with the shortest
+// longer line. ok is false if no split fits.
+func split2(face font.Face, words []string, width int) (a, b string, ok bool) {
+	best := 0
+
+	for i := 1; i < len(words); i++ {
+		x, y := strings.Join(words[:i], " "), strings.Join(words[i:], " ")
+		w := max(measure(face, x), measure(face, y))
+
+		if w <= width && (!ok || w < best) {
+			a, b, best, ok = x, y, w, true
+		}
+	}
+
+	return a, b, ok
+}
+
 // cut returns the longest start of s, with an ellipsis, that fits width.
 func cut(face font.Face, s string, width int) string {
 	r := []rune(s)

@@ -7,6 +7,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -319,12 +320,17 @@ func TestWriteSamples(t *testing.T) {
 	d := sample()
 	d.Extras = extras()
 	d.Packets = []Packet{{Name: "Verokter's Theorem"}, {Name: "Molluscaller"}}
+	d.Accolades = []Accolade{
+		{Name: "Treasure Deck Vietnam 2026", Image: AccoladeBase + "TDVN2026.png"},
+	}
 
 	cjk := sample()
+	cjk.Accolades = slices.Repeat([]Accolade{{Name: "TD", Image: AccoladeBase + "TDVN2026.png"}}, 5)
 	cjk.Name = "“山賊伯爵”特爾奇·瑪律科姆 Ü"
 
 	kr := sample()
 	kr.Name = "용감한 기사 엘리자베스"
+	kr.Accolades = slices.Repeat([]Accolade{{Name: "TD", Image: AccoladeBase + "TDVN2026.png"}}, 40)
 
 	out2 := map[string][]byte{}
 
@@ -625,4 +631,167 @@ func TestQRFillsBox(t *testing.T) {
 			t.Errorf("QR right gap minus top gap = %.0f px, want 0", g)
 		}
 	}
+}
+
+// TestExtrasFit checks that the real names of the sample extras fit the row
+// without a cut.
+func TestExtrasFit(t *testing.T) {
+	fs, err := newFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	d := sample()
+	d.Extras = extras()
+	d.Extras[4].Title = "Bloodless Coup"
+	p := &painter{k: 1, fonts: fs, icons: iconSet{}, deck: d}
+
+	w := sum(p.extraWidths(extrasMin)) + int(extrasGap)*(len(d.Extras)-1)
+	if w > int(barRight-barLeft) {
+		t.Errorf(
+			"extras at the smallest size are %d px wide, want at most %.0f",
+			w,
+			barRight-barLeft,
+		)
+	}
+}
+
+// TestAccoladeGrid checks that more accolades take more rows of smaller
+// badges.
+func TestAccoladeGrid(t *testing.T) {
+	for _, c := range []struct{ n, rows, per int }{
+		{1, 1, 1}, {4, 1, 4}, {5, 1, 5}, {8, 2, 4}, {14, 2, 7}, {20, 2, 10}, {33, 3, 11}, {40, 3, 11},
+	} {
+		rows, per, h := accoladeGrid(c.n)
+		if rows != c.rows || per != c.per {
+			t.Errorf(
+				"accoladeGrid(%d) = %d rows of %d, want %d of %d",
+				c.n,
+				rows,
+				per,
+				c.rows,
+				c.per,
+			)
+		}
+
+		if float64(rows)*h+float64(rows-1)*accGap > accBottom-accTop+0.01 {
+			t.Errorf("accoladeGrid(%d): %d rows of %.1f px are too tall", c.n, rows, h)
+		}
+	}
+}
+
+// TestAccoladePath checks that only a Master Vault accolade image loads.
+func TestAccoladePath(t *testing.T) {
+	for img, want := range map[string]bool{
+		AccoladeBase + "TDVN2026.png":      true,
+		AccoladeBase:                       false,
+		AccoladeBase + "../x.png":          false,
+		AccoladeBase + "a.png?x=1":         false,
+		"https://example.test/a.png":       false,
+		"":                                 false,
+		"rarity/rare.svg":                  false,
+		"http://" + AccoladeBase[8:] + "a": false,
+	} {
+		if got := accoladePath(Accolade{Image: img}) != ""; got != want {
+			t.Errorf("accoladePath(%q) = %v, want %v", img, got, want)
+		}
+	}
+}
+
+// TestAccolades checks the accolade area: empty without accolades, and
+// badges with a name, a plain badge or "+N" with them.
+func TestAccolades(t *testing.T) {
+	area := image.Rect(int(accLeft), int(accTop), int(accRight), int(accBottom))
+	d := sample()
+
+	if n := inkIn(render(t, d, OG), area); n != 0 {
+		t.Errorf("the area without accolades has %d ink pixels", n)
+	}
+
+	src := &fakeSource{}
+	r := New(NewIcons(src.get))
+
+	for _, accs := range [][]Accolade{
+		{{Name: "Treasure Deck Vietnam 2026", Image: AccoladeBase + "TDVN2026.png"}},
+		{{Name: "Plain", Image: "https://example.test/a.png"}},
+		slices.Repeat([]Accolade{{Name: "Win", Image: AccoladeBase + "W.png"}}, 40),
+	} {
+		d.Accolades = accs
+
+		img, err := r.Render(t.Context(), d, OG)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if inkIn(img, area) == 0 {
+			t.Errorf("%d accolades (%q): no ink in the area", len(accs), accs[0].Name)
+		}
+	}
+}
+
+// TestBucketSourceAccolade checks that an accolade image comes from Master
+// Vault and an icon from the public bucket.
+func TestBucketSourceAccolade(t *testing.T) {
+	var urls []string
+
+	client := &http.Client{Transport: roundTrip(func(req *http.Request) (*http.Response, error) {
+		urls = append(urls, req.URL.String())
+
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Body:       io.NopCloser(strings.NewReader("x")),
+			Request:    req,
+		}, nil
+	})}
+
+	src := BucketSource(client)
+	for _, path := range []string{AccoladeBase + "W.png", "rarity/rare.svg"} {
+		if _, err := src(t.Context(), path); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	want := []string{AccoladeBase + "W.png", IconBase + "rarity/rare.svg"}
+	if !slices.Equal(urls, want) {
+		t.Errorf("urls = %q, want %q", urls, want)
+	}
+}
+
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+// TestWrap2 checks one line, two even lines, and a cut second line.
+func TestWrap2(t *testing.T) {
+	fs, err := newFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if l := fs.wrap2("Short", 18, 13, 300); len(l) != 1 || l[0].text != "Short" {
+		t.Errorf("one line: %v", l)
+	}
+
+	l := fs.wrap2("Treasure Deck Vietnam 2026", 18, 18, 140)
+	if len(l) != 2 || l[0].text != "Treasure Deck" || l[1].text != "Vietnam 2026" {
+		t.Errorf("two lines: %q", texts(l))
+	}
+
+	l = fs.wrap2("Word "+strings.Repeat("Long ", 40), 18, 13, 120)
+	if len(l) != 2 || !strings.HasSuffix(l[1].text, "…") {
+		t.Errorf("cut: %q", texts(l))
+	}
+
+	if l := fs.wrap2("  ", 18, 13, 100); l != nil {
+		t.Errorf("blank: %q", texts(l))
+	}
+}
+
+func texts(l []fitted) []string {
+	out := make([]string, len(l))
+	for i, f := range l {
+		out[i] = f.text
+	}
+
+	return out
 }

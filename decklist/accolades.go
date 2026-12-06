@@ -1,0 +1,167 @@
+package decklist
+
+import (
+	"strconv"
+	"strings"
+)
+
+// AccoladeBase is the folder of the accolade images of Master Vault. The
+// image of an Accolade must be under it.
+const AccoladeBase = "https://mastervault-storage-prod.s3.amazonaws.com/media/accolades/"
+
+// Accolade is one accolade of a deck, such as a tournament win.
+type Accolade struct {
+	Name string
+	// Image is the URL of the accolade image under AccoladeBase. The image
+	// shows a plain badge for another URL.
+	Image string
+}
+
+// The accolade area: the parchment between the name plate and the QR code.
+const (
+	accLeft   = 762.0
+	accRight  = 1040.0
+	accTop    = 24.0
+	accBottom = 102.0
+	accGap    = 6.0
+	// accAspect is the width over the height of a Master Vault accolade
+	// image (153×185).
+	accAspect = 153.0 / 185.0
+	accRows   = 3
+	// accMin is the smallest badge height before "+N".
+	accMin = 20.0
+	// accNameX is the space from the badge to the name of a lone accolade.
+	accNameX    = 10.0
+	accNameSize = 18.0
+	accNameMin  = 13.0
+)
+
+// accoladePath returns the image path of a, or "" if its image is not a
+// Master Vault accolade image.
+func accoladePath(a Accolade) string {
+	rest, ok := strings.CutPrefix(a.Image, AccoladeBase)
+	if !ok || rest == "" || strings.Contains(rest, "..") || strings.ContainsAny(rest, "?#") {
+		return ""
+	}
+
+	return a.Image
+}
+
+// accoladeGrid returns the layout of n badges: the rows, the badges in a
+// full row, and the badge height. It takes the rows (1 to accRows) that
+// give the largest badges. If the badges are smaller than accMin, it uses
+// accRows rows of accMin or larger, and the last cell shows "+N" for the
+// rest.
+func accoladeGrid(n int) (rows, per int, h float64) {
+	w, height := accRight-accLeft, accBottom-accTop
+	fit := func(r, per int) float64 {
+		byH := (height - float64(r-1)*accGap) / float64(r)
+		byW := (w - float64(per-1)*accGap) / float64(per) / accAspect
+
+		return min(byH, byW)
+	}
+
+	for r := 1; r <= accRows; r++ {
+		p := (n + r - 1) / r
+		if s := fit(r, p); s > h {
+			rows, per, h = r, p, s
+		}
+	}
+
+	if h >= accMin {
+		return rows, per, h
+	}
+
+	h = (height - float64(accRows-1)*accGap) / accRows
+
+	return accRows, int((w + accGap) / (h*accAspect + accGap)), h
+}
+
+// accolades draws the badges of the deck in the area between the name plate
+// and the QR code. A lone accolade shows its name at the right of it.
+func (p *painter) accolades() {
+	n := len(p.deck.Accolades)
+	if n == 0 {
+		return
+	}
+
+	rows, per, h := accoladeGrid(n)
+	w := h * accAspect
+	shown := min(n, rows*per)
+
+	if n > shown {
+		shown--
+	}
+
+	if n == 1 {
+		p.loneAccolade(p.deck.Accolades[0], h, w)
+
+		return
+	}
+
+	used := min(n, rows*per)
+	rowsUsed := (used + per - 1) / per
+	top := accTop + (accBottom-accTop-(float64(rowsUsed)*(h+accGap)-accGap))/2
+
+	for i := range used {
+		row, col := i/per, i%per
+		inRow := min(per, used-row*per)
+		left := (accLeft+accRight)/2 - (float64(inRow)*(w+accGap)-accGap)/2
+		x := left + float64(col)*(w+accGap)
+		y := top + float64(row)*(h+accGap)
+
+		if i == shown {
+			p.moreAccolades(n-shown, x, y, w, h)
+
+			break
+		}
+
+		p.badge(p.deck.Accolades[i], x, y, w, h)
+	}
+}
+
+// loneAccolade draws one accolade at full height with its name at the
+// right, on one line or two.
+func (p *painter) loneAccolade(a Accolade, h, w float64) {
+	p.badge(a, accLeft, accTop, w, h)
+
+	x := p.s(accLeft + w + accNameX)
+	width := p.s(accRight) - x
+	mid := (accTop + accBottom) / 2
+
+	lines := p.fonts.wrap2(a.Name, accNameSize*p.k, accNameMin*p.k, width)
+	if len(lines) == 0 {
+		return
+	}
+
+	lead := float64(capHeight(lines[0].face)) * 1.6
+	base := p.s(mid) + capHeight(lines[0].face)/2 - int(lead*float64(len(lines)-1)/2)
+
+	for i, l := range lines {
+		drawText(p.dst, l.face, l.text, x, base+int(lead*float64(i)), ink)
+	}
+}
+
+// badge draws the image of a in the cell x, y, w, h, or a plain badge if
+// the image did not load.
+func (p *painter) badge(a Accolade, x, y, w, h float64) {
+	if img := p.icons.get(accoladePath(a), px2(h, p.k)); img != nil {
+		// The image is in a square of side h, in the middle of it.
+		drawIcon(p.dst, img, p.s(x+w/2-h/2), p.s(y), ink)
+
+		return
+	}
+
+	d := min(w, h)
+	cx, cy := (x+w/2)*p.k, (y+h/2)*p.k
+	r := d / 2 * p.k
+	fillRoundRect(p.dst, cx-r, cy-r, cx+r, cy+r, r, rule)
+}
+
+// moreAccolades draws "+N" in the cell x, y, w, h.
+func (p *painter) moreAccolades(n int, x, y, w, h float64) {
+	text := "+" + strconv.Itoa(n)
+	ft := p.fonts.fit(p.fonts.bold, text, h*0.5*p.k, 8*p.k, p.s(w))
+	tx := p.s(x+w/2) - measure(ft.face, ft.text)/2
+	drawText(p.dst, ft.face, ft.text, tx, p.s(y+h/2)+capHeight(ft.face)/2, muted)
+}

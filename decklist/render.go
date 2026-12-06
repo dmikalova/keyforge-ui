@@ -55,12 +55,12 @@ const (
 	rowsBottom   = 560.0
 	rowPitch     = 33.5
 	rowIcon      = 18.0
-	rowNumX      = 24.0
-	rowTypeX     = 70.0
-	rowNameX     = 94.0
+	rowNumX      = 22.0
+	rowTypeX     = 60.0
+	rowNameX     = 82.0
 	numSize      = 18.0
 	cardSize     = 20.0
-	cardMin      = 16.0
+	cardMin      = 13.0
 	pipSize      = 20.0
 	pipGap       = 2.0
 	markSize     = 17.0
@@ -75,6 +75,9 @@ const (
 	barGap       = 24.0
 	extrasTop    = 528.0
 	extrasSize   = 16.0
+	extrasMin    = 12.0
+	extrasGap    = 18.0
+	extrasGapMax = 48.0
 )
 
 // The colors of the card frame. The panel is parchment, the ink is dark,
@@ -92,6 +95,8 @@ var (
 	white       = color.RGBA{0xff, 0xff, 0xff, 0xff}
 	dark        = color.RGBA{0x14, 0x12, 0x10, 0xff}
 	neutral     = color.RGBA{0x6b, 0x62, 0x52, 0xff}
+	// shadow is the drop shadow of the name plate and the QR code.
+	shadow = color.RGBA{0, 0, 0, 0x50}
 )
 
 // The marks of a special copy: the mark icon in the ink of the rarity
@@ -164,6 +169,7 @@ func (r *Renderer) Render(ctx context.Context, d Deck, size preview.Size) (*imag
 	}
 
 	p.banner()
+	p.accolades()
 	p.columns()
 	p.extras()
 	p.bar()
@@ -247,6 +253,13 @@ func (r *Renderer) load(ctx context.Context, d Deck, k float64) (iconSet, error)
 
 	for _, c := range d.Extras {
 		add(typePath(c.Type), rowIcon)
+	}
+
+	if n := len(d.Accolades); n > 0 {
+		_, _, h := accoladeGrid(n)
+		for _, a := range d.Accolades {
+			add(accoladePath(a), h)
+		}
 	}
 
 	out := iconSet{}
@@ -417,6 +430,12 @@ func (p *painter) banner() {
 	mid := (t + b) / 2
 	e := 2.5 * p.k
 
+	// The shadow of the name plate, as under the QR code.
+	dx, dy := 2*p.k, 3*p.k
+	fillPolygon(p.dst, shadow, [][2]float64{
+		{l + dx, t + dy}, {r + dx, t + dy}, {r + tip + dx, mid + dy},
+		{r + dx, b + dy}, {l + dx, b + dy}, {l - tip + dx, mid + dy},
+	})
 	fillPolygon(p.dst, bannerEdge, [][2]float64{
 		{l, t}, {r, t}, {r + tip, mid}, {r, b}, {l, b}, {l - tip, mid},
 	})
@@ -476,7 +495,8 @@ func (p *painter) setLabel() {
 	drawText(p.dst, face, label, x, p.s(labelBase), muted)
 }
 
-// qr draws the QR code of the deck page in a dark box at the top right.
+// qr draws the QR code of the deck page in a parchment box at the top right,
+// with the edge and the shadow of the name plate.
 // The box is as far from the right edge as from the top, and as large as
 // it can be above the rule of the third house.
 func (p *painter) qr() error {
@@ -492,9 +512,9 @@ func (p *painter) qr() error {
 		l+side+2*p.k,
 		t+side+3*p.k,
 		qrRadius*p.k,
-		color.RGBA{0, 0, 0, 0x50},
+		shadow,
 	)
-	fillRoundRect(p.dst, l, t, l+side, t+side, qrRadius*p.k, paperEdge)
+	fillRoundRect(p.dst, l, t, l+side, t+side, qrRadius*p.k, bannerEdge)
 	fillRoundRect(p.dst, l+e, t+e, l+side-e, t+side-e, (qrRadius-2)*p.k, qrBack)
 
 	return drawQR(
@@ -712,23 +732,52 @@ func (p *painter) token(t Card, base int, mid float64) int {
 }
 
 // extras draws the cards outside the houses in a compact row above the
-// bottom bar: the type icon, the number and the name of each, in cells of
-// equal width.
+// bottom bar: the type icon, the number and the name of each. The row
+// shrinks the text to fit every name, and spreads the cards over the width
+// with at most extrasGapMax between them.
 func (p *painter) extras() {
 	n := len(p.deck.Extras)
 	if n == 0 {
 		return
 	}
 
-	cell := (barRight - barLeft) / float64(n)
+	avail := p.s(barRight - barLeft)
+	gap := p.s(extrasGap)
+	size := extrasSize
+
+	var widths []int
+
+	for {
+		widths = p.extraWidths(size)
+		if sum(widths)+gap*(n-1) <= avail || size <= extrasMin {
+			break
+		}
+
+		size = max(size*0.95, extrasMin)
+	}
+
+	total := sum(widths)
+	if n > 1 {
+		gap = min(max((avail-total)/(n-1), gap), p.s(extrasGapMax))
+	}
+
+	// At the smallest size each card gets its share of the width, and a
+	// name that is still too long is cut.
+	if total+gap*(n-1) > avail {
+		room := avail - gap*(n-1)
+		for i, w := range widths {
+			widths[i] = w * room / total
+		}
+	}
+
 	mid := (extrasTop + barRule) / 2
-	num := p.fonts.face(p.fonts.bold, extrasSize*p.k)
+	num := p.fonts.face(p.fonts.bold, size*p.k)
 	base := p.s(mid) + capHeight(num)/2
+	x := p.s(barLeft)
 
 	for i, c := range p.deck.Extras {
-		x := barLeft + float64(i)*cell
-		end := p.s(x + cell - 10)
-		tx := p.s(x)
+		end := x + widths[i]
+		tx := x
 
 		if icon := p.icon(typePath(c.Type), rowIcon); icon != nil {
 			drawIcon(p.dst, icon, tx, p.s(mid-rowIcon/2), muted)
@@ -740,9 +789,43 @@ func (p *painter) extras() {
 			tx += measure(num, c.Number) + p.s(5)
 		}
 
-		ft := p.fonts.fitText(c.Title, extrasSize*p.k, extrasSize*0.9*p.k, end-tx)
+		ft := p.fonts.fitText(c.Title, size*p.k, size*p.k, end-tx)
 		drawText(p.dst, ft.face, ft.text, tx, base, ink)
+
+		x = end + gap
 	}
+}
+
+// extraWidths returns the width in pixels of each card of the extras row
+// at size.
+func (p *painter) extraWidths(size float64) []int {
+	num := p.fonts.face(p.fonts.bold, size*p.k)
+	widths := make([]int, len(p.deck.Extras))
+
+	for i, c := range p.deck.Extras {
+		w := measure(p.fonts.textFace(c.Title, size*p.k), c.Title)
+
+		if p.icon(typePath(c.Type), rowIcon) != nil {
+			w += p.s(rowIcon + 5)
+		}
+
+		if c.Number != "" {
+			w += measure(num, c.Number) + p.s(5)
+		}
+
+		widths[i] = w
+	}
+
+	return widths
+}
+
+func sum(v []int) int {
+	t := 0
+	for _, x := range v {
+		t += x
+	}
+
+	return t
 }
 
 // Version returns the version of the image of d: the hash of the deck, the

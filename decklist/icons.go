@@ -37,10 +37,16 @@ var ErrNoIcon = errors.New("decklist: no such icon")
 // "rarity/rare.svg". It returns ErrNoIcon for an icon that does not exist.
 type Source func(ctx context.Context, path string) ([]byte, error)
 
-// BucketSource returns a Source that gets the icons from the public bucket.
+// BucketSource returns a Source that gets the icons from the public bucket,
+// and an accolade image, a path under AccoladeBase, from Master Vault.
 func BucketSource(client *http.Client) Source {
 	return func(ctx context.Context, path string) ([]byte, error) {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, IconBase+path, nil)
+		url := IconBase + path
+		if strings.HasPrefix(path, AccoladeBase) {
+			url = path
+		}
+
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 		if err != nil {
 			return nil, err
 		}
