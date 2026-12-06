@@ -206,8 +206,20 @@ func TestBonusIcons(t *testing.T) {
 		t.Errorf("the enhanced row has %d icon pixels", n)
 	}
 
-	if n := inkIn(img, pip(5)); n > 0 {
-		t.Errorf("a plain row has %d pixels at the icon place", n)
+	// Right of the name of a plain row, the row is empty.
+	fs, err := newFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	name := d.Houses[2].Cards[5].Title
+	ft := fs.fitText(name, cardSize, cardMin, int(colWidth-rowNameX))
+	end := colLeft + 2*colStep + rowNameX + float64(measure(ft.face, ft.text)) + 2
+	plain := pip(5)
+	plain.Min.X = max(plain.Min.X, int(end))
+
+	if n := inkIn(img, plain); n > 0 {
+		t.Errorf("a plain row has %d pixels right of its name", n)
 	}
 }
 
@@ -217,6 +229,15 @@ func TestEncodedSizes(t *testing.T) {
 	og, err := r.JPEG(t.Context(), sample(), OG, OGLimit)
 	if err != nil {
 		t.Fatal(err)
+	}
+
+	wp, err := r.WebP(t.Context(), sample(), Print)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !bytes.HasPrefix(wp, []byte("RIFF")) || len(wp) > PrintLimit {
+		t.Errorf("WebP print: %d bytes, want a WebP file under %d", len(wp), PrintLimit)
 	}
 
 	pr, err := r.PNG(t.Context(), sample(), Print)
@@ -321,16 +342,22 @@ func TestWriteSamples(t *testing.T) {
 	d.Extras = extras()
 	d.Packets = []Packet{{Name: "Verokter's Theorem"}, {Name: "Molluscaller"}}
 	d.Accolades = []Accolade{
-		{Name: "Treasure Deck Vietnam 2026", Image: AccoladeBase + "TDVN2026.png"},
+		{Name: "Treasure Deck Vietnam 2026", Image: AccoladeBase + "TDVN2026.webp"},
 	}
 
 	cjk := sample()
-	cjk.Accolades = slices.Repeat([]Accolade{{Name: "TD", Image: AccoladeBase + "TDVN2026.png"}}, 5)
+	cjk.Accolades = slices.Repeat(
+		[]Accolade{{Name: "TD", Image: AccoladeBase + "TDVN2026.webp"}},
+		5,
+	)
 	cjk.Name = "“山賊伯爵”特爾奇·瑪律科姆 Ü"
 
 	kr := sample()
 	kr.Name = "용감한 기사 엘리자베스"
-	kr.Accolades = slices.Repeat([]Accolade{{Name: "TD", Image: AccoladeBase + "TDVN2026.png"}}, 40)
+	kr.Accolades = slices.Repeat(
+		[]Accolade{{Name: "TD", Image: AccoladeBase + "TDVN2026.webp"}},
+		40,
+	)
 
 	out2 := map[string][]byte{}
 
@@ -444,14 +471,15 @@ func extras() []Card {
 	}
 }
 
-// TestExtras checks the compact row of the cards outside the houses: the
-// 12 rows still have ink, and the row has ink in each cell.
+// TestExtras checks the cards outside the houses: the 12 rows still have
+// ink, and the line under the rule has ink in the cell of each card (the
+// token creature and the extras).
 func TestExtras(t *testing.T) {
 	d := sample()
 	d.Extras = extras()
 	img := render(t, d, OG)
 
-	pitch := (extrasTop - rowsTop) / 12
+	pitch := (rowsBottom - rowsTop) / 12
 
 	for col := range 3 {
 		x := colLeft + float64(col)*colStep
@@ -464,11 +492,13 @@ func TestExtras(t *testing.T) {
 		}
 	}
 
-	cell := (barRight - barLeft) / float64(len(d.Extras))
-	for i := range d.Extras {
-		x := barLeft + float64(i)*cell
-		if inkIn(img, image.Rect(int(x), int(extrasTop)+2, int(x+cell), int(barRule)-1)) == 0 {
-			t.Errorf("extra %d has no ink", i)
+	// The 6 cards take two lines of 3.
+	cell := (barRight - barLeft) / 3
+	for i := range len(d.items()) {
+		x := barLeft + float64(i%3)*cell
+		mid := itemsMid + float64(i/3)*itemLine
+		if inkIn(img, image.Rect(int(x), int(mid)-12, int(x+cell), int(mid)+12)) == 0 {
+			t.Errorf("card %d under the rule has no ink", i)
 		}
 	}
 }
@@ -633,8 +663,8 @@ func TestQRFillsBox(t *testing.T) {
 	}
 }
 
-// TestExtrasFit checks that the real names of the sample extras fit the row
-// without a cut.
+// TestExtrasFit checks that the token creature and the real names of the
+// sample extras fit the line under the rule without a cut.
 func TestExtrasFit(t *testing.T) {
 	fs, err := newFonts()
 	if err != nil {
@@ -646,7 +676,8 @@ func TestExtrasFit(t *testing.T) {
 	d.Extras[4].Title = "Bloodless Coup"
 	p := &painter{k: 1, fonts: fs, icons: iconSet{}, deck: d}
 
-	w := sum(p.extraWidths(extrasMin)) + int(extrasGap)*(len(d.Extras)-1)
+	items := d.items()
+	w := sum(p.itemWidths(items, itemMin)) + int(itemGap)*(len(items)-1)
 	if w > int(barRight-barLeft) {
 		t.Errorf(
 			"extras at the smallest size are %d px wide, want at most %.0f",
@@ -683,7 +714,7 @@ func TestAccoladeGrid(t *testing.T) {
 // TestAccoladePath checks that only a Master Vault accolade image loads.
 func TestAccoladePath(t *testing.T) {
 	for img, want := range map[string]bool{
-		AccoladeBase + "TDVN2026.png":      true,
+		AccoladeBase + "TDVN2026.webp":     true,
 		AccoladeBase:                       false,
 		AccoladeBase + "../x.png":          false,
 		AccoladeBase + "a.png?x=1":         false,
@@ -712,7 +743,7 @@ func TestAccolades(t *testing.T) {
 	r := New(NewIcons(src.get))
 
 	for _, accs := range [][]Accolade{
-		{{Name: "Treasure Deck Vietnam 2026", Image: AccoladeBase + "TDVN2026.png"}},
+		{{Name: "Treasure Deck Vietnam 2026", Image: AccoladeBase + "TDVN2026.webp"}},
 		{{Name: "Plain", Image: "https://example.test/a.png"}},
 		slices.Repeat([]Accolade{{Name: "Win", Image: AccoladeBase + "W.png"}}, 40),
 	} {

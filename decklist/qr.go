@@ -4,6 +4,7 @@ import (
 	"image"
 	"math"
 	"slices"
+	"strings"
 
 	"golang.org/x/image/vector"
 	"rsc.io/qr"
@@ -27,7 +28,11 @@ var (
 // rings with a dot. A module can be a fraction of a pixel, so the code
 // fills r the same way at every size.
 func drawQR(dst *image.RGBA, r image.Rectangle, text string) error {
-	code, err := qr.Encode(text, qr.M)
+	// Capitals and level L make the smallest code: QR codes store capitals in
+	// the compact alphanumeric mode, and a screen or a print needs little
+	// error correction. The scheme and the host are not case sensitive, and
+	// the deck site sends an upper case deck path to its lower case path.
+	code, err := qr.Encode(strings.ToUpper(text), qr.L)
 	if err != nil {
 		return err
 	}

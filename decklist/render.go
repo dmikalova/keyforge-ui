@@ -14,6 +14,7 @@ import (
 	"sync"
 
 	"github.com/dmikalova/mklv-ui/preview"
+	"github.com/gen2brain/webp"
 	"golang.org/x/image/draw"
 	"golang.org/x/image/font/opentype"
 )
@@ -46,38 +47,26 @@ const (
 	colStep  = 376.0
 	colWidth = 356.0
 
-	headTop      = 110.0
-	headIcon     = 34.0
-	headSize     = 28.0
-	headRule     = 151.0
-	headRuleW    = 2.5
-	rowsTop      = 156.0
-	rowsBottom   = 560.0
-	rowPitch     = 33.5
-	rowIcon      = 18.0
-	rowNumX      = 22.0
-	rowTypeX     = 60.0
-	rowNameX     = 82.0
-	numSize      = 18.0
-	cardSize     = 20.0
-	cardMin      = 13.0
-	pipSize      = 20.0
-	pipGap       = 2.0
-	markSize     = 17.0
-	rowRightPad  = 2.0
-	minRows      = 12
-	barRule      = 566.0
-	barBase      = 596.0
-	barSize      = 18.0
-	barLeft      = 44.0
-	barRight     = 1156.0
-	enhancedText = "Enhanced"
-	barGap       = 24.0
-	extrasTop    = 528.0
-	extrasSize   = 16.0
-	extrasMin    = 12.0
-	extrasGap    = 18.0
-	extrasGapMax = 48.0
+	headTop     = 110.0
+	headIcon    = 34.0
+	headSize    = 28.0
+	headRule    = 151.0
+	headRuleW   = 2.5
+	rowsTop     = 158.0
+	rowsBottom  = 690.0
+	rowPitch    = 44.0
+	rowIcon     = 22.0
+	rowNumX     = 27.0
+	rowTypeX    = 70.0
+	rowNameX    = 98.0
+	numSize     = 21.0
+	cardSize    = 24.0
+	cardMin     = 15.0
+	pipSize     = 24.0
+	pipGap      = 2.0
+	markSize    = 20.0
+	rowRightPad = 2.0
+	minRows     = 12
 )
 
 // The colors of the card frame. The panel is parchment, the ink is dark,
@@ -171,7 +160,6 @@ func (r *Renderer) Render(ctx context.Context, d Deck, size preview.Size) (*imag
 	p.banner()
 	p.accolades()
 	p.columns()
-	p.extras()
 	p.bar()
 
 	if err := p.qr(); err != nil {
@@ -189,6 +177,26 @@ func (r *Renderer) JPEG(ctx context.Context, d Deck, size preview.Size, limit in
 	}
 
 	return preview.JPEG(img, limit)
+}
+
+// WebP draws d at size and encodes it as lossless WebP, for print and for
+// the deck page. It is about 60% smaller than PNG and takes about 4 times
+// as long to encode (about 0.25 s at Print).
+func (r *Renderer) WebP(ctx context.Context, d Deck, size preview.Size) ([]byte, error) {
+	img, err := r.Render(ctx, d, size)
+	if err != nil {
+		return nil, err
+	}
+
+	var buf bytes.Buffer
+
+	// Method 1 is about 2 times as fast as the default method 4, for a
+	// file about 5% larger.
+	if err := webp.Encode(&buf, img, webp.Options{Lossless: true, Method: 1}); err != nil {
+		return nil, err
+	}
+
+	return buf.Bytes(), nil
 }
 
 // PNG draws d at size and encodes it as PNG, for print.
@@ -249,6 +257,7 @@ func (r *Renderer) load(ctx context.Context, d Deck, k float64) (iconSet, error)
 
 	if d.Token != nil {
 		add(typePath(d.Token.Type), rowIcon)
+		add(creatureType, rowIcon)
 	}
 
 	for _, c := range d.Extras {
@@ -539,12 +548,7 @@ func (p *painter) rows() int {
 func (p *painter) columns() {
 	n := p.rows()
 
-	bottom := rowsBottom
-	if len(p.deck.Extras) > 0 {
-		bottom = extrasTop
-	}
-
-	pitch := min(rowPitch, (bottom-rowsTop)/float64(n))
+	pitch := min(rowPitch, (rowsBottom-rowsTop)/float64(n))
 
 	for i, h := range p.deck.Houses {
 		if i >= 3 {
@@ -661,171 +665,6 @@ func (p *painter) marks(c Card, right int, mid float64) int {
 	}
 
 	return right
-}
-
-// bar draws the bottom bar: the token creature at the left, the packets in
-// the middle, and "Enhanced" at the right.
-func (p *painter) bar() {
-	draw.Draw(p.dst, image.Rect(p.s(barLeft), p.s(barRule), p.s(barRight), p.s(barRule+1.5)),
-		image.NewUniform(rule), image.Point{}, draw.Src)
-
-	face := p.fonts.face(p.fonts.text, barSize*p.k)
-	base := p.s(barBase)
-	mid := float64(base-capHeight(face)/2) / p.k
-
-	left, right := p.s(barLeft), p.s(barRight)
-
-	if p.deck.Enhanced() {
-		bold := p.fonts.face(p.fonts.bold, barSize*p.k)
-		w := measure(bold, enhancedText)
-		drawText(p.dst, bold, enhancedText, right-w, base, blue)
-		right -= w + p.s(barGap)
-	}
-
-	if t := p.deck.Token; t != nil {
-		left = p.token(*t, base, mid) + p.s(barGap)
-	}
-
-	p.packets(base, left, right)
-}
-
-// packets draws the Menagerie packets of the deck in the middle of the bar,
-// between the token creature and "Enhanced" (left and right).
-func (p *painter) packets(base, left, right int) {
-	if len(p.deck.Packets) == 0 {
-		return
-	}
-
-	names := make([]string, len(p.deck.Packets))
-	for i, pk := range p.deck.Packets {
-		names[i] = pk.Name
-	}
-
-	text := "Packets: " + strings.Join(names, " · ")
-	ft := p.fonts.fitText(text, barSize*p.k, barSize*0.7*p.k, right-left)
-	w := measure(ft.face, ft.text)
-	// Center the text on the image, but keep it between left and right.
-	x := min(max(p.dst.Bounds().Dx()/2-w/2, left), right-w)
-	drawText(p.dst, ft.face, ft.text, x, base, muted)
-}
-
-// token draws the token creature at the left of the bar: its type icon,
-// number and name. It returns the x right of the name.
-func (p *painter) token(t Card, base int, mid float64) int {
-	x := p.s(barLeft)
-
-	if icon := p.icon(typePath(t.Type), rowIcon); icon != nil {
-		drawIcon(p.dst, icon, x, p.s(mid-rowIcon/2), muted)
-		x += p.s(rowIcon + 6)
-	}
-
-	if t.Number != "" {
-		bold := p.fonts.face(p.fonts.bold, numSize*p.k)
-		drawText(p.dst, bold, t.Number, x, base, ink)
-		x += measure(bold, t.Number) + p.s(6)
-	}
-
-	ft := p.fonts.fitText(t.Title, barSize*p.k, barSize*0.8*p.k, p.s(330))
-	drawText(p.dst, ft.face, ft.text, x, base, ink)
-
-	return x + measure(ft.face, ft.text)
-}
-
-// extras draws the cards outside the houses in a compact row above the
-// bottom bar: the type icon, the number and the name of each. The row
-// shrinks the text to fit every name, and spreads the cards over the width
-// with at most extrasGapMax between them.
-func (p *painter) extras() {
-	n := len(p.deck.Extras)
-	if n == 0 {
-		return
-	}
-
-	avail := p.s(barRight - barLeft)
-	gap := p.s(extrasGap)
-	size := extrasSize
-
-	var widths []int
-
-	for {
-		widths = p.extraWidths(size)
-		if sum(widths)+gap*(n-1) <= avail || size <= extrasMin {
-			break
-		}
-
-		size = max(size*0.95, extrasMin)
-	}
-
-	total := sum(widths)
-	if n > 1 {
-		gap = min(max((avail-total)/(n-1), gap), p.s(extrasGapMax))
-	}
-
-	// At the smallest size each card gets its share of the width, and a
-	// name that is still too long is cut.
-	if total+gap*(n-1) > avail {
-		room := avail - gap*(n-1)
-		for i, w := range widths {
-			widths[i] = w * room / total
-		}
-	}
-
-	mid := (extrasTop + barRule) / 2
-	num := p.fonts.face(p.fonts.bold, size*p.k)
-	base := p.s(mid) + capHeight(num)/2
-	x := p.s(barLeft)
-
-	for i, c := range p.deck.Extras {
-		end := x + widths[i]
-		tx := x
-
-		if icon := p.icon(typePath(c.Type), rowIcon); icon != nil {
-			drawIcon(p.dst, icon, tx, p.s(mid-rowIcon/2), muted)
-			tx += p.s(rowIcon + 5)
-		}
-
-		if c.Number != "" {
-			drawText(p.dst, num, c.Number, tx, base, ink)
-			tx += measure(num, c.Number) + p.s(5)
-		}
-
-		ft := p.fonts.fitText(c.Title, size*p.k, size*p.k, end-tx)
-		drawText(p.dst, ft.face, ft.text, tx, base, ink)
-
-		x = end + gap
-	}
-}
-
-// extraWidths returns the width in pixels of each card of the extras row
-// at size.
-func (p *painter) extraWidths(size float64) []int {
-	num := p.fonts.face(p.fonts.bold, size*p.k)
-	widths := make([]int, len(p.deck.Extras))
-
-	for i, c := range p.deck.Extras {
-		w := measure(p.fonts.textFace(c.Title, size*p.k), c.Title)
-
-		if p.icon(typePath(c.Type), rowIcon) != nil {
-			w += p.s(rowIcon + 5)
-		}
-
-		if c.Number != "" {
-			w += measure(num, c.Number) + p.s(5)
-		}
-
-		widths[i] = w
-	}
-
-	return widths
-}
-
-func sum(v []int) int {
-	t := 0
-	for _, x := range v {
-		t += x
-	}
-
-	return t
 }
 
 // Version returns the version of the image of d: the hash of the deck, the

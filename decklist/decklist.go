@@ -1,15 +1,16 @@
 // Package decklist draws the deck list image of a KeyForge deck: the deck
-// name in a banner, its accolades, a QR code to the deck page, one column for each house
-// with its cards, and a bottom bar with the token creature, the set and the
-// "Enhanced" mark.
+// name in a banner, its accolades, a QR code to the deck page, one column
+// for each house with its cards, and under a rule the token creature, the
+// cards outside the houses, the packets and the "Enhanced" mark.
 //
 // The layout is the community deck list card: 3 columns of 12 rows. A row
 // has the rarity, the collector number, the card type and the name. A
 // maverick, legacy, anomaly or enhanced copy has a blue name and a mark,
 // and its bonus icons show at the end of the row.
 //
-// One layout draws at any size of the 1200×630 shape: OG for the link
-// preview, and Print for a download. The icons come from the public bucket
+// One layout draws at any size of the 1200×860 shape (a card on its side):
+// OG for the link preview (JPEG), and Print for the download and the deck
+// page (lossless WebP). The icons come from the public bucket
 // (keyforge-data ADR 0010) through a Source, and an Icons cache keeps them
 // in the process.
 package decklist
@@ -24,18 +25,20 @@ import (
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "7"
+const layoutVersion = "8"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.
 const DeckBase = "https://decks.keyforge.cards/d/"
 
-// The sizes of the image. Both have the 1200×630 shape.
+// The sizes of the image. Both have the shape of a card on its side
+// (88:63). Discord shows a link preview at its own shape. X and Facebook
+// crop it to about 1.91:1.
 var (
 	// OG is the link preview size.
-	OG = preview.OG
+	OG = preview.Size{W: 1200, H: 860}
 	// Print is the download size, at twice the link preview.
-	Print = preview.Size{W: 2400, H: 1260}
+	Print = preview.Size{W: 2400, H: 1720}
 )
 
 // The byte limits of the encoded images.

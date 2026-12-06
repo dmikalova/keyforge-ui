@@ -38,3 +38,14 @@ func BenchmarkPNGPrint(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkWebPPrint(b *testing.B) {
+	r := New(NewIcons((&fakeSource{}).get))
+	d := sample()
+
+	for b.Loop() {
+		if _, err := r.WebP(b.Context(), d, Print); err != nil {
+			b.Fatal(err)
+		}
+	}
+}

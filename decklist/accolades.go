@@ -3,11 +3,13 @@ package decklist
 import (
 	"strconv"
 	"strings"
+
+	kfui "github.com/dmikalova/keyforge-ui"
 )
 
-// AccoladeBase is the folder of the accolade images of Master Vault. The
-// image of an Accolade must be under it.
-const AccoladeBase = "https://mastervault-storage-prod.s3.amazonaws.com/media/accolades/"
+// AccoladeBase is the folder of the accolade images in the public bucket
+// (keyforge-data ADR 0014). The image of an Accolade must be under it.
+const AccoladeBase = kfui.PublicBucket + "images/accolades/"
 
 // Accolade is one accolade of a deck, such as a tournament win.
 type Accolade struct {
