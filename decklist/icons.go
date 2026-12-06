@@ -168,6 +168,7 @@ func svgMask(b []byte, px int) (*image.Alpha, error) {
 	// The icons draw in currentColor, which oksvg does not know. Black
 	// gives the full alpha.
 	b = bytes.ReplaceAll(b, []byte("currentColor"), []byte("#000000"))
+	b = splitArcs(b)
 
 	icon, err := oksvg.ReadIconStream(bytes.NewReader(b), oksvg.IgnoreErrorMode)
 	if err != nil {

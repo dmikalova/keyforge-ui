@@ -584,3 +584,45 @@ func TestTextFont(t *testing.T) {
 		t.Error("a Cyrillic card name is not in Inter")
 	}
 }
+
+// TestQRFillsBox checks that the QR code takes the same share of the image
+// at the link preview size and at the print size, and that the box keeps
+// the same space at the top and at the right.
+func TestQRFillsBox(t *testing.T) {
+	share := func(size preview.Size) (float64, float64) {
+		img := render(t, sample(), size)
+		b := img.Bounds()
+		minX, maxX, minY := b.Max.X, 0, b.Max.Y
+
+		for y := range b.Dy() / 3 {
+			for x := b.Dx() * 3 / 4; x < b.Dx(); x++ {
+				if !far(img.RGBAAt(x, y), qrInk) {
+					minX, maxX, minY = min(minX, x), max(maxX, x), min(minY, y)
+				}
+			}
+		}
+
+		w := float64(b.Dx())
+
+		return float64(maxX-minX+1) / w, (w - float64(maxX+1)) - float64(minY)
+	}
+
+	og, ogGap := share(OG)
+	pr, prGap := share(Print)
+
+	if d := og - pr; d > 0.003 || d < -0.003 {
+		t.Errorf("QR width share: OG %.4f, print %.4f", og, pr)
+	}
+
+	if og < 0.09 {
+		t.Errorf("QR width share %.4f, want 0.09 or more", og)
+	}
+
+	// The code sits in the middle of the box, so the gaps at the right and
+	// at the top of the code are the same.
+	for _, g := range []float64{ogGap, prGap} {
+		if g < -2 || g > 2 {
+			t.Errorf("QR right gap minus top gap = %.0f px, want 0", g)
+		}
+	}
+}

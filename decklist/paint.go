@@ -11,40 +11,107 @@ import (
 	"github.com/srwiley/rasterx"
 	"golang.org/x/image/draw"
 	"golang.org/x/image/math/fixed"
+	"golang.org/x/image/vector"
 
 	kfui "github.com/dmikalova/keyforge-ui"
 )
 
 // fillRoundRect fills a rectangle with round corners of radius r.
 func fillRoundRect(dst draw.Image, x0, y0, x1, y1, r float64, c color.Color) {
-	fill(dst, c, func(f *rasterx.Filler) {
-		rasterx.AddRoundRect(x0, y0, x1, y1, r, r, 0, rasterx.RoundGap, f)
-	})
+	s := newShape(dst, x0, y0, x1, y1)
+	if s == nil {
+		return
+	}
+
+	rasterx.AddRoundRect(x0, y0, x1, y1, r, r, 0, rasterx.RoundGap, s)
+	s.draw(c)
 }
 
 // fillPolygon fills the polygon of the points.
 func fillPolygon(dst draw.Image, c color.Color, pts [][2]float64) {
-	fill(dst, c, func(f *rasterx.Filler) {
-		for i, pt := range pts {
-			p := fixed.Point26_6{X: fixed.Int26_6(pt[0] * 64), Y: fixed.Int26_6(pt[1] * 64)}
-			if i == 0 {
-				f.Start(p)
-			} else {
-				f.Line(p)
-			}
-		}
+	if len(pts) == 0 {
+		return
+	}
 
-		f.Stop(true)
-	})
+	x0, y0, x1, y1 := pts[0][0], pts[0][1], pts[0][0], pts[0][1]
+	for _, pt := range pts {
+		x0, y0 = min(x0, pt[0]), min(y0, pt[1])
+		x1, y1 = max(x1, pt[0]), max(y1, pt[1])
+	}
+
+	s := newShape(dst, x0, y0, x1, y1)
+	if s == nil {
+		return
+	}
+
+	for i, pt := range pts {
+		p := fixed.Point26_6{X: fixed.Int26_6(pt[0] * 64), Y: fixed.Int26_6(pt[1] * 64)}
+		if i == 0 {
+			s.Start(p)
+		} else {
+			s.Line(p)
+		}
+	}
+
+	s.Stop(true)
+	s.draw(c)
 }
 
-func fill(dst draw.Image, c color.Color, shape func(*rasterx.Filler)) {
-	b := dst.Bounds()
-	sc := rasterx.NewScannerGV(b.Dx(), b.Dy(), dst, b)
-	f := rasterx.NewFiller(b.Dx(), b.Dy(), sc)
-	f.SetColor(c)
-	shape(f)
-	f.Draw()
+// shape gathers a path in the box of the path only, so a small shape does
+// not cost a rasterizer of the whole image. It is a rasterx.Adder: points
+// are in the pixels of dst.
+type shape struct {
+	dst draw.Image
+	box image.Rectangle
+	r   *vector.Rasterizer
+}
+
+// newShape returns a shape for a path in x0, y0, x1, y1, or nil if the box
+// is outside dst.
+func newShape(dst draw.Image, x0, y0, x1, y1 float64) *shape {
+	box := image.Rect(
+		int(math.Floor(x0)),
+		int(math.Floor(y0)),
+		int(math.Ceil(x1)),
+		int(math.Ceil(y1)),
+	).Intersect(dst.Bounds())
+	if box.Empty() {
+		return nil
+	}
+
+	return &shape{dst: dst, box: box, r: vector.NewRasterizer(box.Dx(), box.Dy())}
+}
+
+func (s *shape) pt(p fixed.Point26_6) (float32, float32) {
+	return float32(p.X)/64 - float32(s.box.Min.X), float32(p.Y)/64 - float32(s.box.Min.Y)
+}
+
+func (s *shape) Start(a fixed.Point26_6) { s.r.MoveTo(s.pt(a)) }
+
+func (s *shape) Line(b fixed.Point26_6) { s.r.LineTo(s.pt(b)) }
+
+func (s *shape) QuadBezier(b, c fixed.Point26_6) {
+	bx, by := s.pt(b)
+	cx, cy := s.pt(c)
+	s.r.QuadTo(bx, by, cx, cy)
+}
+
+func (s *shape) CubeBezier(b, c, d fixed.Point26_6) {
+	bx, by := s.pt(b)
+	cx, cy := s.pt(c)
+	dx, dy := s.pt(d)
+	s.r.CubeTo(bx, by, cx, cy, dx, dy)
+}
+
+func (s *shape) Stop(closeLoop bool) {
+	if closeLoop {
+		s.r.ClosePath()
+	}
+}
+
+// draw fills the path with c over dst.
+func (s *shape) draw(c color.Color) {
+	s.r.Draw(s.dst, s.box, image.NewUniform(c), image.Point{})
 }
 
 // fillVertical fills dst with a vertical gradient from top to bottom.

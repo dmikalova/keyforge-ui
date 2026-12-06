@@ -37,9 +37,9 @@ const (
 	labelSize = 17.0
 	labelIcon = 20.0
 
-	qrLeft   = 1064.0
 	qrTop    = 6.0
-	qrSide   = 112.0
+	qrRight  = 6.0
+	qrSide   = 140.0
 	qrRadius = 10.0
 
 	colLeft  = 44.0
@@ -94,8 +94,9 @@ var (
 	neutral     = color.RGBA{0x6b, 0x62, 0x52, 0xff}
 )
 
-// The marks of a special copy: the mark icon in a color, or a letter in a
-// colored circle if the bucket has no icon.
+// The marks of a special copy: the mark icon in the ink of the rarity
+// icons (anomaly in its own color), or a letter in a circle of that color
+// if the bucket has no icon.
 var marks = []struct {
 	letter string
 	// icon is the mark icon in the bucket, or "" for the letter only.
@@ -106,13 +107,13 @@ var marks = []struct {
 	{
 		"M",
 		"mark/maverick.svg",
-		color.RGBA{0x5b, 0x4a, 0x9e, 0xff},
+		muted,
 		func(c Card) bool { return c.Maverick },
 	},
 	{
 		"L",
 		"mark/legacy.svg",
-		color.RGBA{0x8a, 0x5a, 0x1c, 0xff},
+		muted,
 		func(c Card) bool { return c.Legacy },
 	},
 	{
@@ -127,6 +128,8 @@ var marks = []struct {
 type Renderer struct {
 	icons    *Icons
 	fallback []*opentype.Font
+	// frames holds the frame of each size: a *image.RGBA by preview.Size.
+	frames sync.Map
 }
 
 // New returns a renderer that gets its icons from icons. The fallback fonts
@@ -153,14 +156,13 @@ func (r *Renderer) Render(ctx context.Context, d Deck, size preview.Size) (*imag
 	}
 
 	p := &painter{
-		dst:   image.NewRGBA(image.Rect(0, 0, size.W, size.H)),
+		dst:   r.canvas(size),
 		k:     k,
 		fonts: fs,
 		icons: ic,
 		deck:  d,
 	}
 
-	p.background()
 	p.banner()
 	p.columns()
 	p.extras()
@@ -192,7 +194,9 @@ func (r *Renderer) PNG(ctx context.Context, d Deck, size preview.Size) ([]byte, 
 
 	var buf bytes.Buffer
 
-	enc := png.Encoder{CompressionLevel: png.BestCompression}
+	// The default level is 5 times as fast as the best, for a file about
+	// 12% larger.
+	enc := png.Encoder{CompressionLevel: png.DefaultCompression}
 	if err := enc.Encode(&buf, img); err != nil {
 		return nil, err
 	}
@@ -353,33 +357,25 @@ func (p *painter) icon(path string, px float64) image.Image {
 	return p.icons.get(path, px2(px, p.k))
 }
 
-// background fills the image with the house colors, dark, and draws the
-// parchment panel.
-func (p *painter) background() {
-	b := p.dst.Bounds()
-	cs := houseShades(p.deck.Houses)
+// backdrop is the plain dark color around the parchment panel.
+var backdrop = mix(dark, neutral, 0.34)
 
-	for x := range b.Dx() {
-		t := float64(x) / float64(max(b.Dx()-1, 1)) * float64(len(cs)-1)
-		i := min(int(t), len(cs)-2)
-		c := mix(cs[i], cs[i+1], t-float64(i))
-		draw.Draw(
-			p.dst,
-			image.Rect(x, 0, x+1, b.Dy()),
-			image.NewUniform(c),
-			image.Point{},
-			draw.Src,
-		)
-	}
+// frame draws the backdrop and the parchment panel at a size. Every image
+// of one size has the same frame, so the renderer draws it once.
+func frame(w, h int, k float64) *image.RGBA {
+	dst := image.NewRGBA(image.Rect(0, 0, w, h))
+	b := dst.Bounds()
 
-	in := panelInset * p.k
-	w, h := float64(b.Dx()), float64(b.Dy())
+	draw.Draw(dst, b, image.NewUniform(backdrop), image.Point{}, draw.Src)
+
+	in := panelInset * k
+	fw, fh := float64(w), float64(h)
 
 	shadow := color.RGBA{0, 0, 0, 0x60}
-	fillRoundRect(p.dst, in+3*p.k, in+5*p.k, w-in+3*p.k, h-in+5*p.k, panelR*p.k, shadow)
-	fillRoundRect(p.dst, in, in, w-in, h-in, panelR*p.k, paperEdge)
+	fillRoundRect(dst, in+3*k, in+5*k, fw-in+3*k, fh-in+5*k, panelR*k, shadow)
+	fillRoundRect(dst, in, in, fw-in, fh-in, panelR*k, paperEdge)
 
-	edge := 3 * p.k
+	edge := 3 * k
 	inner := image.NewRGBA(b)
 	fillVertical(inner, paperTop, paperBottom)
 
@@ -388,28 +384,28 @@ func (p *painter) background() {
 		mask,
 		in+edge,
 		in+edge,
-		w-in-edge,
-		h-in-edge,
-		(panelR-3)*p.k,
+		fw-in-edge,
+		fh-in-edge,
+		(panelR-3)*k,
 		color.Alpha{A: 0xff},
 	)
-	draw.DrawMask(p.dst, b, inner, image.Point{}, mask, image.Point{}, draw.Over)
+	draw.DrawMask(dst, b, inner, image.Point{}, mask, image.Point{}, draw.Over)
+
+	return dst
 }
 
-// houseShades returns the dark background colors of the houses, left to
-// right. A deck without house colors gets a neutral dark.
-func houseShades(hs []House) []color.RGBA {
-	var out []color.RGBA
-
-	for _, h := range hs {
-		out = append(out, mix(dark, houseColor(h.Slug), 0.34))
+// canvas returns a new image of size with the frame drawn on it.
+func (r *Renderer) canvas(size preview.Size) *image.RGBA {
+	f, ok := r.frames.Load(size)
+	if !ok {
+		f, _ = r.frames.LoadOrStore(size, frame(size.W, size.H, float64(size.W)/baseW))
 	}
 
-	for len(out) < 2 {
-		out = append(out, mix(dark, neutral, 0.34))
-	}
+	src, _ := f.(*image.RGBA)
+	dst := image.NewRGBA(src.Rect)
+	copy(dst.Pix, src.Pix)
 
-	return out
+	return dst
 }
 
 // banner draws the deck name on the dark plate at the top, and the "DECK
@@ -480,9 +476,13 @@ func (p *painter) setLabel() {
 	drawText(p.dst, face, label, x, p.s(labelBase), muted)
 }
 
-// qr draws the QR code of the deck page in a white box at the top right.
+// qr draws the QR code of the deck page in a dark box at the top right.
+// The box is as far from the right edge as from the top, and as large as
+// it can be above the rule of the third house.
 func (p *painter) qr() error {
-	l, t, side := qrLeft*p.k, qrTop*p.k, qrSide*p.k
+	side := qrSide * p.k
+	t := qrTop * p.k
+	l := float64(p.dst.Bounds().Dx()) - qrRight*p.k - side
 	e := 2 * p.k
 
 	fillRoundRect(
@@ -495,13 +495,11 @@ func (p *painter) qr() error {
 		color.RGBA{0, 0, 0, 0x50},
 	)
 	fillRoundRect(p.dst, l, t, l+side, t+side, qrRadius*p.k, paperEdge)
-	fillRoundRect(p.dst, l+e, t+e, l+side-e, t+side-e, (qrRadius-2)*p.k, white)
-
-	pad := 4 * p.k
+	fillRoundRect(p.dst, l+e, t+e, l+side-e, t+side-e, (qrRadius-2)*p.k, qrBack)
 
 	return drawQR(
 		p.dst,
-		image.Rect(int(l+pad), int(t+pad), int(l+side-pad), int(t+side-pad)),
+		image.Rect(int(l+e), int(t+e), int(l+side-e), int(t+side-e)),
 		p.deck.URL(),
 	)
 }
