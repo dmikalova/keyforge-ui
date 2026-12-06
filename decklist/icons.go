@@ -275,6 +275,7 @@ func IconPaths(houses, sets []string) []string {
 
 	for _, h := range houses {
 		out = append(out, housePath(h))
+		out = append(out, headPath(h))
 	}
 
 	for _, s := range sets {

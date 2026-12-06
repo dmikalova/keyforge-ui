@@ -19,27 +19,32 @@ type Accolade struct {
 	Image string
 }
 
-// The accolade area: the parchment between the name plate and the QR code.
+// The accolade band: the parchment between the house columns and the rule.
 const (
-	accLeft   = 762.0
-	accRight  = 1040.0
-	accTop    = 24.0
-	accBottom = 102.0
-	accGap    = 6.0
+	accLeft   = 44.0
+	accRight  = 1156.0
+	accTop    = 610.0
+	accBottom = 690.0
+	accGap    = 8.0
 	// accAspect is the width over the height of a Master Vault accolade
 	// image (153×185).
 	accAspect = 153.0 / 185.0
-	accRows   = 3
+	accRows   = 2
 	// accMin is the smallest badge height before "+N".
 	accMin = 20.0
-	// accNameX is the space from the badge to the name of a lone accolade.
+	// accNamed is the most accolades that show with their names. More show
+	// as badges only.
+	accNamed = 4
+	// accCellMax is the widest cell of an accolade with its name.
+	accCellMax = 360.0
+	// accNameX is the space from a badge to its name.
 	accNameX    = 10.0
 	accNameSize = 18.0
 	accNameMin  = 13.0
 )
 
-// accoladePath returns the image path of a, or "" if its image is not a
-// Master Vault accolade image.
+// accoladePath returns the image path of a, or "" if its image is not in
+// the accolade folder of the public bucket.
 func accoladePath(a Accolade) string {
 	rest, ok := strings.CutPrefix(a.Image, AccoladeBase)
 	if !ok || rest == "" || strings.Contains(rest, "..") || strings.ContainsAny(rest, "?#") {
@@ -49,11 +54,11 @@ func accoladePath(a Accolade) string {
 	return a.Image
 }
 
-// accoladeGrid returns the layout of n badges: the rows, the badges in a
-// full row, and the badge height. It takes the rows (1 to accRows) that
-// give the largest badges. If the badges are smaller than accMin, it uses
-// accRows rows of accMin or larger, and the last cell shows "+N" for the
-// rest.
+// accoladeGrid returns the layout of n badges without names: the rows, the
+// badges in a full row, and the badge height. It takes the rows (1 to
+// accRows) that give the largest badges. If the badges are smaller than
+// accMin, it uses accRows rows of accMin or larger, and the last cell shows
+// "+N" for the rest.
 func accoladeGrid(n int) (rows, per int, h float64) {
 	w, height := accRight-accLeft, accBottom-accTop
 	fit := func(r, per int) float64 {
@@ -79,11 +84,38 @@ func accoladeGrid(n int) (rows, per int, h float64) {
 	return accRows, int((w + accGap) / (h*accAspect + accGap)), h
 }
 
-// accolades draws the badges of the deck in the area between the name plate
-// and the QR code. A lone accolade shows its name at the right of it.
+// accoladeHeight returns the badge height of n accolades: the band height
+// for accNamed or fewer, which show with their names, else the height of
+// accoladeGrid.
+func accoladeHeight(n int) float64 {
+	if n <= accNamed {
+		return accBottom - accTop
+	}
+
+	_, _, h := accoladeGrid(n)
+
+	return h
+}
+
+// accolades draws the accolades of the deck in the band above the rule.
+// Up to accNamed show with their names, in cells in the middle of the band.
+// More show as badges only.
 func (p *painter) accolades() {
 	n := len(p.deck.Accolades)
 	if n == 0 {
+		return
+	}
+
+	if n <= accNamed {
+		h := accBottom - accTop
+		cell := min((accRight-accLeft-float64(n-1)*accGap)/float64(n), accCellMax)
+		x := (accLeft+accRight)/2 - (float64(n)*(cell+accGap)-accGap)/2
+
+		for _, a := range p.deck.Accolades {
+			p.namedAccolade(a, x, cell, h)
+			x += cell + accGap
+		}
+
 		return
 	}
 
@@ -93,12 +125,6 @@ func (p *painter) accolades() {
 
 	if n > shown {
 		shown--
-	}
-
-	if n == 1 {
-		p.loneAccolade(p.deck.Accolades[0], h, w)
-
-		return
 	}
 
 	used := min(n, rows*per)
@@ -122,13 +148,14 @@ func (p *painter) accolades() {
 	}
 }
 
-// loneAccolade draws one accolade at full height with its name at the
-// right, on one line or two.
-func (p *painter) loneAccolade(a Accolade, h, w float64) {
-	p.badge(a, accLeft, accTop, w, h)
+// namedAccolade draws an accolade in a cell from x, cell wide: the badge at
+// full height, and its name at the right on one line or two.
+func (p *painter) namedAccolade(a Accolade, x, cell, h float64) {
+	w := h * accAspect
+	p.badge(a, x, accTop, w, h)
 
-	x := p.s(accLeft + w + accNameX)
-	width := p.s(accRight) - x
+	tx := p.s(x + w + accNameX)
+	width := p.s(x+cell) - tx
 	mid := (accTop + accBottom) / 2
 
 	lines := p.fonts.wrap2(a.Name, accNameSize*p.k, accNameMin*p.k, width)
@@ -140,7 +167,7 @@ func (p *painter) loneAccolade(a Accolade, h, w float64) {
 	base := p.s(mid) + capHeight(lines[0].face)/2 - int(lead*float64(len(lines)-1)/2)
 
 	for i, l := range lines {
-		drawText(p.dst, l.face, l.text, x, base+int(lead*float64(i)), ink)
+		drawText(p.dst, l.face, l.text, tx, base+int(lead*float64(i)), ink)
 	}
 }
 

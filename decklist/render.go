@@ -53,18 +53,18 @@ const (
 	headRule    = 151.0
 	headRuleW   = 2.5
 	rowsTop     = 158.0
-	rowsBottom  = 690.0
-	rowPitch    = 44.0
-	rowIcon     = 22.0
-	rowNumX     = 27.0
-	rowTypeX    = 70.0
-	rowNameX    = 98.0
-	numSize     = 21.0
-	cardSize    = 24.0
-	cardMin     = 15.0
-	pipSize     = 24.0
+	rowsBottom  = 600.0
+	rowPitch    = 36.5
+	rowIcon     = 20.0
+	rowNumX     = 25.0
+	rowTypeX    = 65.0
+	rowNameX    = 90.0
+	numSize     = 19.0
+	cardSize    = 22.0
+	cardMin     = 14.0
+	pipSize     = 22.0
 	pipGap      = 2.0
-	markSize    = 20.0
+	markSize    = 18.0
 	rowRightPad = 2.0
 	minRows     = 12
 )
@@ -158,8 +158,8 @@ func (r *Renderer) Render(ctx context.Context, d Deck, size preview.Size) (*imag
 	}
 
 	p.banner()
-	p.accolades()
 	p.columns()
+	p.accolades()
 	p.bar()
 
 	if err := p.qr(); err != nil {
@@ -235,7 +235,7 @@ func (r *Renderer) load(ctx context.Context, d Deck, k float64) (iconSet, error)
 	add(setPath(d.Set.Slug), labelIcon)
 
 	for _, h := range d.Houses {
-		add(housePath(h.Slug), headIcon)
+		add(headPath(h.Slug), headIcon)
 
 		for _, c := range h.Cards {
 			add(rarityPath(c), rowIcon)
@@ -265,7 +265,7 @@ func (r *Renderer) load(ctx context.Context, d Deck, k float64) (iconSet, error)
 	}
 
 	if n := len(d.Accolades); n > 0 {
-		_, _, h := accoladeGrid(n)
+		h := accoladeHeight(n)
 		for _, a := range d.Accolades {
 			add(accoladePath(a), h)
 		}
@@ -313,6 +313,9 @@ func setPath(slug string) string {
 }
 
 func housePath(slug string) string { return "house/" + slug + ".webp" }
+
+// headPath is the round house icon of a house heading.
+func headPath(slug string) string { return "house-circle/" + slug + ".webp" }
 
 // rarityFallback is the rarity icon of a rarity without its own icon in the
 // bucket, such as evil twin before its icon is there.
@@ -566,7 +569,7 @@ func (p *painter) columns() {
 
 // houseHead draws the house icon, the house name and the rule under them.
 func (p *painter) houseHead(h House, x float64) {
-	icon := p.icon(housePath(h.Slug), headIcon)
+	icon := p.icon(headPath(h.Slug), headIcon)
 	drawIcon(p.dst, icon, p.s(x), p.s(headTop), ink)
 
 	f, scale := p.fonts.headingFont(h.Name)

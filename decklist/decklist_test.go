@@ -691,7 +691,7 @@ func TestExtrasFit(t *testing.T) {
 // badges.
 func TestAccoladeGrid(t *testing.T) {
 	for _, c := range []struct{ n, rows, per int }{
-		{1, 1, 1}, {4, 1, 4}, {5, 1, 5}, {8, 2, 4}, {14, 2, 7}, {20, 2, 10}, {33, 3, 11}, {40, 3, 11},
+		{1, 1, 1}, {5, 1, 5}, {20, 1, 20}, {33, 2, 17}, {40, 2, 20}, {60, 2, 30}, {100, 2, 29},
 	} {
 		rows, per, h := accoladeGrid(c.n)
 		if rows != c.rows || per != c.per {
