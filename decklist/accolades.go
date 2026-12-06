@@ -25,9 +25,10 @@ type Accolade struct {
 const (
 	accLeft  = 44.0
 	accRight = 1156.0
-	accTop   = 610.0
-	// accRule is the space between the band and the rule.
-	accRule = 8.0
+	accTop   = 624.0
+	// accRule is the space between the band and the rule. With accTop it
+	// keeps about 1 mm of print space above and under the badges.
+	accRule = 22.0
 	// accNamedMax is the tallest badge of an accolade with its name.
 	accNamedMax = 110.0
 	accGap      = 8.0
