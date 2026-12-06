@@ -31,7 +31,10 @@ const (
 	accRule = 22.0
 	// accNamedMax is the tallest badge of an accolade with its name.
 	accNamedMax = 110.0
-	accGap      = 8.0
+	// accGap is the space between two badges: about 1 mm of print space.
+	accGap = 16.0
+	// accRowGap is the space between two rows of badges.
+	accRowGap = 6.0
 	// accAspect is the width over the height of a Master Vault accolade
 	// image (153×185).
 	accAspect = 153.0 / 185.0
@@ -68,7 +71,7 @@ func accoladePath(a Accolade) string {
 func accoladeGrid(n int, height float64) (rows, per int, h float64) {
 	w := accRight - accLeft
 	fit := func(r, per int) float64 {
-		byH := (height - float64(r-1)*accGap) / float64(r)
+		byH := (height - float64(r-1)*accRowGap) / float64(r)
 		byW := (w - float64(per-1)*accGap) / float64(per) / accAspect
 
 		return min(byH, byW)
@@ -85,7 +88,7 @@ func accoladeGrid(n int, height float64) (rows, per int, h float64) {
 		return rows, per, h
 	}
 
-	h = (height - float64(accRows-1)*accGap) / accRows
+	h = (height - float64(accRows-1)*accRowGap) / accRows
 
 	return accRows, int((w + accGap) / (h*accAspect + accGap)), h
 }
@@ -143,14 +146,14 @@ func (p *painter) accolades() {
 
 	used := min(n, rows*per)
 	rowsUsed := (used + per - 1) / per
-	top := accTop + (bottom-accTop-(float64(rowsUsed)*(h+accGap)-accGap))/2
+	top := accTop + (bottom-accTop-(float64(rowsUsed)*(h+accRowGap)-accRowGap))/2
 
 	for i := range used {
 		row, col := i/per, i%per
 		inRow := min(per, used-row*per)
 		left := (accLeft+accRight)/2 - (float64(inRow)*(w+accGap)-accGap)/2
 		x := left + float64(col)*(w+accGap)
-		y := top + float64(row)*(h+accGap)
+		y := top + float64(row)*(h+accRowGap)
 
 		if i == shown {
 			p.moreAccolades(n-shown, x, y, w, h)

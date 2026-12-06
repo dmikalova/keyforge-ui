@@ -693,7 +693,7 @@ func TestExtrasFit(t *testing.T) {
 // badges.
 func TestAccoladeGrid(t *testing.T) {
 	for _, c := range []struct{ n, rows, per int }{
-		{1, 1, 1}, {5, 1, 5}, {20, 1, 20}, {33, 1, 33}, {40, 1, 40}, {60, 2, 30}, {100, 2, 42},
+		{1, 1, 1}, {5, 1, 5}, {20, 1, 20}, {33, 2, 17}, {40, 2, 20}, {60, 2, 30}, {100, 2, 32},
 	} {
 		rows, per, h := accoladeGrid(c.n, accoladeBand(0))
 		if rows != c.rows || per != c.per {
@@ -707,7 +707,7 @@ func TestAccoladeGrid(t *testing.T) {
 			)
 		}
 
-		if float64(rows)*h+float64(rows-1)*accGap > accoladeBand(0)+0.01 {
+		if float64(rows)*h+float64(rows-1)*accRowGap > accoladeBand(0)+0.01 {
 			t.Errorf("accoladeGrid(%d): %d rows of %.1f px are too tall", c.n, rows, h)
 		}
 	}
