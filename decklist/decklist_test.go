@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/png"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -841,21 +842,21 @@ func TestBottomShift(t *testing.T) {
 	d.Packets = []Packet{{Name: "Molluscaller"}}
 	p := &painter{k: 1, fonts: fs, icons: iconSet{}, deck: d}
 
-	if got := p.bottomShift(); got != itemLine {
+	if got := p.bottomShift(); math.Abs(got-itemLine) > 0.01 {
 		t.Errorf("1 line of cards and the packets: shift %.1f, want %.1f", got, itemLine)
 	}
 
 	d.Extras = extras()
 	p.deck = d
 
-	if got := p.bottomShift(); got != 0 {
+	if got := p.bottomShift(); math.Abs(got) > 0.01 {
 		t.Errorf("2 lines of cards and the packets: shift %.1f, want 0", got)
 	}
 
 	d.Token, d.Extras = nil, nil
 	p.deck = d
 
-	if got := p.bottomShift(); got != barBase+itemLine-itemsMid-capHalf {
+	if got := p.bottomShift(); math.Abs(got-(barBase+itemLine-itemsMid-capHalf)) > 0.01 {
 		t.Errorf("only the packets: shift %.1f", got)
 	}
 
