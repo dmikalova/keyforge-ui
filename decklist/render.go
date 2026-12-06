@@ -672,8 +672,7 @@ func (p *painter) bar() {
 }
 
 // packets draws the Menagerie packets of the deck in the middle of the bar,
-// between the token creature and "Enhanced" (left and right). A likely
-// packet ends with a question mark.
+// between the token creature and "Enhanced" (left and right).
 func (p *painter) packets(base, left, right int) {
 	if len(p.deck.Packets) == 0 {
 		return
@@ -682,9 +681,6 @@ func (p *painter) packets(base, left, right int) {
 	names := make([]string, len(p.deck.Packets))
 	for i, pk := range p.deck.Packets {
 		names[i] = pk.Name
-		if pk.Likely {
-			names[i] += "?"
-		}
 	}
 
 	text := "Packets: " + strings.Join(names, " · ")

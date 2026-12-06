@@ -318,7 +318,7 @@ func TestWriteSamples(t *testing.T) {
 
 	d := sample()
 	d.Extras = extras()
-	d.Packets = []Packet{{Name: "Verokter's Theorem"}, {Name: "Molluscaller", Likely: true}}
+	d.Packets = []Packet{{Name: "Verokter's Theorem"}, {Name: "Molluscaller"}}
 
 	cjk := sample()
 	cjk.Name = "“山賊伯爵”特爾奇·瑪律科姆 Ü"
@@ -556,7 +556,7 @@ func TestPacketsAndSet(t *testing.T) {
 		t.Errorf("bar middle without packets has %d ink pixels", n)
 	}
 
-	d.Packets = []Packet{{Name: "Verokter's Theorem"}, {Name: "Molluscaller", Likely: true}}
+	d.Packets = []Packet{{Name: "Verokter's Theorem"}, {Name: "Molluscaller"}}
 	img := render(t, d, OG)
 
 	if inkIn(img, mid) == 0 {

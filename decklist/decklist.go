@@ -69,9 +69,6 @@ type Deck struct {
 // Packet is one Menagerie packet of a deck.
 type Packet struct {
 	Name string
-	// Likely is true for a packet that the model is not sure of. The image
-	// marks it with a question mark.
-	Likely bool
 }
 
 // Set is the set of a deck.
