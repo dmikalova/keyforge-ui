@@ -31,7 +31,7 @@ const layoutVersion = "18"
 // links to it.
 const DeckBase = "https://decks.keyforge.cards/d/"
 
-// The sizes of the image. Both have the shape of a card on its side
+// The sizes of the image. All have the shape of a card on its side
 // (88:63). Discord shows a link preview at its own shape. X and Facebook
 // crop it to about 1.91:1.
 var (
@@ -39,6 +39,10 @@ var (
 	OG = preview.Size{W: 1200, H: 860}
 	// Print is the size of the JPEG, at twice OG.
 	Print = preview.Size{W: 2400, H: 1720}
+	// Tile is the size of the image in the random tile of the landing page
+	// (kfpreview.Picture): a little larger than the tile art, so it scales
+	// down.
+	Tile = preview.Size{W: 800, H: 573}
 )
 
 // Deck is what the image shows.

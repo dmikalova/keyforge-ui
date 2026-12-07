@@ -113,3 +113,46 @@ func TestTileMasks(t *testing.T) {
 		}
 	}
 }
+
+// TestLiveTile checks the URLs of the live tiles: a random tile has the seed
+// in both URLs, a tile of the day has no seed, and a static tile has none.
+func TestLiveTile(t *testing.T) {
+	t.Parallel()
+
+	for _, c := range []struct {
+		id, img, mask string
+		ok            bool
+	}{
+		{kfui.Decks, "https://decks.keyforge.cards/og/tile.jpg?s=42", "https://decks.keyforge.cards/og/tile.png?s=42", true},
+		{kfui.Gallery, "https://gallery.keyforge.cards/og/tile.jpg?s=42", "https://gallery.keyforge.cards/og/tile.png?s=42", true},
+		{kfui.Chains, "https://chains.keyforge.cards/og/tile.jpg", "https://chains.keyforge.cards/og/tile.png", true},
+		{kfui.Learn, "", "", false},
+	} {
+		a, _ := kfui.AppByID(c.id)
+
+		img, mask, ok := a.LiveTile(42)
+		if img != c.img || mask != c.mask || ok != c.ok {
+			t.Errorf("%s: %q %q %v, want %q %q %v", c.id, img, mask, ok, c.img, c.mask, c.ok)
+		}
+	}
+}
+
+// TestParseTileSeed checks that a seed is a number from 0 to TileSeeds-1,
+// and that RandomTileSeed gives one.
+func TestParseTileSeed(t *testing.T) {
+	t.Parallel()
+
+	for v, want := range map[string]bool{
+		"0": true, "999": true, "1000": false, "-1": false, "": false, "x": false, "1e2": false,
+	} {
+		if _, ok := kfui.ParseTileSeed(v); ok != want {
+			t.Errorf("ParseTileSeed(%q) = %v, want %v", v, ok, want)
+		}
+	}
+
+	for range 100 {
+		if s := kfui.RandomTileSeed(); s < 0 || s >= kfui.TileSeeds {
+			t.Fatalf("RandomTileSeed() = %d", s)
+		}
+	}
+}

@@ -126,6 +126,14 @@ An app in `liveTiles` (Chains, Bingo) serves its own tile of the day at
 `LiveTilePath` and `LiveMaskPath` (`kfpreview.TileLayer`), with CORS, and
 `App.LiveTile` gives the URLs to the landing page.
 
+An app in `randomTiles` (Decks, Cards) serves a random tile at the same
+paths with `kfpreview.RandomTile`. The landing page puts one seed
+(`RandomTileSeed`, 0 to `TileSeeds`-1) in the `s` parameter of the picture
+URL and of the mask URL, so the two match. The site picks the content from
+the seed, and `RandomTile` draws the pair once, keeps the pairs of the last
+seeds, and lets the caches keep a seed URL for a year. A failed draw answers
+503, as a tile of the day does.
+
 A site that draws its own previews at run time, such as a day of a daily
 game, uses `kfpreview.Spec` with its own look (its own cards and `Draw`)
 and `preview.Render`. `OneAway` marks a bingo board one spot from a bingo.

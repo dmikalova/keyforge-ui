@@ -3,6 +3,8 @@ package kfui
 import (
 	"embed"
 	"io/fs"
+	"math/rand/v2"
+	"strconv"
 
 	"github.com/dmikalova/mklv-ui/layout"
 	"github.com/dmikalova/mklv-ui/static"
@@ -107,9 +109,9 @@ var previewAlts = map[string]string{
 	Bingo:     "Bingo: a board of KeyForge bingo spots with key tokens, one spot from a bingo",
 }
 
-// The paths of a live tile on the host of its app: the picture of today,
-// such as the board of the day, and its mask. They answer with CORS, so the
-// landing page can use the mask.
+// The paths of a live tile on the host of its app: the picture, such as the
+// board of the day, and its mask. They answer with CORS, so the landing page
+// can use the mask.
 const (
 	LiveTilePath = "/og/tile.jpg"
 	LiveMaskPath = "/og/tile.png"
@@ -119,12 +121,45 @@ const (
 // sites serve LiveTilePath and LiveMaskPath.
 var liveTiles = map[string]bool{Chains: true, Bingo: true}
 
-// LiveTile returns the URLs of the live tile of the app, and false if the
-// tile of the app is the static picture of TileFile.
-func (a App) LiveTile() (img, mask string, ok bool) {
-	if !liveTiles[a.ID] {
-		return "", "", false
+// randomTiles are the apps whose tile shows random content, such as a random
+// deck list: a seed in TileSeedParam picks the content. Their sites serve
+// LiveTilePath and LiveMaskPath with kfpreview.RandomTile.
+var randomTiles = map[string]bool{Decks: true, Gallery: true}
+
+// TileSeeds is the number of seeds of a random tile: a seed is 0 to
+// TileSeeds-1. A small number keeps the caches of the sites small and hot.
+const TileSeeds = 1000
+
+// TileSeedParam is the query parameter of the seed of a random tile.
+const TileSeedParam = "s"
+
+// RandomTileSeed returns a new seed of a random tile. The landing page gives
+// the same seed to the picture and to the mask, so they match.
+func RandomTileSeed() int { return rand.IntN(TileSeeds) }
+
+// ParseTileSeed returns the seed in v, and false if v is not a number from
+// 0 to TileSeeds-1.
+func ParseTileSeed(v string) (int, bool) {
+	n, err := strconv.Atoi(v)
+	if err != nil || n < 0 || n >= TileSeeds {
+		return 0, false
 	}
 
-	return a.Origin() + LiveTilePath, a.Origin() + LiveMaskPath, true
+	return n, true
+}
+
+// LiveTile returns the URLs of the live tile of the app, and false if the
+// tile of the app is the static picture of TileFile. A random tile gets the
+// seed in its URLs. The other live tiles do not use the seed.
+func (a App) LiveTile(seed int) (img, mask string, ok bool) {
+	switch {
+	case randomTiles[a.ID]:
+		q := "?" + TileSeedParam + "=" + strconv.Itoa(seed)
+
+		return a.Origin() + LiveTilePath + q, a.Origin() + LiveMaskPath + q, true
+	case liveTiles[a.ID]:
+		return a.Origin() + LiveTilePath, a.Origin() + LiveMaskPath, true
+	default:
+		return "", "", false
+	}
 }
