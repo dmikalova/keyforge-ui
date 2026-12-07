@@ -89,7 +89,8 @@ const (
 	SectionText
 	// SectionFlavor is the flavor text.
 	SectionFlavor
-	// SectionGallery is the link to the card page in the gallery.
+	// SectionGallery makes the title a link to the card page in the
+	// gallery, in a new tab.
 	SectionGallery
 	// SectionNotes are the notes, after the traits.
 	SectionNotes
@@ -153,9 +154,6 @@ func ParseSections(v string) Section {
 
 	return s
 }
-
-// GalleryLabel is the text of the link to the gallery card page.
-const GalleryLabel = "Open in the card gallery"
 
 // GalleryCardURL is the card page of a card ID or title in the gallery.
 func GalleryCardURL(idOrTitle string) string {
@@ -255,10 +253,7 @@ func (c Card) View(s Section) peek.View {
 	}
 
 	if s&SectionGallery != 0 && c.ID != "" {
-		v.Sections = append(
-			v.Sections,
-			peek.Links([]peek.Link{{URL: GalleryCardURL(c.ID), Label: GalleryLabel, NewTab: true}}),
-		)
+		v.TitleURL, v.TitleNewTab = GalleryCardURL(c.ID), true
 	}
 
 	return v

@@ -80,8 +80,7 @@ func TestCardViewSections(t *testing.T) {
 				`<img class="mk-card-icon" src="https://img.example/brobnar.webp"`,
 				`style="--mk-icon:url(https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/type/creature.svg);" aria-hidden="true"></span> Creature</span>`,
 				`images/icons/rarity/rare.svg);" aria-hidden="true"></span> Rare</span>`,
-				`href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank"`,
-				kfui.GalleryLabel,
+				`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll</a></h2>`,
 			},
 			notWant: []string{
 				"mk-card-facts",
@@ -135,7 +134,13 @@ func TestCardWithoutID(t *testing.T) {
 	c := troll
 	c.ID = ""
 
-	if html := renderView(t, c.View(kfui.SectionGallery)); strings.Contains(html, "mk-card-links") {
+	if html := renderView(
+		t,
+		c.View(kfui.SectionGallery),
+	); strings.Contains(
+		html,
+		`mk-card-title"><a`,
+	) {
 		t.Errorf("a card without an ID links to the gallery:\n%s", html)
 	}
 }
