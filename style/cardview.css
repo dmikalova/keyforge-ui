@@ -23,23 +23,39 @@
 }
 
 /* A row of values. A site can make each value a button (the gallery
-   filters). The value reads as text. */
+   filters). The value reads as text. Each value has a middle dot before
+   it, and the list moves left by the width of a dot. So the dot of the
+   first value on each line is out of the row, and the row clips it: a
+   line never starts or ends with a dot. */
 .kf-cv-values {
+  overflow-x: clip;
+}
+
+.kf-cv-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.15rem 0.3rem;
+  row-gap: 0.15rem;
+  margin-left: -1em;
+}
+
+.kf-cv-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.kf-cv-item::before {
+  content: "\00b7" / "";
+  flex: none;
+  width: 1em;
+  color: var(--on-surface-variant);
+  text-align: center;
 }
 
 .kf-cv-value {
   display: inline-flex;
   align-items: center;
   padding: 0 calc(0.25rem + 1px);
-}
-
-/* The middle dot between the values of a row. */
-.kf-cv-sep {
-  color: var(--on-surface-variant);
 }
 
 /* The notes of a card are plain text, one on each line. They line up with
@@ -52,13 +68,6 @@
 
 .kf-cv-note {
   padding-left: calc(0.25rem + 1px);
-}
-
-/* A Menagerie packet shows its description on a hover. */
-.kf-cv-packets .kf-cv-note[title] {
-  cursor: help;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
 }
 
 /* Icons. An SVG icon is a mask in the text color, so it follows the theme.
@@ -85,13 +94,14 @@
 
 /* The power and the armor of a creature, as on the card frame: a white
    number on the red eight-point badge or on the grey shield, in
-   Bombardier. */
+   Bombardier. The badge is a little smaller than the number needs, and
+   a row of power stays apart from the row of armor under it. */
 .kf-cv-badge {
   display: inline-grid;
   place-items: center;
-  width: 1.8em;
-  height: 1.8em;
-  margin: -0.25em 0;
+  width: 1.65em;
+  height: 1.65em;
+  margin: -0.1em 0;
   background: center / contain no-repeat;
   color: #fff;
   font-family: var(--kf-font-stat);
@@ -166,19 +176,22 @@
 }
 
 /* The set list: one row for each set and number. An eye marks the row of
-   the shown printing. */
+   the shown printing. A set name never breaks: a row that is too wide for
+   the view scrolls the list to the side. The end of a row (a site hook)
+   stays on the line of the set name. */
 .kf-cv-sets {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   margin: 0;
   padding: 0;
+  overflow-x: auto;
   list-style: none;
 }
 
 .kf-cv-sets li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto;
   align-items: center;
   gap: 0.15rem;
 }
@@ -236,7 +249,7 @@
 }
 
 .kf-cv-set-name {
-  min-width: 0;
+  white-space: nowrap;
 }
 
 /* The house buttons of a set row whose card has a printing in each house
@@ -244,12 +257,11 @@
    name. Each one is a square around its icon. */
 .kf-cv-variants {
   display: flex;
-  flex: 0 0 100%;
   flex-flow: row wrap;
+  grid-row: 2;
+  grid-column: 1 / -1;
   align-items: center;
-  order: 3;
   gap: 0.2rem;
-  width: 100%;
   padding-left: 2.4rem;
 }
 
@@ -316,4 +328,39 @@
   width: 60px;
   height: auto;
   border-radius: 4.5% / 3.2%;
+}
+
+/* A Menagerie packet is a section as the related cards: the name, the
+   description, and the other cards of the packet. */
+.kf-cv-packet-text {
+  margin: 0 0 0.5rem;
+  color: var(--on-surface-variant);
+  font-size: 0.85rem;
+}
+
+/* The card view in a dialog has one width for every card, so a step to
+   the next card does not move the dialog. The text column is as wide as
+   the text box of a printed card: the first line of Ragnarok Prep ends
+   after "Then, if". A phone shows the view in one column, as wide as the
+   screen. The hover peek keeps its own width. */
+:root {
+  --kf-cv-image: 380px;
+  --kf-cv-text: 29ch;
+  --kf-cv-info: calc(var(--kf-cv-text) + 1.5rem);
+}
+
+@media (min-width: 721px) {
+  .mk-card:has(> .mk-card-info > .kf-cv-facts):not(.mk-peek *) > .mk-card-image {
+    flex: 0 1 auto;
+    width: var(--kf-cv-image);
+  }
+
+  .mk-card:has(> .mk-card-info > .kf-cv-facts):not(.mk-peek *) > .mk-card-info {
+    flex: 0 0 auto;
+    width: var(--kf-cv-info);
+  }
+
+  .mk-peek-dialog:has(.kf-cv-facts) {
+    width: min(calc(var(--kf-cv-image) + 1.25rem + var(--kf-cv-info) + 2rem + 2px), calc(100vw - 24px));
+  }
 }

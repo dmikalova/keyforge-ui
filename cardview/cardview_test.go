@@ -56,8 +56,12 @@ func troll() cardview.Card {
 			{Label: "Power", Value: "8", Badge: "power"},
 			{Label: "Armor", Value: "0", Badge: "armor"},
 		},
-		Notes:   []string{"Always 2+ copies"},
-		Packets: []cardview.Packet{{Name: "Clocks", Description: "Clocks appear."}},
+		Notes: []string{"Always 2+ copies"},
+		Packets: []cardview.Packet{
+			{Name: "Clocks", Description: "Clocks appear.", Cards: []cardview.Ref{
+				{ID: "clock-logos", Title: "Clock", Image: "https://img.example/clock.webp"},
+			}},
+		},
 		Prints: []cardview.Print{
 			printing(0, "callofthearchons", "Call of the Archons #048"),
 			printing(1, "discovery", "Discovery #051"),
@@ -76,21 +80,20 @@ func TestViewLinksToTheGallery(t *testing.T) {
 
 	for _, want := range []string{
 		`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll</a></h2>`,
-		`<dt>House</dt><dd class="kf-cv-values"> <span class="kf-cv-value"><img class="kf-cv-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/house-circle/brobnar.webp"`,
+		`<dt>House</dt><dd class="kf-cv-values"><span class="kf-cv-list"><span class="kf-cv-item"><span class="kf-cv-value"><img class="kf-cv-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/house-circle/brobnar.webp"`,
 		`<dt>Type</dt><dd class="kf-cv-values kf-card-font">`,
-		`<span class="kf-cv-sep" aria-hidden="true">·</span>`,
-		`<dt>Power</dt><dd class="kf-cv-values"> <span class="kf-cv-value"><span class="kf-cv-badge kf-cv-power">8</span>`,
-		`<dt>Menagerie packet</dt>`,
-		`<span class="kf-cv-note" title="Clocks appear.">Clocks <span class="mk-sr">: Clocks appear.</span></span>`,
+		`<span class="kf-cv-item"><span class="kf-cv-value"> Giant</span></span><span class="kf-cv-item"><span class="kf-cv-value"> Troll</span></span>`,
+		`<dt>Power</dt><dd class="kf-cv-values"><span class="kf-cv-list"><span class="kf-cv-item"><span class="kf-cv-value"><span class="kf-cv-badge kf-cv-power">8</span>`,
 		`<dt class="kf-cv-artist">Artist</dt>`,
 		`<strong>After Reap:</strong>`,
 		`<img class="kf-cv-icon kf-cv-text-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/bonus/damage.svg"`,
 		`<a class="kf-cv-mention" href="https://gallery.keyforge.cards/card/ogre-brobnar" rel="noopener" target="_blank">Ogre</a>`,
 		`<p class="kf-cv-flavor"> Don’t feed it.</p>`,
 		`<div class="mk-card-more"><h3 class="mk-card-sub">Sets</h3><ul class="kf-cv-sets">`,
-		`<a aria-current="true" class="kf-cv-print kf-cv-set-row active" href="https://gallery.keyforge.cards/card/troll-brobnar?p=1" rel="noopener" target="_blank"><span class="kf-cv-eye" aria-hidden="true"></span>`,
+		`<a aria-current="true" class="kf-cv-print kf-cv-set-row active" href="https://gallery.keyforge.cards/card/troll-brobnar?p=1" rel="noopener" target="_blank"><span class="kf-cv-eye" role="img" aria-label="Shown printing"></span>`,
 		`href="https://gallery.keyforge.cards/card/troll-brobnar?p=0"`,
 		`<span class="kf-cv-set-name">Discovery #051</span>`,
+		`</ul><section class="kf-cv-related kf-cv-packet" data-mk-peek-group><h3 class="mk-card-sub">Menagerie packet: Clocks</h3><p class="kf-cv-packet-text">Clocks appear.</p><ul class="kf-cv-refs"><li><a class="kf-cv-related-card" title="Clock" href="https://gallery.keyforge.cards/card/clock-logos"`,
 		`<h3 class="mk-card-sub">Evil twin</h3>`,
 		`<a class="kf-cv-related-card" title="Troll" href="https://gallery.keyforge.cards/card/troll-et" rel="noopener" target="_blank"><img src="https://img.example/et.webp" alt="" loading="lazy" width="60" height="84">`,
 	} {
@@ -104,7 +107,7 @@ func TestViewLinksToTheGallery(t *testing.T) {
 		t.Errorf("%d texts, want 1", n)
 	}
 
-	for _, notWant := range []string{"data-print", "hidden>", "<button"} {
+	for _, notWant := range []string{"data-print", "hidden>", "<button", "<dt>Menagerie"} {
 		if strings.Contains(html, notWant) {
 			t.Errorf("has %s in\n%s", notWant, html)
 		}
@@ -156,7 +159,7 @@ func TestViewWithSiteHooks(t *testing.T) {
 		`<div class="kf-cv-text" data-print="1">`,
 		`<a class="kf-cv-mention" data-card="ogre-brobnar" href="/?card=ogre-brobnar">Ogre</a>`,
 		`<h2 class="mk-card-sub">Sets</h2>`,
-		`<button type="button" aria-pressed="true" class="kf-cv-print kf-cv-set-row active" data-img="https://img.example/discovery.webp" data-print="1" title="Discovery #051">`,
+		`<button type="button" aria-current="true" aria-pressed="true" class="kf-cv-print kf-cv-set-row active" data-img="https://img.example/discovery.webp" data-print="1" title="Discovery #051">`,
 		`<i>set:discovery</i></li><li>all</li></ul><section>grid</section>`,
 		`<a class="kf-cv-related-card" title="Troll" data-card="troll-et" href="/?card=troll-et">`,
 	} {
@@ -216,10 +219,28 @@ func TestCopyAndImage(t *testing.T) {
 	html := render(t, peek.Card(c.View(cardview.Options{})))
 	for _, want := range []string{
 		`<img src="https://img.example/local.webp"`,
-		`<dt>This copy</dt><dd class="kf-cv-values"> <span class="kf-cv-value"> Maverick</span></dd>`,
+		`<dt>This copy</dt><dd class="kf-cv-values"><span class="kf-cv-list"><span class="kf-cv-item"><span class="kf-cv-value"> Maverick</span></span></span></dd>`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("no %s in\n%s", want, html)
 		}
+	}
+}
+
+// TestHideSets checks that a view with HideSets has no set list and no
+// house buttons, but keeps the text of the shown printing.
+func TestHideSets(t *testing.T) {
+	t.Parallel()
+
+	html := render(t, peek.Card(troll().View(cardview.Options{HideSets: true})))
+
+	for _, notWant := range []string{"kf-cv-sets", "kf-cv-print", ">Sets<"} {
+		if strings.Contains(html, notWant) {
+			t.Errorf("has %s in\n%s", notWant, html)
+		}
+	}
+
+	if !strings.Contains(html, `<div class="kf-cv-text">`) {
+		t.Errorf("no card text in\n%s", html)
 	}
 }

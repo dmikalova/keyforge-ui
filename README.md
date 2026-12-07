@@ -33,11 +33,12 @@ keyforge.cards sites use it. It holds only configuration and text:
   keyforge-data icons.
 - The full card view of the gallery and the deck pages: package
   `cardview`. `cardview.Card` holds the facts, the text of each printing,
-  the sets and the related cards. `Options` hold what differs by site:
-  the gallery filter buttons (`Value`), the links to other cards
-  (`CardLink`), the set filters and the All Sets view (`SetEnd`,
-  `SetsEnd`, `SetsAfter`), and every printing or the shown one
-  (`AllPrints`). Without the options, the sets and the related cards link
+  the sets, the Menagerie packets and the related cards. `Options` hold
+  what differs by site: the gallery filter buttons (`Value`), the links
+  to other cards (`CardLink`), the set filters and the All Sets view
+  (`SetEnd`, `SetsEnd`, `SetsAfter`), no set list (`HideSets`), and
+  every printing or the shown one (`AllPrints`). A site that shows no
+  packets or related cards leaves them empty. Without the options, the sets and the related cards link
   to the gallery in a new tab. The style sheet is `CardViewCSS`.
 
 The components and their behavior are in mklv-ui. Do not add a component

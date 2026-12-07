@@ -3,8 +3,8 @@ package cardview
 import "github.com/dmikalova/mklv-ui/peek"
 
 // facts are the fields of the card: the house, the type, the rarities, the
-// traits, the stats, the keywords, the notes, the packets, and the artist
-// and the errors of the printings.
+// traits, the stats, the keywords, the notes, and the artist and the
+// errors of the printings.
 templ facts(c Card, o Options) {
 	<dl class="kf-cv-facts">
 		@row("House", []Value{c.House}, false, o)
@@ -33,14 +33,6 @@ templ facts(c Card, o Options) {
 				}
 			</dd>
 		}
-		if len(c.Packets) > 0 {
-			<dt>{ plural(len(c.Packets), "Menagerie packet", "Menagerie packets") }</dt>
-			<dd class="kf-cv-notes kf-cv-packets">
-				for _, p := range c.Packets {
-					@packet(p)
-				}
-			</dd>
-		}
 		for _, p := range c.prints(o) {
 			if p.Artist.Value != "" {
 				<dt class="kf-cv-artist" { printAttrs(p, c, o)... }>Artist</dt>
@@ -61,17 +53,20 @@ templ facts(c Card, o Options) {
 }
 
 // row is a row of values. card shows the values in Ropa Sans, the font of
-// the type line of the printed cards.
+// the type line of the printed cards. Each value but the first has a dot
+// before it (the CSS). The dot of a value at the start of a line is out of
+// the row, so a line never starts or ends with a dot.
 templ row(label string, vs []Value, card bool, o Options) {
 	if len(vs) > 0 && vs[0].Value != "" {
 		<dt>{ label }</dt>
 		<dd class={ "kf-cv-values", templ.KV("kf-card-font", card) }>
-			for i, v := range vs {
-				if i > 0 {
-					<span class="kf-cv-sep" aria-hidden="true">·</span>
+			<span class="kf-cv-list">
+				for _, v := range vs {
+					<span class="kf-cv-item">
+						@value(v, o)
+					</span>
 				}
-				@value(v, o)
-			}
+			</span>
 		</dd>
 	}
 }
@@ -94,21 +89,6 @@ templ Label(v Value) {
 	} else {
 		@IconView(v.Icon)
 		{ v.Value }
-	}
-}
-
-// packet is one Menagerie packet. A hover shows the description, and a
-// screen reader reads it after the name.
-templ packet(p Packet) {
-	if p.Description != "" {
-		<span class="kf-cv-note" title={ p.Description }>
-			{ p.Name }
-			<span class="mk-sr">: { p.Description }</span>
-		</span>
-	} else {
-		<span class="kf-cv-note">
-			{ p.Name }
-		</span>
 	}
 }
 
@@ -141,7 +121,7 @@ templ texts(c Card, o Options) {
 // sets is the set list: a row for each set and number. The eye marks the
 // row of the shown printing.
 templ sets(c Card, o Options) {
-	if len(c.Prints) > 0 {
+	if len(c.Prints) > 0 && !o.HideSets {
 		@peek.Heading(plural(len(SetRows(c.Prints, c.Print)), "Set", "Sets"), o.H1)
 		<ul class="kf-cv-sets">
 			for _, r := range SetRows(c.Prints, c.Print) {
@@ -199,24 +179,46 @@ templ printLink(c Card, p Print, variant bool, active bool, o Options) {
 	}
 }
 
+// packets are the Menagerie packets of the card: for each one, a section
+// with the name, the description and the other cards of the packet.
+templ packets(c Card, o Options) {
+	for _, p := range c.Packets {
+		<section class="kf-cv-related kf-cv-packet" data-mk-peek-group>
+			@peek.Heading("Menagerie packet: "+p.Name, o.H1)
+			if p.Description != "" {
+				<p class="kf-cv-packet-text">{ p.Description }</p>
+			}
+			@refs(p.Cards, o)
+		</section>
+	}
+}
+
 // related are the threads of related cards.
 templ related(c Card, o Options) {
 	for _, t := range c.Related {
 		<section class="kf-cv-related" data-mk-peek-group>
 			@peek.Heading(t.Label, o.H1)
-			<ul>
-				for _, r := range t.Cards {
-					<li>
-						<a class="kf-cv-related-card" title={ r.Title } { o.cardLink(r.ID)... }>
-							if r.Image != "" {
-								<img src={ r.Image } alt="" loading="lazy" width="60" height="84"/>
-							}
-							<span>{ r.Title }</span>
-						</a>
-					</li>
-				}
-			</ul>
+			@refs(t.Cards, o)
 		</section>
+	}
+}
+
+// refs are the thumbnails and the titles of related cards, each a link
+// to the card.
+templ refs(rs []Ref, o Options) {
+	if len(rs) > 0 {
+		<ul class="kf-cv-refs">
+			for _, r := range rs {
+				<li>
+					<a class="kf-cv-related-card" title={ r.Title } { o.cardLink(r.ID)... }>
+						if r.Image != "" {
+							<img src={ r.Image } alt="" loading="lazy" width="60" height="84"/>
+						}
+						<span>{ r.Title }</span>
+					</a>
+				</li>
+			}
+		</ul>
 	}
 }
 
@@ -273,7 +275,8 @@ templ MaverickNote(from string) {
 
 // EyeIcon marks the row of the shown printing. The CSS shows it only on
 // the active row. A site puts it in the rows that it adds to the set list
-// (Options.SetsEnd).
+// (Options.SetsEnd). A screen reader reads "Shown printing" on the
+// active row only: a hidden eye is not read.
 templ EyeIcon() {
-	<span class="kf-cv-eye" aria-hidden="true"></span>
+	<span class="kf-cv-eye" role="img" aria-label="Shown printing"></span>
 }

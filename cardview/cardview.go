@@ -44,7 +44,8 @@ type Card struct {
 	// Notes are short facts about how the card appears in decks, such as
 	// "Always 3+ copies".
 	Notes []string
-	// Packets are the Menagerie packets that the card is a part of.
+	// Packets are the Menagerie packets that the card is a part of. Each
+	// one is a section under the set list, as the related cards.
 	Packets []Packet
 	// Prints are the printings: the set, the number, the image and the
 	// text of each one.
@@ -72,10 +73,13 @@ type Value struct {
 	Href string
 }
 
-// Packet is one Menagerie packet. A hover shows the description.
+// Packet is one Menagerie packet: a section with the name as its heading,
+// the description, and the other cards of the packet as related cards.
 type Packet struct {
 	Name        string
 	Description string
+	// Cards are the other cards of the packet.
+	Cards []Ref
 }
 
 // Print is one printing of the card.
@@ -161,6 +165,8 @@ type Options struct {
 	SetsEnd templ.Component
 	// SetsAfter is put after the set list.
 	SetsAfter templ.Component
+	// HideSets leaves out the set list and its house buttons.
+	HideSets bool
 }
 
 // Current returns the shown printing.
@@ -182,7 +188,7 @@ func (c Card) View(o Options) peek.View {
 		Sections: []templ.Component{
 			facts(c, o),
 			texts(c, o),
-			peek.More(sets(c, o), related(c, o)),
+			peek.More(sets(c, o), packets(c, o), related(c, o)),
 		},
 	}
 
@@ -324,6 +330,10 @@ func printButton(p Print, variant, active bool) templ.Attributes {
 	}
 	if variant {
 		a["aria-label"] = p.Name
+	}
+
+	if active {
+		a["aria-current"] = "true"
 	}
 
 	return a
