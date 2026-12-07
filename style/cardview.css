@@ -26,8 +26,13 @@
    filters). The value reads as text. Each value has a middle dot before
    it, and the list moves left by the width of a dot. So the dot of the
    first value on each line is out of the row, and the row clips it: a
-   line never starts or ends with a dot. */
+   line never starts or ends with a dot. The clip edge is a little out
+   of the row on each side, so the border of a hovered value and the
+   focus outline stay whole. A dot is further out, so the row still clips
+   it. */
 .kf-cv-values {
+  margin-inline: -0.3rem;
+  padding-inline: 0.3rem;
   overflow-x: clip;
 }
 
@@ -142,14 +147,16 @@
   margin-top: 0.35rem;
 }
 
-/* The flavor text is a blank line after the card text. */
+/* The flavor text is a blank line after the card text, one step smaller,
+   so it reads apart from the rules text. */
 .kf-cv-flavor {
   color: var(--on-surface-variant);
+  font-size: 0.9em;
   font-style: italic;
 }
 
 .kf-cv-text p + .kf-cv-flavor {
-  margin-top: 1.4em;
+  margin-top: 1.55em;
 }
 
 /* An icon in the card text is as tall as the text, as on the printed
