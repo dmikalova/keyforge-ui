@@ -24,7 +24,7 @@ var textureJPEG []byte
 // the middle and darker at the edges.
 const (
 	backdropShade = 0.8
-	paperGrain    = 0.09
+	paperGrain    = 0.08
 	paperGlow     = 0.03
 	paperVignette = 0.08
 )
