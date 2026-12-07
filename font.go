@@ -11,11 +11,12 @@ import (
 // /static/kfui/.
 const FontPrefix = "kfui/"
 
-// fontFS holds the heading font, TeutonFett, and the card fonts with their
-// style sheet (CardFontsCSS). NewSite mounts it under FontPrefix, so the
-// fonts have versioned URLs with a long cache.
+// fontFS holds the heading font, TeutonFett, the card fonts with their
+// style sheet (CardFontsCSS), and the style sheet of the card view
+// (CardViewCSS). NewSite mounts it under FontPrefix, so the files have
+// versioned URLs with a long cache.
 //
-//go:embed font
+//go:embed font style
 var fontFS embed.FS
 
 // HeadingFont is the KeyForge heading font: TeutonFett on the page name in
@@ -39,3 +40,8 @@ var HeadingFont = layout.HeadingFont{
 //
 // A browser gets a font file only when a page shows text in the font.
 const CardFontsCSS = FontPrefix + "font/card.css"
+
+// CardViewCSS is the style sheet of the card view of the cardview package.
+// A site that shows the card view puts it in its styles (Site.Styles),
+// after the style sheet of mklv-ui peek.
+const CardViewCSS = FontPrefix + "style/cardview.css"

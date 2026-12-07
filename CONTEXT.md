@@ -13,3 +13,4 @@
 | Tile       | The square preview of an app (600×600) on the landing page, in the reader theme. |
 | Look       | The card art, title, logo and letter tiles of the previews of one app.           |
 | Decklist   | The image of one deck: a column of 12 cards for each house, and a QR code.       |
+| Card view  | The view of one card (cardview): the facts, the text, the sets, related cards.   |

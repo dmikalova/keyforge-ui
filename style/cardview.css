@@ -1,0 +1,319 @@
+/* The card view of the cardview package: the facts, the card text, the
+   set list and the related cards. It is in the mklv-ui card view
+   (peek.css). A site puts it in its styles with kfui.CardViewCSS. Theme
+   roles only, so the view looks right in each theme and mode. */
+
+.kf-cv-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.15rem 0.75rem;
+  margin: 0;
+}
+
+.kf-cv-facts dt {
+  color: var(--on-surface-variant);
+}
+
+.kf-cv-facts dd {
+  margin: 0;
+}
+
+.kf-cv-facts [hidden] {
+  display: none;
+}
+
+/* A row of values. A site can make each value a button (the gallery
+   filters). The value reads as text. */
+.kf-cv-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.3rem;
+}
+
+.kf-cv-value {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 calc(0.25rem + 1px);
+}
+
+/* The middle dot between the values of a row. */
+.kf-cv-sep {
+  color: var(--on-surface-variant);
+}
+
+/* The notes of a card are plain text, one on each line. They line up with
+   the text of the values. */
+.kf-cv-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.kf-cv-note {
+  padding-left: calc(0.25rem + 1px);
+}
+
+/* A Menagerie packet shows its description on a hover. */
+.kf-cv-packets .kf-cv-note[title] {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+/* Icons. An SVG icon is a mask in the text color, so it follows the theme.
+   A webp icon (houses, Æmber) has its own colors. */
+.kf-cv-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.18em;
+  object-fit: contain;
+}
+
+.kf-cv-mask {
+  background-color: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat;
+  mask: var(--ico) center / contain no-repeat;
+}
+
+.kf-cv-facts dd .kf-cv-icon,
+.kf-cv-print .kf-cv-icon {
+  margin-right: 0.3em;
+}
+
+/* The power and the armor of a creature, as on the card frame: a white
+   number on the red eight-point badge or on the grey shield, in
+   Bombardier. */
+.kf-cv-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  margin: -0.25em 0;
+  background: center / contain no-repeat;
+  color: #fff;
+  font-family: var(--kf-font-stat);
+  font-weight: 400;
+  font-size: 1em;
+  line-height: 1;
+  text-shadow:
+    0 0 2px rgb(0 0 0 / 80%),
+    0 1px 1px rgb(0 0 0 / 60%);
+}
+
+.kf-cv-power {
+  background-image: url("https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/stat/power-badge.svg");
+}
+
+.kf-cv-armor {
+  padding-bottom: 0.15em;
+  background-image: url("https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/stat/armor-badge.svg");
+}
+
+/* The card text and the flavor text, in a box. */
+.kf-cv-text {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--mk-radius, 10px);
+  background: var(--surface-container-high);
+}
+
+.kf-cv-text[hidden] {
+  display: none;
+}
+
+.kf-cv-text p {
+  margin: 0;
+}
+
+.kf-cv-text p + p {
+  margin-top: 0.35rem;
+}
+
+/* The flavor text is a blank line after the card text. */
+.kf-cv-flavor {
+  color: var(--on-surface-variant);
+  font-style: italic;
+}
+
+.kf-cv-text p + .kf-cv-flavor {
+  margin-top: 1.4em;
+}
+
+/* An icon in the card text is as tall as the text, as on the printed
+   card. */
+.kf-cv-text-icon {
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0 0.05em;
+  vertical-align: -0.2em;
+}
+
+/* A card name in the text opens that card. */
+.kf-cv-mention {
+  color: var(--primary);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.kf-cv-diff {
+  padding: 0 0.1rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+  color: inherit;
+}
+
+/* The set list: one row for each set and number. An eye marks the row of
+   the shown printing. */
+.kf-cv-sets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kf-cv-sets li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.kf-cv-print {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--mk-radius, 10px);
+  background: none;
+  color: var(--on-surface);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The eye of the shown row: an SVG mask in the primary color, so a row
+   needs no SVG of its own. */
+.kf-cv-eye {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  visibility: hidden;
+  background-color: var(--primary);
+  -webkit-mask: var(--kf-cv-eye) center / contain no-repeat;
+  mask: var(--kf-cv-eye) center / contain no-repeat;
+}
+
+:root {
+  --kf-cv-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+
+.kf-cv-print.active {
+  border-color: var(--primary);
+  background: var(--surface-container-high);
+}
+
+.kf-cv-print.active .kf-cv-eye {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .kf-cv-print:hover {
+    background: var(--surface-container-high);
+  }
+
+  .kf-cv-related-card:hover span {
+    color: var(--primary);
+  }
+}
+
+.kf-cv-set-name {
+  min-width: 0;
+}
+
+/* The house buttons of a set row whose card has a printing in each house
+   (Dark Æmber Vault). They sit side by side on one line under the set
+   name. Each one is a square around its icon. */
+.kf-cv-variants {
+  display: flex;
+  flex: 0 0 100%;
+  flex-flow: row wrap;
+  align-items: center;
+  order: 3;
+  gap: 0.2rem;
+  width: 100%;
+  padding-left: 2.4rem;
+}
+
+.kf-cv-sets .kf-cv-variant {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.9rem;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border-radius: 0.4rem;
+}
+
+.kf-cv-sets .kf-cv-variant .kf-cv-icon {
+  margin: 0;
+}
+
+/* A set row whose printing has its own card text. */
+.kf-cv-changed {
+  display: inline-flex;
+  color: var(--primary);
+}
+
+/* A set row whose printing shows the art of another printing. */
+.kf-cv-maverick {
+  margin-left: 0.2rem;
+  padding: 0 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: var(--on-surface-variant);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The threads of related cards. */
+.kf-cv-related .mk-card-sub {
+  margin-top: 1rem;
+}
+
+.kf-cv-related ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kf-cv-related-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  width: 76px;
+  color: var(--on-surface);
+  font-size: 0.75rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.kf-cv-related-card img {
+  width: 60px;
+  height: auto;
+  border-radius: 4.5% / 3.2%;
+}

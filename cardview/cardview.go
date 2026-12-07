@@ -1,0 +1,363 @@
+// Package cardview is the card view of the keyforge.cards sites: the image
+// of one printing and every field of the card. The card gallery and the
+// deck pages show it. A site fills in a Card and gives the Options of its
+// own: the gallery makes each value a filter button, and the deck pages
+// link each set and each related card to the gallery.
+//
+// The view is a mklv-ui peek.View. The style sheet is kfui.CardViewCSS.
+package cardview
+
+import (
+	"strconv"
+
+	"github.com/a-h/templ"
+	"github.com/dmikalova/mklv-ui/peek"
+
+	kfui "github.com/dmikalova/keyforge-ui"
+)
+
+// Card is the card view of one card. An empty field shows nothing.
+type Card struct {
+	// ID is the gallery card ID, such as "troll-brobnar".
+	ID    string
+	Title string
+	// Image is the URL of the image of the view. Empty shows the image of
+	// the shown printing.
+	Image string
+	// House, Type and the other values are rows of the facts list. A site
+	// can make each value a button (Options.Value).
+	House  Value
+	Type   Value
+	Traits []Value
+	// Rarities are the distinct rarities of the printings, oldest first.
+	Rarities []Value
+	// Copy are the marks of one copy of the card in a deck, such as
+	// Maverick and Legacy.
+	Copy []Value
+	// Stats are the power, armor and Æmber values of the card. Each has
+	// its Label.
+	Stats     []Value
+	Keywords  []Value
+	Abilities []Value
+	Enhance   []Value
+	Flags     []Value
+	// Notes are short facts about how the card appears in decks, such as
+	// "Always 3+ copies".
+	Notes []string
+	// Packets are the Menagerie packets that the card is a part of.
+	Packets []Packet
+	// Prints are the printings: the set, the number, the image and the
+	// text of each one.
+	Prints []Print
+	// Print is the index of the shown printing in Prints.
+	Print int
+	// Related are the threads of related cards.
+	Related []Thread
+}
+
+// Value is one value of the facts list.
+type Value struct {
+	// Label is the row label of a stat, such as "Power".
+	Label string
+	Value string
+	Icon  Icon
+	// Badge shows the value on the badge of the card frame: "power" or
+	// "armor". It is empty for the other values.
+	Badge string
+	// Term is the search term of the value in the gallery, such as
+	// "house:brobnar". The view does not show it. A site hook can use it.
+	Term string
+	// Href is a page of the value, such as the gallery page /house/dis, or
+	// empty. The view does not show it. A site hook can use it.
+	Href string
+}
+
+// Packet is one Menagerie packet. A hover shows the description.
+type Packet struct {
+	Name        string
+	Description string
+}
+
+// Print is one printing of the card.
+type Print struct {
+	// Index is the place of the printing in Card.Prints.
+	Index int
+	// Label is the set code and the number: "WoE #193".
+	Label string
+	// Full is the full set name and the number: "Winds of Exchange #193".
+	Full string
+	// Name is the tooltip of the printing: Full, and the house or the art
+	// of a printing that differs.
+	Name    string
+	SetIcon Icon
+	Image   string
+	// Text is the card text of the printing, one line in each element.
+	Text [][]TextPart
+	// Flavor is the flavor text, one line in each element.
+	Flavor [][]TextPart
+	// Artist is the artist of the printing, or an empty value.
+	Artist Value
+	// Errors are the Master Vault data errors of the printing, such as
+	// "Blank art box".
+	Errors []string
+	// Set is the set of the printing as a value, for a site hook
+	// (Options.SetEnd).
+	Set Value
+	// HouseIcon is the house of a printing in another house than the card
+	// (Redemption), or the zero Icon.
+	HouseIcon Icon
+	// Changed reports whether the printing has its own text.
+	Changed bool
+	// ArtFrom is the set code of the printing whose image a maverick
+	// printing shows, or "".
+	ArtFrom string
+	// Diff is the text of the printing with the words that differ from the
+	// card text marked, for a side-by-side view of a site.
+	Diff [][]TextPart
+}
+
+// Thread is one thread of related cards, such as "Evil twin".
+type Thread struct {
+	Label string
+	Cards []Ref
+}
+
+// Ref is a related card: the gallery card ID, the title and the URL of a
+// thumbnail, or "".
+type Ref struct {
+	ID    string
+	Title string
+	Image string
+}
+
+// Options are the parts of the card view that differ by site.
+type Options struct {
+	// H1 makes the card name the heading of the page.
+	H1 bool
+	// Close shows the close button of the view.
+	Close bool
+	// ImageID is the element ID of the image, or "".
+	ImageID string
+	// GalleryTitle makes the title a link to the gallery card page, in a
+	// new tab.
+	GalleryTitle bool
+	// AllPrints puts the text, the artist and the errors of each printing
+	// in the view, hidden but for the shown one, and makes each set row a
+	// button that shows its printing (a script of the site does that).
+	// Without it, the view has the shown printing only, and each set row
+	// links to its printing on the gallery, in a new tab.
+	AllPrints bool
+	// Value makes the element of a value from its label, such as a filter
+	// button. Nil shows the label as text.
+	Value func(v Value, label templ.Component) templ.Component
+	// CardLink gives the attributes of a link to another card, with the
+	// href: a card name in the text, and a related card. Nil links to the
+	// gallery card page, in a new tab.
+	CardLink func(id string) templ.Attributes
+	// SetEnd is put at the end of each set row, such as a filter button.
+	// Nil puts nothing.
+	SetEnd func(p Print) templ.Component
+	// SetsEnd are more rows at the end of the set list, each an <li>.
+	SetsEnd templ.Component
+	// SetsAfter is put after the set list.
+	SetsAfter templ.Component
+}
+
+// Current returns the shown printing.
+func (c Card) Current() Print {
+	if c.Print >= 0 && c.Print < len(c.Prints) {
+		return c.Prints[c.Print]
+	}
+
+	return Print{}
+}
+
+// View returns the card view with the options o.
+func (c Card) View(o Options) peek.View {
+	v := peek.View{
+		Title: c.Title,
+		H1:    o.H1,
+		Image: peek.Image{URL: c.image(), ID: o.ImageID},
+		Close: o.Close,
+		Sections: []templ.Component{
+			facts(c, o),
+			texts(c, o),
+			peek.More(sets(c, o), related(c, o)),
+		},
+	}
+
+	if o.GalleryTitle && c.ID != "" {
+		v.TitleURL, v.TitleNewTab = kfui.GalleryCardURL(c.ID), true
+	}
+
+	return v
+}
+
+// Template is the card view in a template with the element ID id, for a
+// trigger with data-mk-peek="#<id>".
+func (c Card) Template(id string, o Options) templ.Component {
+	return peek.Template(id, c.View(o))
+}
+
+// prints are the printings that the view shows: every printing with
+// AllPrints, else the shown one.
+func (c Card) prints(o Options) []Print {
+	if o.AllPrints {
+		return c.Prints
+	}
+
+	if p := c.Current(); p.Label != "" || len(p.Text) > 0 || len(p.Flavor) > 0 ||
+		p.Artist.Value != "" || len(p.Errors) > 0 {
+		return []Print{p}
+	}
+
+	return nil
+}
+
+// SetRow is one row of the set list.
+type SetRow struct {
+	// Main is the printing that the row shows: the shown printing if it is
+	// in the row, or the first one.
+	Main Print
+	// Variants are the printings of the row in each house, when the row
+	// has more than one. A house button switches to each.
+	Variants []Print
+	// Active reports whether the shown printing is in the row.
+	Active bool
+}
+
+// SetRows groups the printings by set and number, in their order. The
+// printings of one card in several houses of one set (Dark Æmber Vault)
+// share a row.
+func SetRows(prints []Print, shown int) []SetRow {
+	var out []SetRow
+
+	key := func(p *Print) string { return p.Set.Value + " " + p.Full }
+
+	for i := range prints {
+		p := &prints[i]
+
+		if n := len(out); n > 0 && key(&out[n-1].Main) == key(p) {
+			r := &out[n-1]
+			if len(r.Variants) == 0 {
+				r.Variants = append(r.Variants, r.Main)
+			}
+
+			r.Variants = append(r.Variants, *p)
+
+			if p.Index == shown {
+				r.Main, r.Active = *p, true
+			}
+
+			continue
+		}
+
+		out = append(out, SetRow{Main: *p, Active: p.Index == shown})
+	}
+
+	return out
+}
+
+// printURL is the gallery card page of a printing.
+func printURL(id string, p Print) string {
+	return kfui.GalleryCardURL(id) + "?p=" + strconv.Itoa(p.Index)
+}
+
+// cardLink is the attributes of a link to another card.
+func (o Options) cardLink(id string) templ.Attributes {
+	if o.CardLink != nil {
+		return o.CardLink(id)
+	}
+
+	return templ.Attributes{
+		"href":   kfui.GalleryCardURL(id),
+		"target": "_blank",
+		"rel":    "noopener",
+	}
+}
+
+// plural returns one for a count of 1, else many.
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+
+	return many
+}
+
+func itoa(n int) string { return strconv.Itoa(n) }
+
+// printAttrs are the attributes of the text, the artist and the errors of
+// a printing: with AllPrints, the printing index, and hidden but for the
+// shown printing.
+func printAttrs(p Print, c Card, o Options) templ.Attributes {
+	if !o.AllPrints {
+		return nil
+	}
+
+	return templ.Attributes{"data-print": itoa(p.Index), "hidden": p.Index != c.Print}
+}
+
+// printClass is the class of a set row or a house button.
+func printClass(variant, active bool) string {
+	class := "kf-cv-print kf-cv-set-row"
+	if variant {
+		class = "kf-cv-print kf-cv-variant"
+	}
+
+	if active {
+		class += " active"
+	}
+
+	return class
+}
+
+// printButton are the attributes of the button of a printing. A house
+// button has the name of the printing as its label: it shows an icon only.
+func printButton(p Print, variant, active bool) templ.Attributes {
+	a := templ.Attributes{
+		"class":        printClass(variant, active),
+		"data-img":     p.Image,
+		"data-print":   itoa(p.Index),
+		"title":        p.Name,
+		"aria-pressed": strconv.FormatBool(active),
+	}
+	if variant {
+		a["aria-label"] = p.Name
+	}
+
+	return a
+}
+
+// printAnchor are the attributes of the link of a printing to the gallery.
+func printAnchor(c Card, p Print, variant, active bool) templ.Attributes {
+	a := templ.Attributes{
+		"class":  printClass(variant, active),
+		"href":   templ.SafeURL(printURL(c.ID, p)),
+		"target": "_blank",
+		"rel":    "noopener",
+	}
+
+	// A set row shows its name. A house button shows an icon only.
+	if variant {
+		a["aria-label"], a["title"] = p.Name, p.Name
+	} else if p.Name != p.Full {
+		a["title"] = p.Name
+	}
+
+	if active {
+		a["aria-current"] = "true"
+	}
+
+	return a
+}
+
+// image is the image of the view: Image, or the image of the shown
+// printing.
+func (c Card) image() string {
+	if c.Image != "" {
+		return c.Image
+	}
+
+	return c.Current().Image
+}

@@ -1,0 +1,161 @@
+package cardview
+
+import (
+	"strings"
+
+	"github.com/a-h/templ"
+
+	kfui "github.com/dmikalova/keyforge-ui"
+)
+
+// Icon is one icon image. An SVG icon draws with currentColor, so the page
+// shows it as a CSS mask in the text color. A webp icon has its own colors.
+type Icon struct {
+	URL   string
+	Mask  bool
+	Label string
+	// Blank is an empty space the size of an icon. It lines up a value
+	// without an icon with the values that have one.
+	Blank bool
+}
+
+// MaskStyle is the style that sets the mask image of a mask icon. The URL
+// has no quotes: templ escapes quotes in a style attribute, and icon URLs
+// have no spaces, quotes or parentheses.
+func (i Icon) MaskStyle() templ.SafeCSS {
+	return templ.SafeCSS("--ico:url(" + i.URL + ")")
+}
+
+// iconBase is where keyforge-data publishes the shared icons.
+const iconBase = kfui.IconBase
+
+// The icons that keyforge-data publishes. A value without an icon shows its
+// text only.
+var (
+	houseIcons = setOf(
+		"brobnar", "dis", "ekwidon", "geistoid", "ironyxrebels", "keyraken", "logos", "mars",
+		"ouboros", "redemption", "sanctum", "saurian", "shadows", "skyborn", "staralliance",
+		"unfathomable", "untamed",
+	)
+	rarityIcons = setOf("common", "uncommon", "rare", "special", "anomaly", "eviltwin")
+	setIcons    = setOf(
+		"aemberskies", "ageofascension", "anomalyexpansion", "callofthearchons", "crucibleclash",
+		"darktidings", "discovery", "draconianmeasures", "grimreminders", "martiancivilwar",
+		"massmutation", "menagerie", "moremutation", "propheticvisions", "tokensofchange",
+		"unchained2022", "vaultmasters2023", "vaultmasters2024", "vaultmasters2025",
+		"vaultmasters2026", "windsofexchange", "worldscollide",
+	)
+	typeIcons = setOf(
+		"action", "artifact", "creature", "upgrade", "tokencreature", "archonpower", "prophecy",
+		"tide",
+	)
+	// enhanceIcons are the enhance icons that are not houses. Each has a
+	// full-color icon in bonus/: the Master Vault bonus icon, traced.
+	enhanceIcons = setOf("aember", "capture", "damage", "draw", "discard", "power")
+)
+
+// houseParents maps a faction without an icon of its own to its house:
+// Elders is a Mars faction.
+var houseParents = map[string]string{"elders": "mars", "ironyxrebels": "mars"}
+
+func setOf(names ...string) map[string]bool {
+	m := make(map[string]bool, len(names))
+	for _, n := range names {
+		m[n] = true
+	}
+
+	return m
+}
+
+// The icons of the groups without a house: the reference cards, and the
+// other cards without a house. They draw in the text color.
+const (
+	referenceIcon = iconBase + "house/reference.svg"
+	otherIcon     = iconBase + "house/other.svg"
+)
+
+// HouseIcon returns the round house badge of a house slug, as on the Master
+// Vault deck page, or the zero Icon (keyforge-data ADR 0013). The slug
+// "none" is a card without a house, and "reference" is a reference card.
+func HouseIcon(slug, label string) Icon {
+	switch slug {
+	case "none":
+		return Icon{URL: otherIcon, Mask: true, Label: label}
+	case "reference":
+		return Icon{URL: referenceIcon, Mask: true, Label: label}
+	}
+
+	// A faction without its own icon (Elders) shows the icon of its house.
+	if parent, ok := houseParents[slug]; ok && !houseIcons[slug] {
+		return HouseIcon(parent, label)
+	}
+
+	if !houseIcons[slug] {
+		return Icon{}
+	}
+
+	return Icon{URL: iconBase + "house-circle/" + slug + ".webp", Label: label}
+}
+
+// RarityIcon returns the icon of a rarity, or the zero Icon. The rarity
+// Token Creature uses the token creature type icon.
+func RarityIcon(rarity string) Icon {
+	r := strings.ToLower(rarity)
+	if r == "token creature" {
+		return Icon{URL: iconBase + "type/tokencreature.svg", Mask: true, Label: rarity}
+	}
+
+	r = strings.ReplaceAll(r, " ", "")
+	if !rarityIcons[r] {
+		return Icon{}
+	}
+
+	return Icon{URL: iconBase + "rarity/" + r + ".svg", Mask: true, Label: rarity}
+}
+
+// SetIcon returns the icon of a set slug, or the zero Icon.
+func SetIcon(slug, label string) Icon {
+	if !setIcons[slug] {
+		return Icon{}
+	}
+
+	return Icon{URL: iconBase + "set/" + slug + ".svg", Mask: true, Label: label}
+}
+
+// TypeIcon returns the icon of a card type, or the zero Icon.
+func TypeIcon(typ, label string) Icon {
+	t := strings.ReplaceAll(strings.ToLower(typ), " ", "")
+	if t == "reference" {
+		return Icon{URL: referenceIcon, Mask: true, Label: label}
+	}
+
+	if !typeIcons[t] {
+		return Icon{}
+	}
+
+	return Icon{URL: iconBase + "type/" + t + ".svg", Mask: true, Label: label}
+}
+
+// StatIcon returns the icon of "Power", "Armor" or "Æmber".
+func StatIcon(stat string) Icon {
+	switch stat {
+	case "Power":
+		return Icon{URL: iconBase + "stat/power-badge.svg", Label: stat}
+	case "Armor":
+		return Icon{URL: iconBase + "stat/armor-badge.svg", Label: stat}
+	case "Æmber":
+		return Icon{URL: iconBase + "stat/aember.svg", Label: stat}
+	}
+
+	return Icon{}
+}
+
+// EnhanceIcon returns the icon of an enhance key: a bonus icon, such as
+// "capture", or the icon of a house.
+func EnhanceIcon(key, label string) Icon {
+	if enhanceIcons[key] {
+		return Icon{URL: iconBase + "bonus/" + key + ".svg", Label: label}
+	}
+
+	return HouseIcon(key, label)
+}

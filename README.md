@@ -31,9 +31,18 @@ keyforge.cards sites use it. It holds only configuration and text:
   `PeekURL` is the card view of a card from the gallery, for a site
   without card data. The type, rarity and mark icons come from the
   keyforge-data icons.
+- The full card view of the gallery and the deck pages: package
+  `cardview`. `cardview.Card` holds the facts, the text of each printing,
+  the sets and the related cards. `Options` hold what differs by site:
+  the gallery filter buttons (`Value`), the links to other cards
+  (`CardLink`), the set filters and the All Sets view (`SetEnd`,
+  `SetsEnd`, `SetsAfter`), and every printing or the shown one
+  (`AllPrints`). Without the options, the sets and the related cards link
+  to the gallery in a new tab. The style sheet is `CardViewCSS`.
 
 The components and their behavior are in mklv-ui. Do not add a component
-here.
+here. The card view (`cardview`) is the one exception: it shows KeyForge
+data, and two sites show it.
 
 ## Use it in a site
 
@@ -69,6 +78,7 @@ site, err := kfui.NewSite(kfui.Site{
 | `LogoText`         | The text logo before the page name: "KeyForge"          |
 | `HeadingFont`      | The heading font, TeutonFett                            |
 | `CardFontsCSS`     | The style sheet of the card fonts                       |
+| `CardViewCSS`      | The style sheet of the card view of `cardview`          |
 | `Disclaimer`       | The notice of the rights of Ghost Galaxy                |
 | `Credit*`          | The standard credits                                    |
 | `Cookie*`          | The cookies of the privacy section                      |

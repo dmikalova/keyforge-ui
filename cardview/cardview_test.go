@@ -1,0 +1,225 @@
+package cardview_test
+
+import (
+	"context"
+	"io"
+	"strings"
+	"testing"
+
+	"github.com/a-h/templ"
+	"github.com/dmikalova/mklv-ui/peek"
+
+	"github.com/dmikalova/keyforge-ui/cardview"
+)
+
+func render(t *testing.T, c templ.Component) string {
+	t.Helper()
+
+	var b strings.Builder
+	if err := c.Render(context.Background(), &b); err != nil {
+		t.Fatal(err)
+	}
+
+	return b.String()
+}
+
+func troll() cardview.Card {
+	text := cardview.TextLines(
+		"After Reap: Troll heals 3 damage. Play Ogre.",
+		[]cardview.Mention{{ID: "ogre-brobnar", Title: "Ogre"}},
+		"troll-brobnar",
+	)
+	printing := func(i int, set, label string) cardview.Print {
+		return cardview.Print{
+			Index: i, Label: label, Full: label, Name: label, Text: text,
+			Image:   "https://img.example/" + set + ".webp",
+			SetIcon: cardview.SetIcon(set, set),
+			Set:     cardview.Value{Value: set, Term: "set:" + set},
+			Artist:  cardview.Value{Value: "Timur"},
+			Flavor:  cardview.FlavorLines("Don’t feed it.", nil, ""),
+		}
+	}
+
+	return cardview.Card{
+		ID:    "troll-brobnar",
+		Title: "Troll",
+		House: cardview.Value{
+			Value: "Brobnar", Icon: cardview.HouseIcon("brobnar", "Brobnar"), Term: "house:brobnar",
+		},
+		Type: cardview.Value{
+			Value: "Creature",
+			Icon:  cardview.TypeIcon("creature", "Creature"),
+		},
+		Traits:   []cardview.Value{{Value: "Giant"}, {Value: "Troll"}},
+		Rarities: []cardview.Value{{Value: "Common", Icon: cardview.RarityIcon("common")}},
+		Stats: []cardview.Value{
+			{Label: "Power", Value: "8", Badge: "power"},
+			{Label: "Armor", Value: "0", Badge: "armor"},
+		},
+		Notes:   []string{"Always 2+ copies"},
+		Packets: []cardview.Packet{{Name: "Clocks", Description: "Clocks appear."}},
+		Prints: []cardview.Print{
+			printing(0, "callofthearchons", "Call of the Archons #048"),
+			printing(1, "discovery", "Discovery #051"),
+		},
+		Print: 1,
+		Related: []cardview.Thread{{Label: "Evil twin", Cards: []cardview.Ref{
+			{ID: "troll-et", Title: "Troll", Image: "https://img.example/et.webp"},
+		}}},
+	}
+}
+
+func TestViewLinksToTheGallery(t *testing.T) {
+	t.Parallel()
+
+	html := render(t, peek.Card(troll().View(cardview.Options{GalleryTitle: true})))
+
+	for _, want := range []string{
+		`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll</a></h2>`,
+		`<dt>House</dt><dd class="kf-cv-values"> <span class="kf-cv-value"><img class="kf-cv-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/house-circle/brobnar.webp"`,
+		`<dt>Type</dt><dd class="kf-cv-values kf-card-font">`,
+		`<span class="kf-cv-sep" aria-hidden="true">·</span>`,
+		`<dt>Power</dt><dd class="kf-cv-values"> <span class="kf-cv-value"><span class="kf-cv-badge kf-cv-power">8</span>`,
+		`<dt>Menagerie packet</dt>`,
+		`<span class="kf-cv-note" title="Clocks appear.">Clocks <span class="mk-sr">: Clocks appear.</span></span>`,
+		`<dt class="kf-cv-artist">Artist</dt>`,
+		`<strong>After Reap:</strong>`,
+		`<img class="kf-cv-icon kf-cv-text-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/bonus/damage.svg"`,
+		`<a class="kf-cv-mention" href="https://gallery.keyforge.cards/card/ogre-brobnar" rel="noopener" target="_blank">Ogre</a>`,
+		`<p class="kf-cv-flavor"> Don’t feed it.</p>`,
+		`<div class="mk-card-more"><h3 class="mk-card-sub">Sets</h3><ul class="kf-cv-sets">`,
+		`<a aria-current="true" class="kf-cv-print kf-cv-set-row active" href="https://gallery.keyforge.cards/card/troll-brobnar?p=1" rel="noopener" target="_blank"><span class="kf-cv-eye" aria-hidden="true"></span>`,
+		`href="https://gallery.keyforge.cards/card/troll-brobnar?p=0"`,
+		`<span class="kf-cv-set-name">Discovery #051</span>`,
+		`<h3 class="mk-card-sub">Evil twin</h3>`,
+		`<a class="kf-cv-related-card" title="Troll" href="https://gallery.keyforge.cards/card/troll-et" rel="noopener" target="_blank"><img src="https://img.example/et.webp" alt="" loading="lazy" width="60" height="84">`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("no %s in\n%s", want, html)
+		}
+	}
+
+	// The view has the shown printing only: one text and one artist.
+	if n := strings.Count(html, `class="kf-cv-text"`); n != 1 {
+		t.Errorf("%d texts, want 1", n)
+	}
+
+	for _, notWant := range []string{"data-print", "hidden>", "<button"} {
+		if strings.Contains(html, notWant) {
+			t.Errorf("has %s in\n%s", notWant, html)
+		}
+	}
+}
+
+func TestViewWithSiteHooks(t *testing.T) {
+	t.Parallel()
+
+	button := func(v cardview.Value, label templ.Component) templ.Component {
+		return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+			if _, err := io.WriteString(w, `<button data-term="`+v.Term+`">`); err != nil {
+				return err
+			}
+
+			if err := label.Render(ctx, w); err != nil {
+				return err
+			}
+
+			_, err := io.WriteString(w, "</button>")
+
+			return err
+		})
+	}
+	o := cardview.Options{
+		H1:        true,
+		Close:     true,
+		ImageID:   "zoom-img",
+		AllPrints: true,
+		Value:     button,
+		CardLink: func(id string) templ.Attributes {
+			return templ.Attributes{"href": "/?card=" + id, "data-card": id}
+		},
+		SetEnd:    func(p cardview.Print) templ.Component { return templ.Raw("<i>" + p.Set.Term + "</i>") },
+		SetsEnd:   templ.Raw("<li>all</li>"),
+		SetsAfter: templ.Raw("<section>grid</section>"),
+	}
+
+	html := render(t, peek.Card(troll().View(o)))
+
+	for _, want := range []string{
+		`<h1 class="mk-card-title">Troll</h1>`,
+		`id="zoom-img"`,
+		`class="mk-card-close"`,
+		`<button data-term="house:brobnar"><img class="kf-cv-icon"`,
+		`<dt class="kf-cv-artist" data-print="0" hidden>Artist</dt>`,
+		`<dt class="kf-cv-artist" data-print="1">Artist</dt>`,
+		`<div class="kf-cv-text" data-print="0" hidden>`,
+		`<div class="kf-cv-text" data-print="1">`,
+		`<a class="kf-cv-mention" data-card="ogre-brobnar" href="/?card=ogre-brobnar">Ogre</a>`,
+		`<h2 class="mk-card-sub">Sets</h2>`,
+		`<button type="button" aria-pressed="true" class="kf-cv-print kf-cv-set-row active" data-img="https://img.example/discovery.webp" data-print="1" title="Discovery #051">`,
+		`<i>set:discovery</i></li><li>all</li></ul><section>grid</section>`,
+		`<a class="kf-cv-related-card" title="Troll" data-card="troll-et" href="/?card=troll-et">`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("no %s in\n%s", want, html)
+		}
+	}
+}
+
+func TestTemplate(t *testing.T) {
+	t.Parallel()
+
+	html := render(t, troll().Template("card-0", cardview.Options{}))
+	if !strings.HasPrefix(html, `<template id="card-0"><div class="mk-card">`) {
+		t.Errorf("Template = %s", html)
+	}
+}
+
+func TestSetRowsGroupTheHousesOfOneSet(t *testing.T) {
+	t.Parallel()
+
+	p := func(i int, set, full string) cardview.Print {
+		return cardview.Print{Index: i, Full: full, Set: cardview.Value{Value: set}}
+	}
+	rows := cardview.SetRows([]cardview.Print{
+		p(0, "mm", "Mass Mutation 001"), p(1, "mm", "Mass Mutation 001"),
+		p(2, "men", "Menagerie 001"), p(3, "momu", "More Mutation 001"),
+	}, 1)
+
+	if len(rows) != 3 || len(rows[0].Variants) != 2 || len(rows[1].Variants) != 0 {
+		t.Fatalf("rows = %+v", rows)
+	}
+
+	if !rows[0].Active || rows[0].Main.Index != 1 || rows[2].Active {
+		t.Errorf("the shown printing 1 is not the main of the first row: %+v", rows[0])
+	}
+}
+
+func TestEmptyCard(t *testing.T) {
+	t.Parallel()
+
+	html := render(t, peek.Card(cardview.Card{Title: "X"}.View(cardview.Options{})))
+	for _, notWant := range []string{"<dt>", "kf-cv-text", "kf-cv-sets", "kf-cv-related"} {
+		if strings.Contains(html, notWant) {
+			t.Errorf("an empty card has %s:\n%s", notWant, html)
+		}
+	}
+}
+
+func TestCopyAndImage(t *testing.T) {
+	t.Parallel()
+
+	c := troll()
+	c.Image = "https://img.example/local.webp"
+	c.Copy = []cardview.Value{{Value: "Maverick"}}
+
+	html := render(t, peek.Card(c.View(cardview.Options{})))
+	for _, want := range []string{
+		`<img src="https://img.example/local.webp"`,
+		`<dt>This copy</dt><dd class="kf-cv-values"> <span class="kf-cv-value"> Maverick</span></dd>`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("no %s in\n%s", want, html)
+		}
+	}
+}

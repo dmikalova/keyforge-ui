@@ -1,0 +1,279 @@
+package cardview
+
+import "github.com/dmikalova/mklv-ui/peek"
+
+// facts are the fields of the card: the house, the type, the rarities, the
+// traits, the stats, the keywords, the notes, the packets, and the artist
+// and the errors of the printings.
+templ facts(c Card, o Options) {
+	<dl class="kf-cv-facts">
+		@row("House", []Value{c.House}, false, o)
+		@row("Type", []Value{c.Type}, true, o)
+		for i, r := range c.Rarities {
+			if i == 0 {
+				@row(plural(len(c.Rarities), "Rarity", "Rarities"), []Value{r}, false, o)
+			} else {
+				@row("", []Value{r}, false, o)
+			}
+		}
+		@row("This copy", c.Copy, false, o)
+		@row("Traits", c.Traits, true, o)
+		for _, s := range c.Stats {
+			@row(s.Label, []Value{s}, false, o)
+		}
+		@row("Keywords", c.Keywords, false, o)
+		@row("Abilities", c.Abilities, false, o)
+		@row("Enhance", c.Enhance, false, o)
+		@row("Flags", c.Flags, false, o)
+		if len(c.Notes) > 0 {
+			<dt>Notes</dt>
+			<dd class="kf-cv-notes">
+				for _, n := range c.Notes {
+					<span class="kf-cv-note">{ n }</span>
+				}
+			</dd>
+		}
+		if len(c.Packets) > 0 {
+			<dt>{ plural(len(c.Packets), "Menagerie packet", "Menagerie packets") }</dt>
+			<dd class="kf-cv-notes kf-cv-packets">
+				for _, p := range c.Packets {
+					@packet(p)
+				}
+			</dd>
+		}
+		for _, p := range c.prints(o) {
+			if p.Artist.Value != "" {
+				<dt class="kf-cv-artist" { printAttrs(p, c, o)... }>Artist</dt>
+				<dd class="kf-cv-artist kf-cv-values" { printAttrs(p, c, o)... }>
+					@value(p.Artist, o)
+				</dd>
+			}
+			if len(p.Errors) > 0 {
+				<dt { printAttrs(p, c, o)... }>Master Vault</dt>
+				<dd class="kf-cv-notes" { printAttrs(p, c, o)... }>
+					for _, e := range p.Errors {
+						<span class="kf-cv-note">{ e }</span>
+					}
+				</dd>
+			}
+		}
+	</dl>
+}
+
+// row is a row of values. card shows the values in Ropa Sans, the font of
+// the type line of the printed cards.
+templ row(label string, vs []Value, card bool, o Options) {
+	if len(vs) > 0 && vs[0].Value != "" {
+		<dt>{ label }</dt>
+		<dd class={ "kf-cv-values", templ.KV("kf-card-font", card) }>
+			for i, v := range vs {
+				if i > 0 {
+					<span class="kf-cv-sep" aria-hidden="true">·</span>
+				}
+				@value(v, o)
+			}
+		</dd>
+	}
+}
+
+// value is one value: the site's element (Options.Value), or its label.
+templ value(v Value, o Options) {
+	if o.Value != nil {
+		@o.Value(v, Label(v))
+	} else {
+		<span class="kf-cv-value">
+			@Label(v)
+		</span>
+	}
+}
+
+// Label is the text of a value: its icon and its name, or its badge.
+templ Label(v Value) {
+	if v.Badge != "" {
+		<span class={ "kf-cv-badge", "kf-cv-" + v.Badge }>{ v.Value }</span>
+	} else {
+		@IconView(v.Icon)
+		{ v.Value }
+	}
+}
+
+// packet is one Menagerie packet. A hover shows the description, and a
+// screen reader reads it after the name.
+templ packet(p Packet) {
+	if p.Description != "" {
+		<span class="kf-cv-note" title={ p.Description }>
+			{ p.Name }
+			<span class="mk-sr">: { p.Description }</span>
+		</span>
+	} else {
+		<span class="kf-cv-note">
+			{ p.Name }
+		</span>
+	}
+}
+
+// texts are the card text and the flavor text of each printing that the
+// view has. The shown printing's text is visible.
+templ texts(c Card, o Options) {
+	for _, p := range c.prints(o) {
+		if len(p.Text) > 0 || len(p.Flavor) > 0 {
+			<div class="kf-cv-text" { printAttrs(p, c, o)... }>
+				for _, line := range p.Text {
+					<p>
+						@TextView(line, o)
+					</p>
+				}
+				if len(p.Flavor) > 0 {
+					<p class="kf-cv-flavor">
+						for i, line := range p.Flavor {
+							if i > 0 {
+								<br/>
+							}
+							@TextView(line, o)
+						}
+					</p>
+				}
+			</div>
+		}
+	}
+}
+
+// sets is the set list: a row for each set and number. The eye marks the
+// row of the shown printing.
+templ sets(c Card, o Options) {
+	if len(c.Prints) > 0 {
+		@peek.Heading(plural(len(SetRows(c.Prints, c.Print)), "Set", "Sets"), o.H1)
+		<ul class="kf-cv-sets">
+			for _, r := range SetRows(c.Prints, c.Print) {
+				<li>
+					@printLink(c, r.Main, false, r.Active, o) {
+						@EyeIcon()
+						@IconView(r.Main.SetIcon)
+						<span class="kf-cv-set-name">{ r.Main.Full }</span>
+						if len(r.Variants) == 0 && r.Main.HouseIcon.URL != "" {
+							@IconView(r.Main.HouseIcon)
+						}
+						if r.Main.Changed {
+							@TextChangedIcon()
+						}
+						if r.Main.ArtFrom != "" {
+							@MaverickNote(r.Main.ArtFrom)
+						}
+					}
+					if len(r.Variants) > 0 {
+						<span class="kf-cv-variants">
+							for _, p := range r.Variants {
+								@printLink(c, p, true, p.Index == c.Print, o) {
+									@IconView(p.HouseIcon)
+								}
+							}
+						</span>
+					}
+					if o.SetEnd != nil {
+						@o.SetEnd(r.Main)
+					}
+				</li>
+			}
+			if o.SetsEnd != nil {
+				@o.SetsEnd
+			}
+		</ul>
+		if o.SetsAfter != nil {
+			@o.SetsAfter
+		}
+	}
+}
+
+// printLink is a set row or a house button of a printing: a button that
+// shows the printing (Options.AllPrints), or a link to the printing on the
+// gallery.
+templ printLink(c Card, p Print, variant bool, active bool, o Options) {
+	if o.AllPrints {
+		<button type="button" { printButton(p, variant, active)... }>
+			{ children... }
+		</button>
+	} else {
+		<a { printAnchor(c, p, variant, active)... }>
+			{ children... }
+		</a>
+	}
+}
+
+// related are the threads of related cards.
+templ related(c Card, o Options) {
+	for _, t := range c.Related {
+		<section class="kf-cv-related" data-mk-peek-group>
+			@peek.Heading(t.Label, o.H1)
+			<ul>
+				for _, r := range t.Cards {
+					<li>
+						<a class="kf-cv-related-card" title={ r.Title } { o.cardLink(r.ID)... }>
+							if r.Image != "" {
+								<img src={ r.Image } alt="" loading="lazy" width="60" height="84"/>
+							}
+							<span>{ r.Title }</span>
+						</a>
+					</li>
+				}
+			</ul>
+		</section>
+	}
+}
+
+// TextView writes runs of card text: icons, marked words, bold trigger
+// lists, links to the named cards, and plain text. templ escapes every
+// run.
+templ TextView(parts []TextPart, o Options) {
+	for _, part := range parts {
+		if part.Icon.URL != "" && part.Icon.Mask {
+			<span class="kf-cv-icon kf-cv-mask kf-cv-text-icon" style={ part.Icon.MaskStyle() } role="img" aria-label={ part.Icon.Label } title={ part.Icon.Label }></span>
+		} else if part.Icon.URL != "" {
+			<img class="kf-cv-icon kf-cv-text-icon" src={ part.Icon.URL } alt={ part.Icon.Label } title={ part.Icon.Label } width="18" height="18"/>
+		} else if part.Changed {
+			<mark class="kf-cv-diff">{ part.Text }</mark>
+		} else if part.Bold {
+			<strong>{ part.Text }</strong>
+		} else if part.Link != "" {
+			<a class="kf-cv-mention" { o.cardLink(part.Link)... }>{ part.Text }</a>
+		} else {
+			{ part.Text }
+		}
+	}
+}
+
+// IconView shows an icon. An SVG icon is a mask in the text color. The icon
+// is decoration: the text next to it names the value.
+templ IconView(i Icon) {
+	if i.URL != "" {
+		if i.Mask {
+			<span class="kf-cv-icon kf-cv-mask" style={ i.MaskStyle() } aria-hidden="true"></span>
+		} else {
+			<img class="kf-cv-icon" src={ i.URL } alt="" aria-hidden="true" width="18" height="18"/>
+		}
+	} else if i.Blank {
+		<span class="kf-cv-icon" aria-hidden="true"></span>
+	}
+}
+
+// TextChangedIcon marks a printing that has its own card text.
+templ TextChangedIcon() {
+	<span class="kf-cv-changed" title="Text changed in this printing" aria-label="Text changed in this printing">
+		<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M4 20h4L19 9l-4-4L4 16z"></path>
+			<path d="M13 7l4 4"></path>
+		</svg>
+	</span>
+}
+
+// MaverickNote marks a printing that shows the art of another printing:
+// Master Vault has only maverick images of it.
+templ MaverickNote(from string) {
+	<span class="kf-cv-maverick" title={ "Maverick: art from " + from } aria-label={ "Maverick: art from " + from }>M</span>
+}
+
+// EyeIcon marks the row of the shown printing. The CSS shows it only on
+// the active row. A site puts it in the rows that it adds to the set list
+// (Options.SetsEnd).
+templ EyeIcon() {
+	<span class="kf-cv-eye" aria-hidden="true"></span>
+}
