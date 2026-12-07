@@ -77,7 +77,7 @@ func (p *painter) barLines() (cards int, bar bool) {
 		cards = p.itemRows(items)
 	}
 
-	return cards, len(p.deck.Packets) > 0 || p.deck.Enhanced()
+	return cards, len(p.deck.Packets) > 0 || (p.deck.Enhanced() && !p.enhancedInline())
 }
 
 // bottomShift returns how far the rule and the lines under it move down,
@@ -102,6 +102,31 @@ func (p *painter) bottomShift() float64 {
 	return barBase + itemLine - last
 }
 
+// enhancedWidth returns the width in pixels of "Enhanced" and the space
+// before it.
+func (p *painter) enhancedWidth() int {
+	return measure(p.fonts.face(p.fonts.bold, barSize*p.k), enhancedText) + p.s(barGap)
+}
+
+// enhancedInline reports whether "Enhanced" goes at the right end of the
+// last line of cards: the deck has no packets, and the last line fits
+// next to it at itemOneMin.
+func (p *painter) enhancedInline() bool {
+	items := p.deck.items()
+	if !p.deck.Enhanced() || len(p.deck.Packets) > 0 || len(items) == 0 {
+		return false
+	}
+
+	last := items
+	if p.itemRows(items) > 1 {
+		last = items[(len(items)+1)/2:]
+	}
+
+	w := sum(p.itemWidths(last, itemOneMin)) + p.s(itemGap)*(len(last)-1)
+
+	return w <= p.s(barRight-barLeft)-p.enhancedWidth()
+}
+
 // bar draws the rule, the cards under it, and the line of the packets and
 // "Enhanced". Without a card under the rule, the packets and "Enhanced" take
 // the first line. All of it moves down by p.shift.
@@ -123,7 +148,7 @@ func (p *painter) bar() {
 
 	left, right := p.s(barLeft), p.s(barRight)
 
-	if p.deck.Enhanced() {
+	if p.deck.Enhanced() && !p.enhancedInline() {
 		bold := p.fonts.face(p.fonts.bold, barSize*p.k)
 		w := measure(bold, enhancedText)
 		drawText(p.dst, bold, enhancedText, right-w, base, blue)
@@ -169,25 +194,43 @@ func (p *painter) itemRows(items []item) int {
 // returns the number of lines.
 func (p *painter) items(items []item) int {
 	mid := itemsMid + p.shift
-	if p.itemRows(items) == 1 {
-		p.itemLine(items, mid)
+	avail := p.s(barRight - barLeft)
 
-		return 1
+	// last is the room of the last line: less the room of "Enhanced" if it
+	// goes there.
+	last := avail
+	if p.enhancedInline() {
+		last -= p.enhancedWidth()
 	}
 
-	h := (len(items) + 1) / 2
-	p.itemLine(items[:h], mid)
-	p.itemLine(items[h:], mid+itemLine)
+	lines := p.itemRows(items)
+	if lines == 1 {
+		p.itemLine(items, mid, last)
+	} else {
+		h := (len(items) + 1) / 2
+		p.itemLine(items[:h], mid, avail)
+		p.itemLine(items[h:], mid+itemLine, last)
+	}
 
-	return 2
+	if last < avail {
+		p.enhancedAt(mid + float64(lines-1)*itemLine)
+	}
+
+	return lines
 }
 
-// itemLine draws cards on one line at mid. The text shrinks until every
-// name fits, and the cards spread over the width with at most itemGapMx
-// between them.
-func (p *painter) itemLine(items []item, mid float64) {
+// enhancedAt draws "Enhanced" at the right end of the line at mid.
+func (p *painter) enhancedAt(mid float64) {
+	bold := p.fonts.face(p.fonts.bold, barSize*p.k)
+	w := measure(bold, enhancedText)
+	drawText(p.dst, bold, enhancedText, p.s(barRight)-w, p.s(mid)+capHeight(bold)/2, blue)
+}
+
+// itemLine draws cards on one line at mid, in avail pixels from the left.
+// The text shrinks until every name fits, and the cards spread over the
+// width with at most itemGapMx between them.
+func (p *painter) itemLine(items []item, mid float64, avail int) {
 	n := len(items)
-	avail := p.s(barRight - barLeft)
 	gap := p.s(itemGap)
 	size := itemSize
 

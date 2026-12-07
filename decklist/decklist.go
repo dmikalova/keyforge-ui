@@ -10,7 +10,7 @@
 //
 // One layout draws at any size of the 1200×860 shape (a card on its side):
 // OG for the link preview (JPEG), and Print for the download and the deck
-// page (WebP at quality 85). The icons come from the public bucket
+// page (PNG). The icons come from the public bucket
 // (keyforge-data ADR 0010) through a Source, and an Icons cache keeps them
 // in the process.
 package decklist
@@ -25,7 +25,7 @@ import (
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "12"
+const layoutVersion = "13"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.

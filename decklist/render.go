@@ -14,7 +14,6 @@ import (
 	"sync"
 
 	"github.com/dmikalova/mklv-ui/preview"
-	"github.com/gen2brain/webp"
 	"golang.org/x/image/draw"
 	"golang.org/x/image/font/opentype"
 )
@@ -84,8 +83,6 @@ var (
 	white       = color.RGBA{0xff, 0xff, 0xff, 0xff}
 	dark        = color.RGBA{0x14, 0x12, 0x10, 0xff}
 	neutral     = color.RGBA{0x6b, 0x62, 0x52, 0xff}
-	// shadow is the drop shadow of the name plate and the QR code.
-	shadow = color.RGBA{0, 0, 0, 0x50}
 )
 
 // The marks of a special copy: the mark icon in the ink of the rarity
@@ -181,27 +178,6 @@ func (r *Renderer) JPEG(ctx context.Context, d Deck, size preview.Size, limit in
 	}
 
 	return preview.JPEG(img, limit)
-}
-
-// WebP draws d at size and encodes it as lossy WebP at quality 85, for
-// print and for the deck page. At Print it is about half the size of the
-// PNG. In the static (WASM) build it encodes about 6 times as fast as
-// lossless WebP.
-func (r *Renderer) WebP(ctx context.Context, d Deck, size preview.Size) ([]byte, error) {
-	img, err := r.Render(ctx, d, size)
-	if err != nil {
-		return nil, err
-	}
-
-	var buf bytes.Buffer
-
-	// Method 1 is about 3 times as fast as the default method 4, for a
-	// file about 25% larger.
-	if err := webp.Encode(&buf, img, webp.Options{Quality: 85, Method: 1}); err != nil {
-		return nil, err
-	}
-
-	return buf.Bytes(), nil
 }
 
 // PNG draws d at size and encodes it as PNG, for print.
@@ -390,27 +366,30 @@ func (p *painter) icon(path string, px float64) image.Image {
 	return p.icons.get(path, px2(px, p.k))
 }
 
-// backdrop is the plain dark color around the parchment panel.
+// backdrop is the dark color around the parchment panel if the texture
+// does not decode.
 var backdrop = mix(dark, neutral, 0.34)
 
-// frame draws the backdrop and the parchment panel at a size. Every image
+// frame draws the textured backdrop and the parchment panel at a size. Every image
 // of one size has the same frame, so the renderer draws it once.
 func frame(w, h int, k float64) *image.RGBA {
 	dst := image.NewRGBA(image.Rect(0, 0, w, h))
 	b := dst.Bounds()
 
-	draw.Draw(dst, b, image.NewUniform(backdrop), image.Point{}, draw.Src)
+	tex := texture(w, h)
+	if !texturedBackdrop(dst, tex) {
+		draw.Draw(dst, b, image.NewUniform(backdrop), image.Point{}, draw.Src)
+	}
 
 	in := panelInset * k
 	fw, fh := float64(w), float64(h)
 
-	shadow := color.RGBA{0, 0, 0, 0x60}
-	fillRoundRect(dst, in+3*k, in+5*k, fw-in+3*k, fh-in+5*k, panelR*k, shadow)
 	fillRoundRect(dst, in, in, fw-in, fh-in, panelR*k, paperEdge)
 
 	edge := 3 * k
 	inner := image.NewRGBA(b)
 	fillVertical(inner, paperTop, paperBottom)
+	texturePaper(inner, tex)
 
 	mask := image.NewAlpha(b)
 	fillRoundRect(
@@ -450,12 +429,6 @@ func (p *painter) banner() {
 	mid := (t + b) / 2
 	e := 2.5 * p.k
 
-	// The shadow of the name plate, as under the QR code.
-	dx, dy := 2*p.k, 3*p.k
-	fillPolygon(p.dst, shadow, [][2]float64{
-		{l + dx, t + dy}, {r + dx, t + dy}, {r + tip + dx, mid + dy},
-		{r + dx, b + dy}, {l + dx, b + dy}, {l - tip + dx, mid + dy},
-	})
 	fillPolygon(p.dst, bannerEdge, [][2]float64{
 		{l, t}, {r, t}, {r + tip, mid}, {r, b}, {l, b}, {l - tip, mid},
 	})
@@ -482,7 +455,6 @@ func (p *painter) banner() {
 	x := int(cx) - w/2
 
 	for _, s := range spans {
-		drawText(p.dst, s.face, s.text, x+p.s(1), base+p.s(2), color.RGBA{0, 0, 0, 0xa0})
 		drawText(p.dst, s.face, s.text, x, base, white)
 		x += measure(s.face, s.text)
 	}
@@ -516,7 +488,7 @@ func (p *painter) setLabel() {
 }
 
 // qr draws the QR code of the deck page in a parchment box at the top right,
-// with the edge and the shadow of the name plate.
+// with the edge of the name plate.
 // The box is as far from the right edge as from the top, and as large as
 // it can be above the rule of the third house.
 func (p *painter) qr() error {
@@ -525,15 +497,6 @@ func (p *painter) qr() error {
 	l := float64(p.dst.Bounds().Dx()) - qrRight*p.k - side
 	e := 2 * p.k
 
-	fillRoundRect(
-		p.dst,
-		l+2*p.k,
-		t+3*p.k,
-		l+side+2*p.k,
-		t+side+3*p.k,
-		qrRadius*p.k,
-		shadow,
-	)
 	fillRoundRect(p.dst, l, t, l+side, t+side, qrRadius*p.k, bannerEdge)
 	fillRoundRect(p.dst, l+e, t+e, l+side-e, t+side-e, (qrRadius-2)*p.k, qrBack)
 
