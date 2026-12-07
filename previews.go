@@ -133,6 +133,12 @@ const TileSeeds = 1000
 // TileSeedParam is the query parameter of the seed of a random tile.
 const TileSeedParam = "s"
 
+// tileVersion is the version of the drawing of the random tiles, in the
+// "v" query parameter. A seed URL keeps its image in the caches for a
+// year, so a new drawing needs a new URL. Change it with each change to
+// the drawing of a random tile.
+const tileVersion = "2"
+
 // RandomTileSeed returns a new seed of a random tile. The landing page gives
 // the same seed to the picture and to the mask, so they match.
 func RandomTileSeed() int { return rand.IntN(TileSeeds) }
@@ -150,11 +156,12 @@ func ParseTileSeed(v string) (int, bool) {
 
 // LiveTile returns the URLs of the live tile of the app, and false if the
 // tile of the app is the static picture of TileFile. A random tile gets the
-// seed in its URLs. The other live tiles do not use the seed.
+// seed and the drawing version in its URLs. The other live tiles do not use
+// the seed.
 func (a App) LiveTile(seed int) (img, mask string, ok bool) {
 	switch {
 	case randomTiles[a.ID]:
-		q := "?" + TileSeedParam + "=" + strconv.Itoa(seed)
+		q := "?" + TileSeedParam + "=" + strconv.Itoa(seed) + "&v=" + tileVersion
 
 		return a.Origin() + LiveTilePath + q, a.Origin() + LiveMaskPath + q, true
 	case liveTiles[a.ID]:

@@ -174,3 +174,31 @@ func TestPictureArt(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestRoundPictureArt checks that RoundPicture draws the image with round
+// corners: the corner pixels stay clear, and the middle of each edge is
+// drawn.
+func TestRoundPictureArt(t *testing.T) {
+	t.Parallel()
+
+	img := image.NewRGBA(image.Rect(0, 0, 200, 100))
+	for i := range img.Pix {
+		img.Pix[i] = 0xff
+	}
+
+	dst := image.NewRGBA(image.Rect(0, 0, 220, 120))
+	kfpreview.RoundPicture(img)(&preview.Canvas{Dst: dst, Scale: 1}, dst.Bounds())
+
+	// The image fills 10 to 210 by 10 to 110.
+	for _, p := range []image.Point{{10, 10}, {209, 10}, {10, 109}, {209, 109}} {
+		if a := dst.RGBAAt(p.X, p.Y).A; a != 0 {
+			t.Errorf("corner %v: alpha %d, want 0", p, a)
+		}
+	}
+
+	for _, p := range []image.Point{{110, 10}, {110, 109}, {10, 60}, {209, 60}, {110, 60}} {
+		if a := dst.RGBAAt(p.X, p.Y).A; a != 0xff {
+			t.Errorf("edge %v: alpha %d, want 255", p, a)
+		}
+	}
+}

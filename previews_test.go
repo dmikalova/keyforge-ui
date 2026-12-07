@@ -123,8 +123,8 @@ func TestLiveTile(t *testing.T) {
 		id, img, mask string
 		ok            bool
 	}{
-		{kfui.Decks, "https://decks.keyforge.cards/og/tile.jpg?s=42", "https://decks.keyforge.cards/og/tile.png?s=42", true},
-		{kfui.Gallery, "https://gallery.keyforge.cards/og/tile.jpg?s=42", "https://gallery.keyforge.cards/og/tile.png?s=42", true},
+		{kfui.Decks, "https://decks.keyforge.cards/og/tile.jpg?s=42&v=2", "https://decks.keyforge.cards/og/tile.png?s=42&v=2", true},
+		{kfui.Gallery, "https://gallery.keyforge.cards/og/tile.jpg?s=42&v=2", "https://gallery.keyforge.cards/og/tile.png?s=42&v=2", true},
 		{kfui.Chains, "https://chains.keyforge.cards/og/tile.jpg", "https://chains.keyforge.cards/og/tile.png", true},
 		{kfui.Learn, "", "", false},
 	} {
@@ -154,5 +154,15 @@ func TestParseTileSeed(t *testing.T) {
 		if s := kfui.RandomTileSeed(); s < 0 || s >= kfui.TileSeeds {
 			t.Fatalf("RandomTileSeed() = %d", s)
 		}
+	}
+}
+
+// TestTileCardsURL checks that the card pool of the Cards tile is on the
+// gallery host.
+func TestTileCardsURL(t *testing.T) {
+	t.Parallel()
+
+	if u := kfui.TileCardsURL(); u != "https://gallery.keyforge.cards/og/tile-cards.json" {
+		t.Errorf("TileCardsURL() = %q", u)
 	}
 }

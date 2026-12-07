@@ -3,10 +3,13 @@ package kfpreview
 import (
 	"image"
 	"image/color"
+	"math"
 	"math/rand/v2"
 
 	"github.com/dmikalova/mklv-ui/preview"
 	"github.com/dmikalova/mklv-ui/theme"
+	"golang.org/x/image/draw"
+	"golang.org/x/image/vector"
 )
 
 // cardRatio is the width over the height of a card image.
@@ -81,12 +84,65 @@ func Anatomy(card image.Image, labels []Callout) preview.Art {
 	}
 }
 
-// Picture draws one image as large as fits, on a soft shadow.
+// Picture draws one image as large as fits.
 func Picture(img image.Image) preview.Art {
 	return func(c *preview.Canvas, box image.Rectangle) {
 		r := box.Inset(int(10 * c.Scale))
 		c.Image(img, r)
 	}
+}
+
+// pictureRound is the corner radius of RoundPicture, as a fraction of the
+// short side of the image.
+const pictureRound = 0.045
+
+// RoundPicture draws one image as large as fits, as Picture does, with
+// round corners. The corners are clear, so the mask of a tile has the same
+// round shape.
+func RoundPicture(img image.Image) preview.Art {
+	return func(c *preview.Canvas, box image.Rectangle) {
+		r := box.Inset(int(10 * c.Scale))
+		b := img.Bounds()
+		s := math.Min(float64(r.Dx())/float64(b.Dx()), float64(r.Dy())/float64(b.Dy()))
+		w, h := int(float64(b.Dx())*s), int(float64(b.Dy())*s)
+
+		if w <= 0 || h <= 0 {
+			return
+		}
+
+		x, y := r.Min.X+(r.Dx()-w)/2, r.Min.Y+(r.Dy()-h)/2
+
+		scaled := image.NewRGBA(image.Rect(0, 0, w, h))
+		draw.CatmullRom.Scale(scaled, scaled.Bounds(), img, b, draw.Src, nil)
+		draw.DrawMask(c.Dst, image.Rect(x, y, x+w, y+h), scaled, image.Point{},
+			roundMask(w, h, pictureRound*float64(min(w, h))), image.Point{}, draw.Over)
+	}
+}
+
+// roundMask returns the alpha of a w by h box with round corners of radius
+// rad.
+func roundMask(w, h int, rad float64) *image.Alpha {
+	fw, fh, q := float32(w), float32(h), float32(rad)
+	// k places the control points of a cubic curve close to a quarter
+	// circle.
+	k := q * 0.4477
+
+	z := vector.NewRasterizer(w, h)
+	z.MoveTo(q, 0)
+	z.LineTo(fw-q, 0)
+	z.CubeTo(fw-k, 0, fw, k, fw, q)
+	z.LineTo(fw, fh-q)
+	z.CubeTo(fw, fh-k, fw-k, fh, fw-q, fh)
+	z.LineTo(q, fh)
+	z.CubeTo(k, fh, 0, fh-k, 0, fh-q)
+	z.LineTo(0, q)
+	z.CubeTo(0, k, k, 0, q, 0)
+	z.ClosePath()
+
+	m := image.NewAlpha(image.Rect(0, 0, w, h))
+	z.Draw(m, m.Bounds(), image.Opaque, image.Point{})
+
+	return m
 }
 
 // Flow draws boxes from left to right with arrows between them: the steps
