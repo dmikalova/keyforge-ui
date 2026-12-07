@@ -21,6 +21,10 @@ var (
 	backEdge  = color.RGBA{0xf5, 0xa6, 0x23, 0xff}
 	backInner = color.RGBA{0x45, 0x2e, 0x52, 0xff}
 	gold      = color.RGBA{0xff, 0xc8, 0x50, 0xff}
+	// arrowInk is the color of the arrows of a flow: a strong mid purple,
+	// so an arrow shows on the light and the dark themes of the landing
+	// page, which shows a tile on its own background.
+	arrowInk = color.RGBA{0x8e, 0x4f, 0xd0, 0xff}
 )
 
 // Callout is a label that points at a part of a card.
@@ -118,7 +122,7 @@ func Flow(steps [][]string, hi int) preview.Art {
 						x+bw+gap-6*c.Scale,
 						cy,
 						5*c.Scale,
-						c.Palette.Text,
+						arrowInk,
 					)
 				}
 			}
