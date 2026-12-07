@@ -25,7 +25,7 @@ import (
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "17"
+const layoutVersion = "18"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.
