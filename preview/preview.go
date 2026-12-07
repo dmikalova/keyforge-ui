@@ -73,7 +73,7 @@ var Looks = map[string]Look{
 	kfui.Learn: {
 		Subtitle: "Your first game in ten minutes. Then search the rules as you play.",
 		Logo:     true,
-		Cards:    cards("aemberskies/275"),
+		Cards:    cards("vaultmasters2024/385"),
 		Draw:     func(imgs []image.Image) preview.Art { return Anatomy(imgs[0], CardLabels) },
 	},
 	kfui.Decks: {
@@ -117,7 +117,7 @@ var Looks = map[string]Look{
 	},
 }
 
-// CardLabels are the labels of the parts of Æmber Airhart on the Learn
+// CardLabels are the labels of the parts of Bombyx on the Learn
 // preview. The pins are measured on the card frame, as in the card anatomy
 // of keyforge-learn.
 var CardLabels = []Callout{
@@ -127,6 +127,7 @@ var CardLabels = []Callout{
 	{Text: "Name", X: 0.62, Y: 0.555, Right: true, Row: 0.36},
 	{Text: "Armor", X: 0.88, Y: 0.58, Right: true, Row: 0.58},
 	{Text: "Traits", X: 0.6, Y: 0.665, Right: true, Row: 0.78},
+	{Text: "Card text", X: 0.3, Y: 0.76, Row: 0.86},
 }
 
 // AmasserFlow is the path of the decks: from Master Vault, through Amasser,
