@@ -74,3 +74,7 @@ const (
 // FeedbackHelp is the text above the feedback field.
 const FeedbackHelp = "Report a bug, a wrong card or an idea. The message goes " +
 	"to the maintainer of the site, with the address of this page."
+
+// BucketOrigin is the origin of PublicBucket. Each page preconnects to it,
+// because the card images and the icons come from it.
+const BucketOrigin = "https://storage.googleapis.com"

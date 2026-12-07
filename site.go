@@ -122,6 +122,7 @@ func NewSite(s Site) (*layout.Site, error) {
 		AppleTouchIcon: s.AppleTouchIcon,
 		AppTitle:       s.AppTitle,
 		Fonts:          s.Fonts,
+		Preconnect:     []string{BucketOrigin},
 		HeadingFont:    &heading,
 		Styles:         append([]string{CardFontsCSS}, s.Styles...),
 		Scripts:        s.Scripts,

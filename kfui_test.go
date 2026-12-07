@@ -159,6 +159,7 @@ func TestNewSite(t *testing.T) {
 	html := b.String()
 	for _, want := range []string{
 		"<title>KeyForge card gallery</title>",
+		`<link rel="preconnect" href="https://storage.googleapis.com">`,
 		"Search every KeyForge card",
 		`<a class="mk-mark" href="https://keyforge.cards"`,
 		`<span class="mk-logo-text">KeyForge</span>`,
@@ -241,7 +242,7 @@ func TestNewSiteLanguages(t *testing.T) {
 		"<code>kf-lang</code>",
 		`<html lang="de"`,
 		`data-mk-cookie="kf-lang" data-mk-param="lang" data-mk-default="en" data-mk-domain="keyforge.cards"`,
-		`Deutsch (de)`,
+		`Deutsch</`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("page has no %s", want)
