@@ -228,18 +228,9 @@ func TestBonusIcons(t *testing.T) {
 func TestEncodedSizes(t *testing.T) {
 	r := New(NewIcons((&fakeSource{}).get))
 
-	og, err := r.JPEG(t.Context(), sample(), OG, OGLimit)
-	if err != nil {
-		t.Fatal(err)
-	}
-
 	pr, err := r.PNG(t.Context(), sample(), Print)
 	if err != nil {
 		t.Fatal(err)
-	}
-
-	if len(og) < 20<<10 || len(og) > OGLimit {
-		t.Errorf("OG JPEG is %d bytes", len(og))
 	}
 
 	if len(pr) < 100<<10 || len(pr) > 3<<20 {
@@ -354,8 +345,8 @@ func TestWriteSamples(t *testing.T) {
 
 	out2 := map[string][]byte{}
 
-	for name, dk := range map[string]Deck{"sample-og.jpg": d, "sample-cjk.jpg": cjk, "sample-kr.jpg": kr} {
-		b, err := r.JPEG(t.Context(), dk, OG, OGLimit)
+	for name, dk := range map[string]Deck{"sample-og.png": d, "sample-cjk.png": cjk, "sample-kr.png": kr} {
+		b, err := r.PNG(t.Context(), dk, OG)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -479,8 +470,7 @@ func TestExtras(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// The lines under the rule move down by the shift: the deck has no
-	// packets, so "Enhanced" goes on the last line of cards.
+	// The line under the rule moves down by the shift.
 	shift := (&painter{k: 1, fonts: fs, icons: iconSet{}, deck: d}).bottomShift()
 
 	for col := range 3 {
@@ -494,13 +484,15 @@ func TestExtras(t *testing.T) {
 		}
 	}
 
-	// The 6 cards take two lines of 3.
-	cell := (barRight - barLeft) / 3
-	for i := range len(d.items()) {
-		x := barLeft + float64(i%3)*cell
-		mid := itemsMid + shift + float64(i/3)*itemLine
+	// The 6 cards and "Enhanced" share one line.
+	n := len(d.items()) + 1
+	cell := (barRight - barLeft) / float64(n)
+	mid := itemsMid + shift
+
+	for i := range n {
+		x := barLeft + float64(i)*cell
 		if inkIn(img, image.Rect(int(x), int(mid)-12, int(x+cell), int(mid)+12)) == 0 {
-			t.Errorf("card %d under the rule has no ink", i)
+			t.Errorf("cell %d under the rule has no ink", i)
 		}
 	}
 }
@@ -587,7 +579,8 @@ func TestNameSpans(t *testing.T) {
 // and "Enhanced" on the bottom line, and that the set label is at the left
 // under the banner.
 func TestPacketsAndSet(t *testing.T) {
-	mid := image.Rect(500, int(barBase+itemLine)-30, 700, int(barBase+itemLine)+6)
+	// The packets end at the left of "Enhanced".
+	mid := image.Rect(int(barRight)-320, int(barBottom)-30, int(barRight)-140, int(barBottom)+6)
 	label := image.Rect(int(colLeft), int(labelBase)-18, int(colLeft)+120, int(labelBase)+4)
 
 	d := sample()
@@ -795,42 +788,6 @@ type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
 
-// TestBottomShift checks that the last line under the rule is at the
-// bottom: a deck with fewer lines moves the rule down and gives the
-// accolade band the space.
-func TestBottomShift(t *testing.T) {
-	fs, err := newFonts()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	d := sample()
-	d.Packets = []Packet{{Name: "Molluscaller"}}
-	p := &painter{k: 1, fonts: fs, icons: iconSet{}, deck: d}
-
-	if got := p.bottomShift(); math.Abs(got-itemLine) > 0.01 {
-		t.Errorf("1 line of cards and the packets: shift %.1f, want %.1f", got, itemLine)
-	}
-
-	d.Extras = extras()
-	p.deck = d
-
-	if got := p.bottomShift(); math.Abs(got) > 0.01 {
-		t.Errorf("2 lines of cards and the packets: shift %.1f, want 0", got)
-	}
-
-	d.Token, d.Extras = nil, nil
-	p.deck = d
-
-	if got := p.bottomShift(); math.Abs(got-(barBase+itemLine-itemsMid-capHalf)) > 0.01 {
-		t.Errorf("only the packets: shift %.1f", got)
-	}
-
-	if accoladeBand(p.bottomShift()) <= accoladeBand(0) {
-		t.Error("the accolade band does not grow when the rule moves down")
-	}
-}
-
 // blankFrames holds the empty frame of each image size: *image.RGBA by
 // image.Point{w, h}.
 var blankFrames sync.Map
@@ -851,64 +808,78 @@ func blankFrame(w, h int) *image.RGBA {
 	return img
 }
 
-// TestEnhancedInline checks that "Enhanced" goes on the last line of cards
-// when the deck has no packets, and on its own line with the packets.
-func TestEnhancedInline(t *testing.T) {
-	fs, err := newFonts()
-	if err != nil {
-		t.Fatal(err)
+// TestBottomShift checks that the line under the rule is at the bottom,
+// and that the accolade band takes the space above the rule.
+func TestBottomShift(t *testing.T) {
+	d := sample()
+	d.Packets = []Packet{{Name: "Molluscaller"}}
+	p := &painter{k: 1, deck: d}
+
+	want := barBottom - itemsMid - capHalf
+	if got := p.bottomShift(); math.Abs(got-want) > 0.01 {
+		t.Errorf("a line under the rule: shift %.1f, want %.1f", got, want)
 	}
 
+	d.Token, d.Extras, d.Packets = nil, nil, nil
+	d.Houses = nil
+	p.deck = d
+
+	if d.hasBar() {
+		t.Fatal("a deck without cards, packets and an enhanced card has a bar")
+	}
+
+	if got := p.bottomShift(); math.Abs(got-(barBottom-itemsMid)) > 0.01 {
+		t.Errorf("no line under the rule: shift %.1f", got)
+	}
+
+	if accoladeBand(p.bottomShift()) <= accoladeBand(0) {
+		t.Error("the accolade band does not grow when the rule moves down")
+	}
+}
+
+// TestOneBarLine checks that the token creature, the extras, the packets
+// and "Enhanced" share one line under the rule.
+func TestOneBarLine(t *testing.T) {
 	d := sample()
 	d.Extras = extras()
+	d.Packets = []Packet{{Name: "Verokter's Theorem"}, {Name: "Molluscaller"}}
 
 	if !d.Enhanced() {
 		t.Fatal("the sample deck is not enhanced")
 	}
 
-	p := &painter{k: 1, fonts: fs, icons: iconSet{}, deck: d}
-	if !p.enhancedInline() {
-		t.Error("Enhanced is not on the last line of cards")
-	}
-
-	if cards, bar := p.barLines(); cards != 2 || bar {
-		t.Errorf("lines: %d of cards, bar %v; want 2, false", cards, bar)
-	}
-
-	d.Packets = []Packet{{Name: "Molluscaller"}}
-	p.deck = d
-
-	if p.enhancedInline() {
-		t.Error("Enhanced is on the line of cards with the packets")
-	}
-
 	img := render(t, d, OG)
-	shift := p.bottomShift()
+	p := &painter{k: 1, deck: d}
+	mid := itemsMid + p.bottomShift()
 
-	// The last line of cards has ink at the right end only without the
-	// packets: with them, Enhanced is on the packets line.
-	right := image.Rect(
-		int(barRight)-80,
-		int(itemsMid+shift+itemLine)-12,
-		int(barRight),
-		int(itemsMid+shift+itemLine)+12,
-	)
-	if n := inkIn(img, right); n > 0 {
-		t.Errorf("the end of the last line of cards has %d ink pixels with the packets", n)
+	// The line has ink at the left (the cards), in the middle and at the
+	// right end ("Enhanced").
+	for _, x := range []float64{barLeft, (barLeft + barRight) / 2, barRight - 80} {
+		if inkIn(img, image.Rect(int(x), int(mid)-12, int(x)+80, int(mid)+12)) == 0 {
+			t.Errorf("the line under the rule has no ink at x %.0f", x)
+		}
 	}
 
-	d.Packets = nil
-	p.deck = d
-	img = render(t, d, OG)
-	shift = p.bottomShift()
-	right = image.Rect(
-		int(barRight)-80,
-		int(itemsMid+shift+itemLine)-12,
-		int(barRight),
-		int(itemsMid+shift+itemLine)+12,
-	)
+	// Under the line there is no other line.
+	below := image.Rect(int(barLeft), int(mid)+14, int(barRight), int(mid)+40)
+	if n := inkIn(img, below); n > 0 {
+		t.Errorf("%d ink pixels under the line", n)
+	}
+}
 
-	if inkIn(img, right) == 0 {
-		t.Error("Enhanced is not at the end of the last line of cards")
+// TestCapWidths checks that only the longest widths are cut.
+func TestCapWidths(t *testing.T) {
+	w := []int{50, 300, 100, 400}
+	capWidths(w, 550)
+
+	if want := []int{50, 200, 100, 200}; !slices.Equal(w, want) {
+		t.Errorf("capWidths = %v, want %v", w, want)
+	}
+
+	w = []int{50, 60}
+	capWidths(w, 200)
+
+	if want := []int{50, 60}; !slices.Equal(w, want) {
+		t.Errorf("capWidths with room = %v, want %v", w, want)
 	}
 }

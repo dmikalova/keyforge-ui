@@ -2,38 +2,38 @@ package decklist
 
 import (
 	"image"
+	"slices"
 	"strings"
 
 	"golang.org/x/image/draw"
 )
 
-// The bottom of the image, under the rule: the token creature and the cards
-// outside the houses on one or two lines, then the packets and "Enhanced".
-// The constants place the most lines: 2 lines of cards and the packets.
-// With fewer lines, the rule and the lines move down by bottomShift, so the
-// last line is at the bottom and the accolade band above the rule is
-// taller.
+// The bottom of the image, under the rule: one line with the token
+// creature and the cards outside the houses at the left, the packets, and
+// "Enhanced" at the right. The rule and the line move down by bottomShift,
+// so the line is at the bottom and the accolade band above the rule is
+// tall.
 const (
 	barRule  = 698.0
 	barLeft  = 44.0
 	barRight = 1156.0
 	itemsMid = 730.0
-	// itemLine is the space between the two lines of cards under the rule.
-	itemLine = 34.0
-	// barBase is the baseline of the packets under one line of cards. Under
-	// two lines it is itemLine lower.
-	barBase  = 790.0
-	barSize  = 19.0
-	itemSize = 20.0
-	itemMin  = 13.0
-	// itemOneMin is the smallest size of one line of cards. Cards that do
-	// not fit at it take two lines.
+	// barBottom is the lowest baseline of the text under the rule.
+	barBottom = 824.0
+	barSize   = 19.0
+	itemSize  = 20.0
+	itemMin   = 13.0
+	// itemOneMin is the size of the cards under the rule that the packets
+	// leave room for. Below it, the packets text shrinks.
 	itemOneMin = 16.0
 	itemGap    = 22.0
 	itemGapMx  = 56.0
 	// itemIconGap is the space after an icon and after the number.
 	itemIconGap = 5.0
 	barGap      = 24.0
+	// packetsMin is the smallest size of the packets text, as a part of
+	// barSize.
+	packetsMin = 0.7
 	// capHalf is about half the cap height of the text under the rule.
 	capHalf = 7.0
 	// enhancedText is the mark of a deck with an enhanced card.
@@ -70,36 +70,19 @@ func (d Deck) items() []item {
 	return out
 }
 
-// barLines returns the lines under the rule: the lines of cards (0, 1 or
-// 2), and whether the packets and "Enhanced" have a line.
-func (p *painter) barLines() (cards int, bar bool) {
-	if items := p.deck.items(); len(items) > 0 {
-		cards = p.itemRows(items)
-	}
-
-	return cards, len(p.deck.Packets) > 0 || (p.deck.Enhanced() && !p.enhancedInline())
+// hasBar reports whether the deck shows a line under the rule.
+func (d Deck) hasBar() bool {
+	return len(d.items()) > 0 || len(d.Packets) > 0 || d.Enhanced()
 }
 
-// bottomShift returns how far the rule and the lines under it move down,
-// so that the last line is at the bottom: the space of the lines that the
-// deck does not use.
+// bottomShift returns how far the rule and the line under it move down, so
+// that the line is at the bottom.
 func (p *painter) bottomShift() float64 {
-	cards, bar := p.barLines()
-
-	var last float64
-
-	switch {
-	case bar && cards > 0:
-		last = barBase + float64(cards-1)*itemLine
-	case bar:
-		last = itemsMid + capHalf
-	case cards > 0:
-		last = itemsMid + float64(cards-1)*itemLine + capHalf
-	default:
-		last = itemsMid
+	if !p.deck.hasBar() {
+		return barBottom - itemsMid
 	}
 
-	return barBase + itemLine - last
+	return barBottom - itemsMid - capHalf
 }
 
 // enhancedWidth returns the width in pixels of "Enhanced" and the space
@@ -108,115 +91,83 @@ func (p *painter) enhancedWidth() int {
 	return measure(p.fonts.face(p.fonts.bold, barSize*p.k), enhancedText) + p.s(barGap)
 }
 
-// enhancedInline reports whether "Enhanced" goes at the right end of the
-// last line of cards: the deck has no packets, and the last line fits
-// next to it at itemOneMin.
-func (p *painter) enhancedInline() bool {
-	items := p.deck.items()
-	if !p.deck.Enhanced() || len(p.deck.Packets) > 0 || len(items) == 0 {
-		return false
+// packetsText returns the text of the Menagerie packets, or "".
+func (d Deck) packetsText() string {
+	if len(d.Packets) == 0 {
+		return ""
 	}
 
-	last := items
-	if p.itemRows(items) > 1 {
-		last = items[(len(items)+1)/2:]
+	names := make([]string, len(d.Packets))
+	for i, pk := range d.Packets {
+		names[i] = pk.Name
 	}
 
-	w := sum(p.itemWidths(last, itemOneMin)) + p.s(itemGap)*(len(last)-1)
-
-	return w <= p.s(barRight-barLeft)-p.enhancedWidth()
+	return "Packets: " + strings.Join(names, " · ")
 }
 
-// bar draws the rule, the cards under it, and the line of the packets and
-// "Enhanced". Without a card under the rule, the packets and "Enhanced" take
-// the first line. All of it moves down by p.shift.
+// bar draws the rule and the line under it: the cards at the left, the
+// packets, and "Enhanced" at the right end. Without cards, the packets are
+// in the middle. All of it moves down by p.shift.
 func (p *painter) bar() {
 	ruleY := barRule + p.shift
 	draw.Draw(p.dst, image.Rect(p.s(barLeft), p.s(ruleY), p.s(barRight), p.s(ruleY+1.5)),
 		image.NewUniform(rule), image.Point{}, draw.Src)
 
-	face := p.fonts.face(p.fonts.text, barSize*p.k)
-	base := p.s(barBase + p.shift)
-
-	if items := p.deck.items(); len(items) > 0 {
-		if p.items(items) > 1 {
-			base += p.s(itemLine)
-		}
-	} else {
-		base = p.s(itemsMid+p.shift) + capHeight(face)/2
-	}
-
+	mid := itemsMid + p.shift
 	left, right := p.s(barLeft), p.s(barRight)
 
-	if p.deck.Enhanced() && !p.enhancedInline() {
-		bold := p.fonts.face(p.fonts.bold, barSize*p.k)
-		w := measure(bold, enhancedText)
-		drawText(p.dst, bold, enhancedText, right-w, base, blue)
-		right -= w + p.s(barGap)
+	if p.deck.Enhanced() {
+		p.enhancedAt(mid)
+		right -= p.enhancedWidth()
 	}
 
-	p.packets(base, left, right)
-}
+	items := p.deck.items()
+	text := p.deck.packetsText()
 
-// packets draws the Menagerie packets of the deck in the middle of the
-// line, left of "Enhanced" (right).
-func (p *painter) packets(base, left, right int) {
-	if len(p.deck.Packets) == 0 {
+	if len(items) == 0 {
+		if text != "" {
+			p.packets(text, mid, left, right, true)
+		}
+
 		return
 	}
 
-	names := make([]string, len(p.deck.Packets))
-	for i, pk := range p.deck.Packets {
-		names[i] = pk.Name
+	avail := right - left
+
+	if text != "" {
+		room := p.packetsRoom(text, items, avail)
+		p.packets(text, mid, right-room, right, false)
+		avail -= room + p.s(barGap)
 	}
 
-	text := "Packets: " + strings.Join(names, " · ")
-	ft := p.fonts.fitText(text, barSize*p.k, barSize*0.7*p.k, right-left)
+	p.itemLine(items, mid, avail)
+}
+
+// packetsRoom returns the width of the packets text on a line with items
+// in avail pixels: its full width if the items fit next to it at
+// itemOneMin, else less, but not less than the width at packetsMin.
+func (p *painter) packetsRoom(text string, items []item, avail int) int {
+	face := p.fonts.face(p.fonts.text, barSize*p.k)
+	full := measure(face, text)
+	least := measure(p.fonts.face(p.fonts.text, barSize*packetsMin*p.k), text)
+	need := sum(p.itemWidths(items, itemOneMin)) + p.s(itemGap)*(len(items)-1)
+
+	return max(min(full, avail-need-p.s(barGap)), least)
+}
+
+// packets draws the text of the Menagerie packets on the line at mid,
+// between left and right: in the middle of the image if center, else at
+// the right.
+func (p *painter) packets(text string, mid float64, left, right int, center bool) {
+	ft := p.fonts.fitText(text, barSize*p.k, barSize*packetsMin*p.k, right-left)
 	w := measure(ft.face, ft.text)
-	// Center the text on the image, but keep it between left and right.
-	x := min(max(p.dst.Bounds().Dx()/2-w/2, left), right-w)
-	drawText(p.dst, ft.face, ft.text, x, base, muted)
-}
 
-// itemRows returns the lines of the cards under the rule: 1, or 2 if one
-// line does not fit them at itemOneMin.
-func (p *painter) itemRows(items []item) int {
-	gap := p.s(itemGap)
-	if len(items) == 1 ||
-		sum(p.itemWidths(items, itemOneMin))+gap*(len(items)-1) <= p.s(barRight-barLeft) {
-		return 1
+	x := right - w
+	if center {
+		x = min(max(p.dst.Bounds().Dx()/2-w/2, left), right-w)
 	}
 
-	return 2
-}
-
-// items draws the cards under the rule on the lines of itemRows. It
-// returns the number of lines.
-func (p *painter) items(items []item) int {
-	mid := itemsMid + p.shift
-	avail := p.s(barRight - barLeft)
-
-	// last is the room of the last line: less the room of "Enhanced" if it
-	// goes there.
-	last := avail
-	if p.enhancedInline() {
-		last -= p.enhancedWidth()
-	}
-
-	lines := p.itemRows(items)
-	if lines == 1 {
-		p.itemLine(items, mid, last)
-	} else {
-		h := (len(items) + 1) / 2
-		p.itemLine(items[:h], mid, avail)
-		p.itemLine(items[h:], mid+itemLine, last)
-	}
-
-	if last < avail {
-		p.enhancedAt(mid + float64(lines-1)*itemLine)
-	}
-
-	return lines
+	drawText(p.dst, ft.face, ft.text, x, p.s(mid)+capHeight(ft.face)/2, muted)
 }
 
 // enhancedAt draws "Enhanced" at the right end of the line at mid.
@@ -250,13 +201,10 @@ func (p *painter) itemLine(items []item, mid float64, avail int) {
 		gap = min(max((avail-total)/(n-1), gap), p.s(itemGapMx))
 	}
 
-	// At the smallest size each card gets its share of the width, and a
-	// name that is still too long is cut.
+	// At the smallest size the longest cards are cut to one width, so the
+	// short cards keep their whole names.
 	if total+gap*(n-1) > avail {
-		room := avail - gap*(n-1)
-		for i, w := range widths {
-			widths[i] = w * room / total
-		}
+		capWidths(widths, avail-gap*(n-1))
 	}
 
 	x := p.s(barLeft)
@@ -326,4 +274,30 @@ func sum(v []int) int {
 	}
 
 	return t
+}
+
+// capWidths cuts the widths that are more than a cap, so that the sum is
+// at most room. The cap is the largest that fits. The widths under it do
+// not change.
+func capWidths(widths []int, room int) {
+	sorted := slices.Clone(widths)
+	slices.Sort(sorted)
+
+	limit, below := 0, 0
+
+	for i, w := range sorted {
+		rest := len(sorted) - i
+		if below+w*rest > room {
+			limit = max((room-below)/rest, 0)
+
+			break
+		}
+
+		below += w
+		limit = w
+	}
+
+	for i, w := range widths {
+		widths[i] = min(w, limit)
+	}
 }

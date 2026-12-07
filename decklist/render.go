@@ -170,16 +170,6 @@ func (r *Renderer) Render(ctx context.Context, d Deck, size preview.Size) (*imag
 	return p.dst, nil
 }
 
-// JPEG draws d at size and encodes it in at most limit bytes.
-func (r *Renderer) JPEG(ctx context.Context, d Deck, size preview.Size, limit int) ([]byte, error) {
-	img, err := r.Render(ctx, d, size)
-	if err != nil {
-		return nil, err
-	}
-
-	return preview.JPEG(img, limit)
-}
-
 // PNG draws d at size and encodes it as PNG, for print.
 func (r *Renderer) PNG(ctx context.Context, d Deck, size preview.Size) ([]byte, error) {
 	img, err := r.Render(ctx, d, size)

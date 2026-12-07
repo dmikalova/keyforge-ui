@@ -9,8 +9,8 @@
 // and its bonus icons show at the end of the row.
 //
 // One layout draws at any size of the 1200×860 shape (a card on its side):
-// OG for the link preview (JPEG), and Print for the download and the deck
-// page (PNG). The icons come from the public bucket
+// OG for the tests, and Print for the link preview, the download and the
+// deck page (PNG). The icons come from the public bucket
 // (keyforge-data ADR 0010) through a Source, and an Icons cache keeps them
 // in the process.
 package decklist
@@ -25,7 +25,7 @@ import (
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "13"
+const layoutVersion = "14"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.
@@ -35,18 +35,10 @@ const DeckBase = "https://decks.keyforge.cards/d/"
 // (88:63). Discord shows a link preview at its own shape. X and Facebook
 // crop it to about 1.91:1.
 var (
-	// OG is the link preview size.
+	// OG is the base size of the layout.
 	OG = preview.Size{W: 1200, H: 860}
-	// Print is the download size, at twice the link preview.
+	// Print is the size of the PNG, at twice OG.
 	Print = preview.Size{W: 2400, H: 1720}
-)
-
-// The byte limits of the encoded images.
-const (
-	// OGLimit is the JPEG limit of the link preview.
-	OGLimit = 300 << 10
-	// PrintLimit is the JPEG limit of the download.
-	PrintLimit = 1 << 20
 )
 
 // Deck is what the image shows.

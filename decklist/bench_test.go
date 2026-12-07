@@ -17,17 +17,6 @@ func BenchmarkRenderOG(b *testing.B) {
 	}
 }
 
-func BenchmarkJPEGOG(b *testing.B) {
-	r := New(NewIcons((&fakeSource{}).get))
-	d := sample()
-
-	for b.Loop() {
-		if _, err := r.JPEG(b.Context(), d, OG, OGLimit); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
 func BenchmarkPNGPrint(b *testing.B) {
 	r := New(NewIcons((&fakeSource{}).get))
 	d := sample()
