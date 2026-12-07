@@ -34,8 +34,8 @@ const (
 	nameMin      = 22.0
 
 	labelBase = 95.0
-	labelSize = 17.0
-	labelIcon = 20.0
+	labelSize = cardSize
+	labelIcon = 22.0
 
 	qrTop    = 6.0
 	qrRight  = 6.0
@@ -456,13 +456,13 @@ func (p *painter) banner() {
 }
 
 // setLabel draws the set icon and name under the banner, at the left edge
-// of the first house column.
+// of the first house column, in the size and ink of the card names.
 func (p *painter) setLabel() {
 	if p.deck.Set.Name == "" {
 		return
 	}
 
-	label := strings.ToUpper(p.deck.Set.Name)
+	label := p.deck.Set.Name
 	face := p.fonts.textFace(label, labelSize*p.k)
 	x := p.s(colLeft)
 
@@ -477,7 +477,7 @@ func (p *painter) setLabel() {
 		x += p.s(labelIcon) + p.s(6)
 	}
 
-	drawText(p.dst, face, label, x, p.s(labelBase), muted)
+	drawText(p.dst, face, label, x, p.s(labelBase), ink)
 }
 
 // qr draws the QR code of the deck page in a parchment box at the top right,
