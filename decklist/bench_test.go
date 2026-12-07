@@ -17,12 +17,12 @@ func BenchmarkRenderOG(b *testing.B) {
 	}
 }
 
-func BenchmarkPNGPrint(b *testing.B) {
+func BenchmarkJPEGPrint(b *testing.B) {
 	r := New(NewIcons((&fakeSource{}).get))
 	d := sample()
 
 	for b.Loop() {
-		if _, err := r.PNG(b.Context(), d, Print); err != nil {
+		if _, err := r.JPEG(b.Context(), d, Print); err != nil {
 			b.Fatal(err)
 		}
 	}

@@ -10,7 +10,7 @@
 //
 // One layout draws at any size of the 1200×860 shape (a card on its side):
 // OG for the tests, and Print for the link preview, the download and the
-// deck page (PNG). The icons come from the public bucket
+// deck page (JPEG). The icons come from the public bucket
 // (keyforge-data ADR 0010) through a Source, and an Icons cache keeps them
 // in the process.
 package decklist
@@ -25,7 +25,7 @@ import (
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "15"
+const layoutVersion = "16"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.
@@ -37,7 +37,7 @@ const DeckBase = "https://decks.keyforge.cards/d/"
 var (
 	// OG is the base size of the layout.
 	OG = preview.Size{W: 1200, H: 860}
-	// Print is the size of the PNG, at twice OG.
+	// Print is the size of the JPEG, at twice OG.
 	Print = preview.Size{W: 2400, H: 1720}
 )
 

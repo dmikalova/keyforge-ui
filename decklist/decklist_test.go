@@ -228,13 +228,13 @@ func TestBonusIcons(t *testing.T) {
 func TestEncodedSizes(t *testing.T) {
 	r := New(NewIcons((&fakeSource{}).get))
 
-	pr, err := r.PNG(t.Context(), sample(), Print)
+	pr, err := r.JPEG(t.Context(), sample(), Print)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if len(pr) < 100<<10 || len(pr) > 3<<20 {
-		t.Errorf("print PNG is %d bytes", len(pr))
+	if len(pr) < 100<<10 || len(pr) > 1<<20 {
+		t.Errorf("print JPEG is %d bytes", len(pr))
 	}
 }
 
@@ -345,8 +345,8 @@ func TestWriteSamples(t *testing.T) {
 
 	out2 := map[string][]byte{}
 
-	for name, dk := range map[string]Deck{"sample-og.png": d, "sample-cjk.png": cjk, "sample-kr.png": kr} {
-		b, err := r.PNG(t.Context(), dk, OG)
+	for name, dk := range map[string]Deck{"sample-og.jpg": d, "sample-cjk.jpg": cjk, "sample-kr.jpg": kr} {
+		b, err := r.JPEG(t.Context(), dk, OG)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -354,12 +354,12 @@ func TestWriteSamples(t *testing.T) {
 		out2[name] = b
 	}
 
-	pr, err := r.PNG(t.Context(), d, Print)
+	pr, err := r.JPEG(t.Context(), d, Print)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	out2["sample-print.png"] = pr
+	out2["sample-print.jpg"] = pr
 
 	for name, b := range out2 {
 		if err := os.WriteFile(filepath.Join(out, name), b, 0o600); err != nil {
