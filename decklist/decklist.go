@@ -25,7 +25,7 @@ import (
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "18"
+const layoutVersion = "19"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.
@@ -94,7 +94,8 @@ type Card struct {
 	Number string
 	Title  string
 	// Rarity is the printed rarity: common, uncommon, rare, special. An
-	// anomaly copy shows the anomaly rarity.
+	// anomaly copy shows the anomaly rarity. Give "skybeast" or "revenant"
+	// for the special card of that kind: it shows that rarity icon.
 	Rarity string
 	// Type is the card type: creature, action, artifact, upgrade, or token
 	// creature.

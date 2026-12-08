@@ -86,8 +86,8 @@ var (
 )
 
 // The marks of a special copy: the mark icon in the ink of the rarity
-// icons (anomaly in its own color), or a letter in a circle of that color
-// if the bucket has no icon.
+// icons, or a letter in a circle of that color if the bucket has no icon.
+// An anomaly copy has no mark: its rarity icon shows it.
 var marks = []struct {
 	letter string
 	// icon is the mark icon in the bucket, or "" for the letter only.
@@ -106,12 +106,6 @@ var marks = []struct {
 		"mark/legacy.svg",
 		muted,
 		func(c Card) bool { return c.Legacy },
-	},
-	{
-		"A",
-		"rarity/anomaly.svg",
-		color.RGBA{0x1d, 0x7a, 0x6e, 0xff},
-		func(c Card) bool { return c.Anomaly },
 	},
 }
 
@@ -297,6 +291,7 @@ const rarityFallback = "rarity/special.svg"
 
 // rarityPath returns the rarity icon of a copy. An anomaly copy shows the
 // anomaly rarity, and the rarities of fixed and variant cards show special.
+// A skybeast or a revenant has its own rarity (Card.Rarity).
 func rarityPath(c Card) string {
 	r := strings.ToLower(c.Rarity)
 
@@ -601,7 +596,7 @@ func (p *painter) pips(c Card, right int, mid float64) int {
 	return right
 }
 
-// marks draws the maverick, legacy and anomaly marks of c right to left
+// marks draws the maverick and legacy marks of c right to left
 // from right, and returns the x left of them.
 func (p *painter) marks(c Card, right int, mid float64) int {
 	face := p.fonts.face(p.fonts.bold, markSize*0.68*p.k)

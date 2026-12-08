@@ -226,6 +226,8 @@ func TestIcons(t *testing.T) {
 		{kfui.TypeIcon("Archon Power"), kfui.IconBase + "type/archonpower.svg"},
 		{kfui.RarityIcon("Evil Twin"), kfui.IconBase + "rarity/eviltwin.svg"},
 		{kfui.RarityIcon("FIXED"), ""},
+		{kfui.RarityIcon("Skybeast"), kfui.IconBase + "rarity/skybeast.svg"},
+		{kfui.RarityIcon("Revenant"), kfui.IconBase + "rarity/revenant.svg"},
 		{kfui.MarkIcon("revenant"), kfui.IconBase + "mark/revenant.svg"},
 	} {
 		if c.got != c.want {

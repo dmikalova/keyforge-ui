@@ -354,8 +354,10 @@ var (
 		"prophecy",
 		"tide",
 	)
-	rarityIcons = iconSet("common", "uncommon", "rare", "special", "anomaly", "eviltwin")
-	markIcons   = iconSet("maverick", "legacy", "revenant", "skybeast")
+	rarityIcons = iconSet(
+		"common", "uncommon", "rare", "special", "anomaly", "eviltwin", "skybeast", "revenant",
+	)
+	markIcons = iconSet("maverick", "legacy", "revenant", "skybeast")
 )
 
 func iconSet(names ...string) map[string]bool {

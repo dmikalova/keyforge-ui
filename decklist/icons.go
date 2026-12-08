@@ -252,7 +252,9 @@ func drawIcon(dst *image.RGBA, img image.Image, x, y int, c color.RGBA) {
 func IconPaths(houses, sets []string) []string {
 	out := []string{}
 
-	for _, r := range []string{"common", "uncommon", "rare", "special", "anomaly", "eviltwin"} {
+	for _, r := range []string{
+		"common", "uncommon", "rare", "special", "anomaly", "eviltwin", "skybeast", "revenant",
+	} {
 		out = append(out, "rarity/"+r+".svg")
 	}
 

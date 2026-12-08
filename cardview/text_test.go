@@ -82,6 +82,10 @@ func TestIcons(t *testing.T) {
 		t.Errorf("an unknown rarity has no icon: %+v", i)
 	}
 
+	if i := RarityIcon("Skybeast"); i.URL != iconBase+"rarity/skybeast.svg" || !i.Mask {
+		t.Errorf("skybeast rarity icon: %+v", i)
+	}
+
 	if i := RarityIcon("Token Creature"); !strings.HasSuffix(i.URL, "type/tokencreature.svg") {
 		t.Errorf("token creature rarity icon: %+v", i)
 	}

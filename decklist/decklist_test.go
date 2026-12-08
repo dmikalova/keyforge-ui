@@ -85,6 +85,7 @@ func sample() Deck {
 	d.Houses[0].Cards[1].Maverick = true
 	d.Houses[1].Cards[2].Legacy = true
 	d.Houses[1].Cards[3].Anomaly = true
+	d.Houses[1].Cards[4].Rarity = "Skybeast"
 	d.Houses[2].Cards[4].Bonus = []string{"amber", "capture", "damage", "draw"}
 	d.Houses[2].Cards[4].Enhanced = true
 	d.Houses[2].Cards[4].Title = "Katerina the Summoner of Many Things"
@@ -881,5 +882,31 @@ func TestCapWidths(t *testing.T) {
 
 	if want := []int{50, 60}; !slices.Equal(w, want) {
 		t.Errorf("capWidths with room = %v, want %v", w, want)
+	}
+}
+
+// TestRarityPath checks the rarity icon of an anomaly, a skybeast and a
+// revenant, and that an anomaly copy has no mark.
+func TestRarityPath(t *testing.T) {
+	t.Parallel()
+
+	for _, c := range []struct {
+		card Card
+		want string
+	}{
+		{Card{Rarity: "Rare", Anomaly: true}, "rarity/anomaly.svg"},
+		{Card{Rarity: "Skybeast"}, "rarity/skybeast.svg"},
+		{Card{Rarity: "Revenant"}, "rarity/revenant.svg"},
+		{Card{Rarity: "Variant"}, "rarity/special.svg"},
+	} {
+		if got := rarityPath(c.card); got != c.want {
+			t.Errorf("rarityPath(%+v) = %q, want %q", c.card, got, c.want)
+		}
+	}
+
+	for _, m := range marks {
+		if m.has(Card{Anomaly: true}) {
+			t.Errorf("an anomaly copy has the %s mark", m.letter)
+		}
 	}
 }
