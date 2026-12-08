@@ -45,7 +45,7 @@ type Card struct {
 	// "Always 3+ copies".
 	Notes []string
 	// Packets are the Menagerie packets that the card is a part of. Each
-	// one is a section under the set list, as the related cards.
+	// one is a section after the related cards, as they are.
 	Packets []Packet
 	// Prints are the printings: the set, the number, the image and the
 	// text of each one.
@@ -188,7 +188,7 @@ func (c Card) View(o Options) peek.View {
 		Sections: []templ.Component{
 			facts(c, o),
 			texts(c, o),
-			peek.More(sets(c, o), packets(c, o), related(c, o)),
+			peek.More(sets(c, o), related(c, o), packets(c, o)),
 		},
 	}
 

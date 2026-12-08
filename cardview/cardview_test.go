@@ -93,7 +93,7 @@ func TestViewLinksToTheGallery(t *testing.T) {
 		`<a aria-current="true" class="kf-cv-print kf-cv-set-row active" href="https://gallery.keyforge.cards/card/troll-brobnar?p=1" rel="noopener" target="_blank"><span class="kf-cv-eye" role="img" aria-label="Shown printing"></span>`,
 		`href="https://gallery.keyforge.cards/card/troll-brobnar?p=0"`,
 		`<span class="kf-cv-set-name">Discovery #051</span>`,
-		`</ul><section class="kf-cv-related kf-cv-packet" data-mk-peek-group><h3 class="mk-card-sub">Menagerie packet: Clocks</h3><p class="kf-cv-packet-text">Clocks appear.</p><ul class="kf-cv-refs"><li><a class="kf-cv-related-card" title="Clock" href="https://gallery.keyforge.cards/card/clock-logos"`,
+		`<section class="kf-cv-related kf-cv-packet" data-mk-peek-group><h3 class="mk-card-sub">Menagerie packet: Clocks</h3><p class="kf-cv-packet-text">Clocks appear.</p><ul class="kf-cv-refs"><li><a class="kf-cv-related-card" title="Clock" href="https://gallery.keyforge.cards/card/clock-logos"`,
 		`<h3 class="mk-card-sub">Evil twin</h3>`,
 		`<a class="kf-cv-related-card" title="Troll" href="https://gallery.keyforge.cards/card/troll-et" rel="noopener" target="_blank"><img src="https://img.example/et.webp" alt="" loading="lazy" width="60" height="84">`,
 	} {
@@ -105,6 +105,18 @@ func TestViewLinksToTheGallery(t *testing.T) {
 	// The view has the shown printing only: one text and one artist.
 	if n := strings.Count(html, `class="kf-cv-text"`); n != 1 {
 		t.Errorf("%d texts, want 1", n)
+	}
+
+	// The packets come after the other related cards.
+	if i, j := strings.Index(
+		html,
+		"Evil twin",
+	), strings.Index(
+		html,
+		"Menagerie packet",
+	); i < 0 ||
+		j < i {
+		t.Errorf("the packet is at %d, before the related cards at %d", j, i)
 	}
 
 	for _, notWant := range []string{"data-print", "hidden>", "<button", "<dt>Menagerie"} {
