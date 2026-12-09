@@ -121,10 +121,10 @@ const (
 // sites serve LiveTilePath and LiveMaskPath.
 var liveTiles = map[string]bool{Chains: true, Bingo: true}
 
-// randomTiles are the apps whose tile shows random content, such as a random
-// deck list: a seed in TileSeedParam picks the content. Their sites serve
+// randomTiles are the apps whose tile shows random content, such as random
+// cards: a seed in TileSeedParam picks the content. Their sites serve
 // LiveTilePath and LiveMaskPath with kfpreview.RandomTile.
-var randomTiles = map[string]bool{Decks: true, Gallery: true}
+var randomTiles = map[string]bool{Gallery: true}
 
 // TileSeeds is the number of seeds of a random tile: a seed is 0 to
 // TileSeeds-1. A small number keeps the caches of the sites small and hot.
@@ -169,4 +169,28 @@ func (a App) LiveTile(seed int) (img, mask string, ok bool) {
 	default:
 		return "", "", false
 	}
+}
+
+// RandomDecklistPath is the path of a random deck list image on the Decks
+// host. The seed in TileSeedParam picks the deck. The answer is a redirect
+// to the deck list image of the deck, at its versioned URL. The redirect
+// stays in the caches for a short time only, and the image for a year.
+const RandomDecklistPath = "/random/decklist.webp"
+
+// The size of a deck list image, as the attributes of its img.
+const (
+	DecklistWidth  = 1200
+	DecklistHeight = 860
+)
+
+// RandomDecklist returns the URL of a random deck list image for the tile
+// of the app, and false if the tile of the app is not a deck list. Only the
+// Decks tile is a deck list. The image is the real deck list image of a
+// deck, not a tile picture, so it has no mask.
+func (a App) RandomDecklist(seed int) (string, bool) {
+	if a.ID != Decks {
+		return "", false
+	}
+
+	return a.Origin() + RandomDecklistPath + "?" + TileSeedParam + "=" + strconv.Itoa(seed), true
 }

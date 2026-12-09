@@ -11,6 +11,7 @@ import (
 	"testing/fstest"
 
 	kfui "github.com/dmikalova/keyforge-ui"
+	"github.com/dmikalova/keyforge-ui/decklist"
 )
 
 // TestPreviews checks that each app has its link preview and its tile, at
@@ -123,7 +124,7 @@ func TestLiveTile(t *testing.T) {
 		id, img, mask string
 		ok            bool
 	}{
-		{kfui.Decks, "https://decks.keyforge.cards/og/tile.jpg?s=42&v=2", "https://decks.keyforge.cards/og/tile.png?s=42&v=2", true},
+		{kfui.Decks, "", "", false},
 		{kfui.Gallery, "https://gallery.keyforge.cards/og/tile.jpg?s=42&v=2", "https://gallery.keyforge.cards/og/tile.png?s=42&v=2", true},
 		{kfui.Chains, "https://chains.keyforge.cards/og/tile.jpg", "https://chains.keyforge.cards/og/tile.png", true},
 		{kfui.Learn, "", "", false},
@@ -164,5 +165,37 @@ func TestTileCardsURL(t *testing.T) {
 
 	if u := kfui.TileCardsURL(); u != "https://gallery.keyforge.cards/og/tile-cards.json" {
 		t.Errorf("TileCardsURL() = %q", u)
+	}
+}
+
+// TestRandomDecklist checks the URL of the random deck list image of the
+// Decks tile: the Decks host, the path and the seed. The other apps have
+// none. The img size is the size of the deck list image.
+func TestRandomDecklist(t *testing.T) {
+	t.Parallel()
+
+	for _, c := range []struct {
+		id, url string
+		ok      bool
+	}{
+		{kfui.Decks, "https://decks.keyforge.cards/random/decklist.webp?s=42", true},
+		{kfui.Gallery, "", false},
+		{kfui.Learn, "", false},
+	} {
+		a, _ := kfui.AppByID(c.id)
+
+		u, ok := a.RandomDecklist(42)
+		if u != c.url || ok != c.ok {
+			t.Errorf("%s: %q %v, want %q %v", c.id, u, ok, c.url, c.ok)
+		}
+	}
+
+	if kfui.DecklistWidth != decklist.OG.W || kfui.DecklistHeight != decklist.OG.H {
+		t.Errorf(
+			"the img size is %dx%d, the image is %v",
+			kfui.DecklistWidth,
+			kfui.DecklistHeight,
+			decklist.OG,
+		)
 	}
 }
