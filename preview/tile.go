@@ -34,15 +34,20 @@ const (
 // same content while the data of the site stays the same.
 type TileDraw func(ctx context.Context, seed int) (preview.Spec, error)
 
+// TileLayers returns the picture and the mask of the random tile of a seed,
+// as TileLayer gives them. A site uses it to draw the tile in another
+// process, such as a render service.
+type TileLayers func(ctx context.Context, seed int) (jpg, mask []byte, err error)
+
 // RandomTile serves the random tile of an app (kfui.App.LiveTile) at
 // kfui.LiveTilePath and kfui.LiveMaskPath. The seed in kfui.TileSeedParam
 // picks the content. It draws the picture and the mask of a seed once
 // (TileLayer), for the two requests at once too, and keeps the pairs of
 // the last seeds. It draws a few tiles at a time.
 type RandomTile struct {
-	draw  TileDraw
-	log   *slog.Logger
-	slots *semaphore.Weighted
+	layers TileLayers
+	log    *slog.Logger
+	slots  *semaphore.Weighted
 
 	mu    sync.Mutex
 	size  int
@@ -64,21 +69,35 @@ type tileCall struct {
 	err  error
 }
 
-// NewRandomTile returns a RandomTile that keeps the pairs of up to size
-// seeds. A nil log means slog.Default.
+// NewRandomTile returns a RandomTile that draws the tiles in this process
+// and keeps the pairs of up to size seeds. A nil log means slog.Default.
 func NewRandomTile(draw TileDraw, size int, log *slog.Logger) *RandomTile {
+	return NewRandomTileLayers(func(ctx context.Context, seed int) ([]byte, []byte, error) {
+		s, err := draw(ctx, seed)
+		if err != nil {
+			return nil, nil, err
+		}
+
+		return TileLayer(s)
+	}, size, log)
+}
+
+// NewRandomTileLayers returns a RandomTile that gets the pairs from layers,
+// such as from a render service, and keeps the pairs of up to size seeds.
+// The draw slots bound the calls of layers. A nil log means slog.Default.
+func NewRandomTileLayers(layers TileLayers, size int, log *slog.Logger) *RandomTile {
 	if log == nil {
 		log = slog.Default()
 	}
 
 	return &RandomTile{
-		draw:  draw,
-		log:   log,
-		slots: semaphore.NewWeighted(tileDraws),
-		size:  max(size, 1),
-		order: list.New(),
-		items: map[int]*list.Element{},
-		calls: map[int]*tileCall{},
+		layers: layers,
+		log:    log,
+		slots:  semaphore.NewWeighted(tileDraws),
+		size:   max(size, 1),
+		order:  list.New(),
+		items:  map[int]*list.Element{},
+		calls:  map[int]*tileCall{},
 	}
 }
 
@@ -137,7 +156,7 @@ func (t *RandomTile) run(ctx context.Context, seed int, c *tileCall) {
 	}
 }
 
-// layer holds a draw slot and draws the tile of a seed.
+// layer holds a draw slot and gets the tile of a seed.
 func (t *RandomTile) layer(ctx context.Context, seed int) (tilePair, error) {
 	if err := t.slots.Acquire(ctx, 1); err != nil {
 		return tilePair{}, err
@@ -145,12 +164,7 @@ func (t *RandomTile) layer(ctx context.Context, seed int) (tilePair, error) {
 
 	defer t.slots.Release(1)
 
-	s, err := t.draw(ctx, seed)
-	if err != nil {
-		return tilePair{}, err
-	}
-
-	jpg, mask, err := TileLayer(s)
+	jpg, mask, err := t.layers(ctx, seed)
 	if err != nil {
 		return tilePair{}, err
 	}

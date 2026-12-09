@@ -202,3 +202,40 @@ func TestRoundPictureArt(t *testing.T) {
 		}
 	}
 }
+
+// TestRandomTileLayers checks a RandomTile that gets the pairs from
+// layers: it serves the bytes of layers, gets a seed once, and answers 503
+// when layers fails.
+func TestRandomTileLayers(t *testing.T) {
+	t.Parallel()
+
+	var n atomic.Int32
+
+	h := kfpreview.NewRandomTileLayers(func(_ context.Context, seed int) ([]byte, []byte, error) {
+		n.Add(1)
+
+		if seed == 9 {
+			return nil, nil, errors.New("the render service is down")
+		}
+
+		return []byte("jpg"), []byte("png"), nil
+	}, 4, nil)
+
+	if w := get(h, kfui.LiveTilePath+"?s=3"); w.Code != http.StatusOK || w.Body.String() != "jpg" {
+		t.Errorf("picture: %d %q", w.Code, w.Body)
+	}
+
+	if w := get(h, kfui.LiveMaskPath+"?s=3"); w.Code != http.StatusOK || w.Body.String() != "png" ||
+		w.Header().Get("Content-Type") != "image/png" {
+		t.Errorf("mask: %d %q %q", w.Code, w.Body, w.Header().Get("Content-Type"))
+	}
+
+	if n.Load() != 1 {
+		t.Errorf("%d calls of layers for one seed, want 1", n.Load())
+	}
+
+	if w := get(h, kfui.LiveTilePath+"?s=9"); w.Code != http.StatusServiceUnavailable ||
+		w.Header().Get("Cache-Control") != "no-store" {
+		t.Errorf("failed layers: %d %q", w.Code, w.Header().Get("Cache-Control"))
+	}
+}
