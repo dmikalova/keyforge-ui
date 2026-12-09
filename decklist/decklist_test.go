@@ -580,8 +580,9 @@ func TestNameSpans(t *testing.T) {
 // and "Enhanced" on the bottom line, and that the set label is at the left
 // under the banner.
 func TestPacketsAndSet(t *testing.T) {
-	// The packets end at the left of "Enhanced".
-	mid := image.Rect(int(barRight)-320, int(barBottom)-30, int(barRight)-140, int(barBottom)+6)
+	// The packets are in the middle of the image, also with cards under the
+	// rule and "Enhanced".
+	mid := image.Rect(600-60, int(barBottom)-30, 600+60, int(barBottom)+6)
 	label := image.Rect(int(colLeft), int(labelBase)-18, int(colLeft)+120, int(labelBase)+4)
 
 	d := sample()
@@ -909,4 +910,36 @@ func TestRarityPath(t *testing.T) {
 			t.Errorf("an anomaly copy has the %s mark", m.letter)
 		}
 	}
+}
+
+// TestProphecyPairs checks that the prophecies pair in the Master Vault
+// order: the first with the second, and the third with the fourth.
+func TestProphecyPairs(t *testing.T) {
+	d := Deck{
+		Token: &Card{Number: "110", Title: "Merchant", Type: "token creature"},
+		Extras: []Card{
+			{Number: "15", Title: "The Cards Will Tell", Type: "prophecy"},
+			{Number: "9", Title: "Look How Far You've Come", Type: "prophecy"},
+			{Number: "13", Title: "Stars Aligned", Type: "prophecy"},
+			{Number: "7", Title: "Heads, I Win", Type: "prophecy"},
+			{Number: "1", Title: "Archon Power", Type: "archon power"},
+		},
+	}
+	items := d.items()
+
+	var got []bool
+	for i := range items {
+		got = append(got, paired(items, i))
+	}
+
+	want := []bool{false, true, false, true, false, false}
+	if !slices.Equal(got, want) {
+		t.Errorf("paired = %v, want %v", got, want)
+	}
+
+	if n := countPairs(items); n != 2 {
+		t.Errorf("countPairs = %d, want 2", n)
+	}
+
+	render(t, d, OG)
 }

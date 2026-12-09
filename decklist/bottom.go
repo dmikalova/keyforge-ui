@@ -106,8 +106,9 @@ func (d Deck) packetsText() string {
 }
 
 // bar draws the rule and the line under it: the cards at the left, the
-// packets, and "Enhanced" at the right end. Without cards, the packets are
-// in the middle. All of it moves down by p.shift.
+// packets in the middle of the image, and "Enhanced" at the right end. If
+// the cards need more room, the packets move right. All of it moves down by
+// p.shift.
 func (p *painter) bar() {
 	ruleY := barRule + p.shift
 	draw.Draw(p.dst, image.Rect(p.s(barLeft), p.s(ruleY), p.s(barRight), p.s(ruleY+1.5)),
@@ -136,11 +137,19 @@ func (p *painter) bar() {
 
 	if text != "" {
 		room := p.packetsRoom(text, items, avail)
-		p.packets(text, mid, right-room, right, false)
-		avail -= room + p.s(barGap)
+		need := p.itemsNeed(items)
+		x := min(max(p.dst.Bounds().Dx()/2-room/2, left+need+p.s(barGap)), right-room)
+		p.packets(text, mid, x, x+room, false)
+		avail = x - left - p.s(barGap)
 	}
 
 	p.itemLine(items, mid, avail)
+}
+
+// itemsNeed returns the width of the cards under the rule at itemOneMin,
+// with the gaps.
+func (p *painter) itemsNeed(items []item) int {
+	return sum(p.itemWidths(items, itemOneMin)) + p.gapsWidth(items, p.s(itemGap))
 }
 
 // packetsRoom returns the width of the packets text on a line with items
@@ -150,9 +159,8 @@ func (p *painter) packetsRoom(text string, items []item, avail int) int {
 	face := p.fonts.face(p.fonts.text, barSize*p.k)
 	full := measure(face, text)
 	least := measure(p.fonts.face(p.fonts.text, barSize*packetsMin*p.k), text)
-	need := sum(p.itemWidths(items, itemOneMin)) + p.s(itemGap)*(len(items)-1)
 
-	return max(min(full, avail-need-p.s(barGap)), least)
+	return max(min(full, avail-p.itemsNeed(items)-p.s(barGap)), least)
 }
 
 // packets draws the text of the Menagerie packets on the line at mid,
@@ -179,9 +187,9 @@ func (p *painter) enhancedAt(mid float64) {
 
 // itemLine draws cards on one line at mid, in avail pixels from the left.
 // The text shrinks until every name fits, and the cards spread over the
-// width with at most itemGapMx between them.
+// width with at most itemGapMx between them. The two prophecies of one
+// card stay close, with a dot between them (paired).
 func (p *painter) itemLine(items []item, mid float64, avail int) {
-	n := len(items)
 	gap := p.s(itemGap)
 	size := itemSize
 
@@ -189,7 +197,7 @@ func (p *painter) itemLine(items []item, mid float64, avail int) {
 
 	for {
 		widths = p.itemWidths(items, size)
-		if sum(widths)+gap*(n-1) <= avail || size <= itemMin {
+		if sum(widths)+p.gapsWidth(items, gap) <= avail || size <= itemMin {
 			break
 		}
 
@@ -197,22 +205,78 @@ func (p *painter) itemLine(items []item, mid float64, avail int) {
 	}
 
 	total := sum(widths)
-	if n > 1 {
-		gap = min(max((avail-total)/(n-1), gap), p.s(itemGapMx))
+	pairs := countPairs(items)
+
+	if open := len(items) - 1 - pairs; open > 0 {
+		gap = min(max((avail-total-pairs*p.s(itemGap))/open, gap), p.s(itemGapMx))
 	}
 
 	// At the smallest size the longest cards are cut to one width, so the
 	// short cards keep their whole names.
-	if total+gap*(n-1) > avail {
-		capWidths(widths, avail-gap*(n-1))
+	if gaps := p.gapsWidth(items, gap); total+gaps > avail {
+		capWidths(widths, avail-gaps)
 	}
 
 	x := p.s(barLeft)
+	dot := p.fonts.face(p.fonts.bold, size*p.k)
 
 	for i, it := range items {
 		p.item(it, x, x+widths[i], size, mid)
-		x += widths[i] + gap
+		x += widths[i]
+
+		if paired(items, i) {
+			w := p.s(itemGap)
+			drawText(p.dst, dot, "·", x+w/2-measure(dot, "·")/2, p.s(mid)+capHeight(dot)/2, muted)
+			x += w
+		} else {
+			x += gap
+		}
 	}
+}
+
+// prophecyKind is the icon path of a prophecy under the rule.
+var prophecyKind = typePath("prophecy")
+
+// paired reports whether the card i and the next card are the two
+// prophecies of one card: the first and the second prophecy, or the third
+// and the fourth, in the Master Vault order.
+func paired(items []item, i int) bool {
+	if i+1 >= len(items) || items[i].kind != prophecyKind || items[i+1].kind != prophecyKind {
+		return false
+	}
+
+	k := 0
+	for _, it := range items[:i] {
+		if it.kind == prophecyKind {
+			k++
+		}
+	}
+
+	return k%2 == 0
+}
+
+// countPairs returns the number of prophecy pairs (paired) in items.
+func countPairs(items []item) int {
+	n := 0
+	for i := range items {
+		if paired(items, i) {
+			n++
+		}
+	}
+
+	return n
+}
+
+// gapsWidth returns the width of the gaps between the cards: gap between
+// two cards, and itemGap in a prophecy pair.
+func (p *painter) gapsWidth(items []item, gap int) int {
+	if len(items) < 2 {
+		return 0
+	}
+
+	pairs := countPairs(items)
+
+	return pairs*p.s(itemGap) + (len(items)-1-pairs)*gap
 }
 
 // item draws one card under the rule from x to end at size, on the line at
