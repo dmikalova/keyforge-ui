@@ -124,9 +124,13 @@ func SetIcon(slug, label string) Icon {
 	return Icon{URL: iconBase + "set/" + slug + ".svg", Mask: true, Label: label}
 }
 
-// TypeIcon returns the icon of a card type, or the zero Icon.
+// TypeIcon returns the icon of a card type, or the zero Icon. The type
+// "The Tide" has the tide icon.
 func TypeIcon(typ, label string) Icon {
 	t := strings.ReplaceAll(strings.ToLower(typ), " ", "")
+	if t == "thetide" {
+		t = "tide"
+	}
 	if t == "reference" {
 		return Icon{URL: referenceIcon, Mask: true, Label: label}
 	}
@@ -160,4 +164,35 @@ func EnhanceIcon(key, label string) Icon {
 	}
 
 	return HouseIcon(key, label)
+}
+
+// referenceTypes are the type names of the reference card groups of
+// keyforge-data (card.Group). A reference card is not one of the four card
+// types: its group tells its kind.
+var referenceTypes = map[string]string{
+	"prophecy":    "Prophecy",
+	"thetide":     "Tide",
+	"archonpower": "Archon Power",
+}
+
+// ReferenceType returns the type name of a reference card group, such as
+// "Prophecy" for the group "prophecy", or "". A deck house of a reference
+// card is its group too.
+func ReferenceType(group string) string {
+	return referenceTypes[strings.ToLower(group)]
+}
+
+// TypeValue returns the type of a card as a value: the name and the icon.
+// typ is the type key of keyforge-data, such as "creature", and label is
+// the name that the site shows for it. A reference card of a known group
+// shows the kind of the group: a prophecy shows "Prophecy" with the
+// prophecy icon, and the tide shows "Tide" with the tide icon.
+func TypeValue(typ, group, label string) Value {
+	if strings.EqualFold(typ, "reference") {
+		if t := ReferenceType(group); t != "" {
+			return Value{Value: t, Icon: TypeIcon(t, t)}
+		}
+	}
+
+	return Value{Value: label, Icon: TypeIcon(typ, label)}
 }

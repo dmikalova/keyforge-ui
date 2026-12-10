@@ -70,3 +70,29 @@ func TestBasicCardEmpty(t *testing.T) {
 		}
 	}
 }
+
+// TestTypeValue checks that a reference card shows the kind of its group,
+// with its icon.
+func TestTypeValue(t *testing.T) {
+	t.Parallel()
+
+	for _, c := range []struct {
+		typ, group, label, want, icon string
+	}{
+		{"reference", "prophecy", "Reference", "Prophecy", "type/prophecy.svg"},
+		{"reference", "thetide", "Reference", "Tide", "type/tide.svg"},
+		{"reference", "archonpower", "Reference", "Archon Power", "type/archonpower.svg"},
+		{"reference", "reference", "Reference", "Reference", "house/reference.svg"},
+		{"creature", "", "Creature", "Creature", "type/creature.svg"},
+		{"The Tide", "", "The Tide", "The Tide", "type/tide.svg"},
+	} {
+		v := cardview.TypeValue(c.typ, c.group, c.label)
+		if v.Value != c.want || !strings.HasSuffix(v.Icon.URL, c.icon) || !v.Icon.Mask {
+			t.Errorf("TypeValue(%q, %q) = %+v, want %s with %s", c.typ, c.group, v, c.want, c.icon)
+		}
+	}
+
+	if got := cardview.ReferenceType("Prophecy"); got != "Prophecy" {
+		t.Errorf("ReferenceType(Prophecy) = %q", got)
+	}
+}

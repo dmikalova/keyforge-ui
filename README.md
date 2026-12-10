@@ -32,7 +32,9 @@ keyforge.cards sites use it. It holds only configuration and text:
   view: the title links to the gallery, and the view has no set list. The
   deck pages, the gallery peek fragment and the games show it. A site
   with the plain fields of a card only fills in `cardview.Basic`, and
-  `Basic.Card` makes the card view. `Options` hold what differs by site:
+  `Basic.Card` makes the card view. `TypeValue` is the type of a card: a
+  reference card shows the kind of its group, such as "Prophecy" or
+  "Tide", with its icon. `Options` hold what differs by site:
   the gallery filter buttons (`Value`), the links to other cards
   (`CardLink`), the set filters and the All Sets view (`SetEnd`,
   `SetsEnd`, `SetsAfter`), no set list (`HideSets`), and every printing
