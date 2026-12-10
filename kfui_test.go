@@ -266,7 +266,8 @@ func TestServices(t *testing.T) {
 	}
 
 	cards, err := kfui.NewSite(kfui.Site{App: kfui.Gallery, Static: fstest.MapFS{}})
-	if err != nil || cards.Account == nil || cards.Account.Me != kfui.LoginURL+"/api/me" {
+	if err != nil || cards.Account == nil || cards.Account.Me != kfui.LoginURL+"/api/me" ||
+		cards.Account.Views != kfui.LoginURL+"/api/view" {
 		t.Fatalf("gallery: %v, account %+v", err, cards.Account)
 	}
 }

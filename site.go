@@ -85,6 +85,8 @@ func NewSite(s Site) (*layout.Site, error) {
 			Me:      LoginURL + "/api/me",
 			Refresh: LoginURL + "/refresh",
 			SignIn:  LoginURL + "/?return=",
+			// The page view counter of login (login ADR 0002).
+			Views: LoginURL + "/api/view",
 		}
 	}
 
