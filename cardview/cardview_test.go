@@ -256,3 +256,19 @@ func TestHideSets(t *testing.T) {
 		t.Errorf("no card text in\n%s", html)
 	}
 }
+
+// TestDecklistIcon checks that the deck list icon takes its attributes.
+func TestDecklistIcon(t *testing.T) {
+	t.Parallel()
+
+	var b strings.Builder
+	if err := cardview.DecklistIcon(templ.Attributes{"class": "decklist-icon"}).
+		Render(context.Background(), &b); err != nil {
+		t.Fatal(err)
+	}
+
+	if s := b.String(); !strings.Contains(s, `class="decklist-icon"`) ||
+		!strings.Contains(s, `viewBox="0 0 40 40"`) {
+		t.Errorf("DecklistIcon = %s", s)
+	}
+}
