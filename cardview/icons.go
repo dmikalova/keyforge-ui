@@ -41,11 +41,11 @@ var (
 		"common", "uncommon", "rare", "special", "anomaly", "eviltwin", "skybeast", "revenant",
 	)
 	setIcons = setOf(
-		"aemberskies", "ageofascension", "anomalyexpansion", "callofthearchons", "crucibleclash",
-		"darktidings", "discovery", "draconianmeasures", "grimreminders", "martiancivilwar",
-		"massmutation", "menagerie", "moremutation", "propheticvisions", "tokensofchange",
-		"unchained2022", "vaultmasters2023", "vaultmasters2024", "vaultmasters2025",
-		"vaultmasters2026", "windsofexchange", "worldscollide",
+		"aemberskies", "ageofascension", "anomalyexpansion", "callofthearchons", "community",
+		"crucibleclash", "darktidings", "discovery", "draconianmeasures", "grimreminders",
+		"martiancivilwar", "massmutation", "menagerie", "moremutation", "propheticvisions",
+		"tokensofchange", "unchained2022", "vaultmasters2023", "vaultmasters2024",
+		"vaultmasters2025", "vaultmasters2026", "windsofexchange", "worldscollide",
 	)
 	typeIcons = setOf(
 		"action", "artifact", "creature", "upgrade", "tokencreature", "archonpower", "prophecy",
