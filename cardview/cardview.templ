@@ -282,11 +282,11 @@ templ EyeIcon() {
 }
 
 // DecklistIcon is the deck list image icon of the keyforge.cards sites: a
-// deck list with three house columns. attrs are the attributes of the svg,
-// such as the class and the size.
+// deck list sheet with three house columns, with no background. A site
+// that wants a backdrop draws it with CSS. attrs are the attributes of the
+// svg, such as the class and the size.
 templ DecklistIcon(attrs templ.Attributes) {
 	<svg viewBox="0 0 40 40" aria-hidden="true" { attrs... }>
-		<rect width="40" height="40" fill="#3d3832"></rect>
 		<rect x="3" y="7" width="34" height="26" rx="2" fill="#ece4d2"></rect>
 		<path d="M6 9h14l1.5 2-1.5 2H6l-1.5-2z" fill="#37342f"></path>
 		<rect x="29" y="8.5" width="5.5" height="5.5" rx="0.8" fill="#37342f"></rect>
