@@ -138,7 +138,6 @@ func TestNewSite(t *testing.T) {
 		Static:   fstest.MapFS{"css/app.css": {Data: []byte("body{}")}},
 		Title:    "KeyForge card gallery",
 		Credits:  []layout.Credit{kfui.CreditMasterVault},
-		Storage:  []layout.Entry{{Name: "kfsearch.size", Purpose: "the card size"}},
 		Feedback: true,
 		Styles:   []string{"css/app.css"},
 	})
@@ -165,12 +164,10 @@ func TestNewSite(t *testing.T) {
 		`<span class="mk-logo-text">KeyForge</span>`,
 		`<span class="mk-name">Cards</span>`,
 		`data-mk-tile="untamed"`,
-		"<code>kf-theme</code>", "<code>kf-theme-mode</code>",
-		kfui.ServerFeedback,
 		"Ghost Galaxy does not endorse this site.",
 		"https://github.com/dmikalova/keyforge-gallery",
-		`<a href="https://keyforge.cards/privacy">Privacy</a>`,
-		`<a href="https://keyforge.cards/terms">Terms</a>`,
+		`<a class="mk-about-link" href="https://keyforge.cards/privacy"`, "<span>Privacy policy</span>",
+		`<a class="mk-about-link" href="https://keyforge.cards/terms"`, "<span>Terms of use</span>",
 		// The site CSS is in the page (mklv-ui layout).
 		`<style>body{}</style>`,
 		`<link rel="preload" href="/static/kfui/font/TeutonFett-Regular.woff?v=`,
@@ -186,8 +183,8 @@ func TestNewSite(t *testing.T) {
 		}
 	}
 
-	if strings.Contains(html, "<code>tz</code>") || strings.Contains(html, "tz.js") {
-		t.Error("a site without TZ lists the tz cookie or loads tz.js")
+	if strings.Contains(html, "tz.js") {
+		t.Error("a site without TZ loads tz.js")
 	}
 
 	if _, err := kfui.NewSite(kfui.Site{App: "nope"}); err == nil {
@@ -210,7 +207,6 @@ func TestNewSiteTZ(t *testing.T) {
 
 	html := b.String()
 	for _, want := range []string{
-		"<code>tz</code>",
 		`<script src="/static/mklv-ui/js/tz.js?v=`,
 		`data-domain="keyforge.cards"`,
 		`<span class="mk-name">KeyFordle</span>`,
@@ -221,12 +217,11 @@ func TestNewSiteTZ(t *testing.T) {
 	}
 }
 
-// TestNewSiteLanguages checks the language cookie in the About dialog and
-// the Language dialog of a site with languages.
+// TestNewSiteLanguages checks the Language dialog of a site with languages.
 func TestNewSiteLanguages(t *testing.T) {
 	t.Parallel()
 
-	site, err := kfui.NewSite(kfui.Site{App: kfui.Gallery, Static: fstest.MapFS{}, Languages: true})
+	site, err := kfui.NewSite(kfui.Site{App: kfui.Gallery, Static: fstest.MapFS{}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -241,7 +236,6 @@ func TestNewSiteLanguages(t *testing.T) {
 
 	html := b.String()
 	for _, want := range []string{
-		"<code>kf-lang</code>",
 		`<html lang="de"`,
 		`data-mk-cookie="kf-lang" data-mk-param="lang" data-mk-default="en" data-mk-domain="keyforge.cards"`,
 		`Deutsch</`,

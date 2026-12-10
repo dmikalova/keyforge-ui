@@ -6,6 +6,7 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/dmikalova/mklv-ui/assets"
+	"github.com/dmikalova/mklv-ui/icons"
 	"github.com/dmikalova/mklv-ui/layout"
 	"github.com/dmikalova/mklv-ui/static"
 )
@@ -25,18 +26,11 @@ type Site struct {
 	Description string
 
 	// Intro tells what the site is and how to use it, in the About dialog.
+	// The privacy policy of keyforge.cards lists the cookies and the data of
+	// every site, and the About dialog links to it.
 	Intro templ.Component
 	// Credits are the credits of the site, such as CreditMasterVault.
 	Credits []layout.Credit
-	// Storage are the localStorage keys of the site.
-	Storage []layout.Entry
-	// Server is what the server of the site keeps, in addition to the
-	// request logs and the feedback.
-	Server []string
-	// Languages tells that the site has the Language setting. The About
-	// dialog then lists the language cookie. The site sets the languages
-	// with Language.
-	Languages bool
 	// TZ tells that the site sets the tz cookie. The pages then load the tz
 	// script of mklv-ui, with the cookie on Domain for every site.
 	TZ bool
@@ -83,22 +77,6 @@ func NewSite(s Site) (*layout.Site, error) {
 		desc = app.Description
 	}
 
-	cookies := []layout.Entry{CookieTheme, CookieThemeMode, CookieSession}
-	if s.TZ {
-		cookies = append(cookies, CookieTZ)
-	}
-
-	if s.Languages {
-		cookies = append(cookies, CookieLang)
-	}
-
-	server := []string{ServerLogs}
-	if s.Feedback {
-		server = append(server, ServerFeedback)
-	}
-
-	server = append(server, s.Server...)
-
 	// Every site but the sign-in service shows the sign-in item of the
 	// header. The service shows its own.
 	var account *layout.Account
@@ -144,20 +122,14 @@ func NewSite(s Site) (*layout.Site, error) {
 		Account:        account,
 		FeedbackHelp:   FeedbackHelp,
 		About: layout.About{
-			Intro:   s.Intro,
-			Credits: s.Credits,
-			Privacy: layout.Privacy{
-				Cookies:   cookies,
-				Storage:   s.Storage,
-				Server:    server,
-				Statement: NoTracking,
-			},
+			Intro:      s.Intro,
+			Credits:    s.Credits,
 			Disclaimer: Disclaimer,
 			Source:     layout.Link{URL: app.SourceURL(), Label: "Source code"},
 			Links: []layout.Link{
-				{URL: landing.URL(), Label: "More KeyForge tools"},
-				{URL: PrivacyURL, Label: "Privacy"},
-				{URL: TermsURL, Label: "Terms"},
+				{URL: landing.URL(), Label: "More KeyForge tools", Icon: icons.Home},
+				{URL: PrivacyURL, Label: "Privacy policy", Icon: icons.Shield},
+				{URL: TermsURL, Label: "Terms of use", Icon: icons.Document},
 			},
 		},
 		Help:      s.Help,
