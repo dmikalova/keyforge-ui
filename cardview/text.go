@@ -58,11 +58,11 @@ func FlavorLines(flavor string, mentions []Mention, self string) [][]TextPart {
 
 // triggerRe finds a trigger list at the start of a line, a sentence, or a
 // quote: "Play:", "Fight/Reap:", "Play/After Fight/After Reap:", "Before
-// Fight:". A trigger in quotes is bold too: the card prints it bold, and it
-// is the trigger of the card that gains it. A trigger after an icon token
+// Fight:", "Reveal:". A trigger in quotes is bold too: the card prints it
+// bold, and it is the trigger of the card that gains it. A trigger after an icon token
 // ("{tide} Play:") is bold, with its colon.
 var triggerRe = regexp.MustCompile(
-	`(?:^|[.!”"’]\s+|[“"‘]|}\s*)((?:(?:After |Before )?(?:Play|Fight|Reap|Action|Omni|Destroyed|Leaves Play|Scrap|Fate)/?)+:)`,
+	`(?:^|[.!”"’]\s+|[“"‘]|}\s*)((?:(?:After |Before )?(?:Play|Fight|Reap|Action|Omni|Destroyed|Leaves Play|Scrap|Fate|Reveal)/?)+:)`,
 )
 
 // TextParts splits a line of card text into runs, with the trigger lists

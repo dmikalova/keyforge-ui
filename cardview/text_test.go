@@ -33,6 +33,7 @@ func TestTextParts(t *testing.T) {
 		{"Destroy a creature. Destroyed: Purge it.", []string{"Destroyed:"}},
 		{"{tide} Play: Raise the tide.", []string{"Play:"}},
 		{"It gains, ‘Destroyed: Draw a card.’", []string{"Destroyed:"}},
+		{"Reveal: Choose an opponent.", []string{"Reveal:"}},
 	}
 	for _, c := range cases {
 		parts := TextParts(c.line)
