@@ -76,6 +76,7 @@ site, err := kfui.NewSite(kfui.Site{
 | `Themes`           | The theme bundle alone                                  |
 | `ThemeConfig`      | The theme config, from `theme/themes.json`              |
 | `Apps`, `AppByID`  | The app registry                                        |
+| `Services`         | The services, such as Login: not on the landing page    |
 | `Groups`, `InGroup`| The groups of the landing page                          |
 | `LogoText`         | The text logo before the page name: "KeyForge"          |
 | `HeadingFont`      | The heading font, TeutonFett                            |

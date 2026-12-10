@@ -251,3 +251,22 @@ func TestNewSiteLanguages(t *testing.T) {
 		}
 	}
 }
+
+func TestServices(t *testing.T) {
+	t.Parallel()
+
+	a, ok := kfui.AppByID(kfui.Login)
+	if !ok || a.Host != "login.keyforge.cards" || a.Group != "" {
+		t.Fatalf("login %+v %v", a, ok)
+	}
+
+	for _, app := range kfui.Apps {
+		if app.ID == kfui.Login {
+			t.Fatal("login is in Apps: the landing page would show it")
+		}
+	}
+
+	if _, err := kfui.NewSite(kfui.Site{App: kfui.Login, Static: fstest.MapFS{}}); err != nil {
+		t.Fatal(err)
+	}
+}

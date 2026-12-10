@@ -1,5 +1,7 @@
 package kfui
 
+import "slices"
+
 // Group is a group of apps on the landing page.
 type Group string
 
@@ -42,6 +44,19 @@ const (
 	Chains    = "chains"
 	Bingo     = "bingo"
 )
+
+// Login is the ID of the sign-in service. It is in Services, not in Apps:
+// it is not a tool, so the landing page and the previews leave it out.
+const Login = "login"
+
+// Services are the sites that serve the other sites, such as the sign-in.
+// NewSite and AppByID find them too.
+var Services = []App{
+	{
+		ID: Login, Name: "Login", Host: "login.keyforge.cards", Repo: "login",
+		Description: "Sign in to the keyforge.cards sites",
+	},
+}
 
 // Apps are the sites, in landing page order.
 var Apps = []App{
@@ -97,7 +112,7 @@ func (a App) SourceURL() string { return "https://github.com/dmikalova/" + a.Rep
 
 // AppByID returns the app with the ID.
 func AppByID(id string) (App, bool) {
-	for _, a := range Apps {
+	for _, a := range slices.Concat(Apps, Services) {
 		if a.ID == id {
 			return a, true
 		}
