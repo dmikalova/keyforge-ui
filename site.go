@@ -87,6 +87,8 @@ func NewSite(s Site) (*layout.Site, error) {
 			SignIn:  LoginURL + "/?return=",
 			// The page view counter of login (login ADR 0002).
 			Views: LoginURL + "/api/view",
+			// The menu shows it to an admin only.
+			Admin: AdminURL,
 		}
 	}
 

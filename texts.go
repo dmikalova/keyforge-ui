@@ -88,6 +88,9 @@ const FeedbackHelp = "Report a bug, a wrong card or an idea. The message goes " 
 const (
 	// LoginURL is the sign-in service of all the keyforge.cards sites.
 	LoginURL = "https://login." + Domain
+	// AdminURL is the admin pages of all the keyforge.cards sites. The
+	// sign-in service serves them.
+	AdminURL = "https://admin." + Domain
 	// PrivacyURL is the privacy policy of all the keyforge.cards sites.
 	PrivacyURL = "https://" + Domain + "/privacy"
 	// TermsURL is the terms of use of all the keyforge.cards sites.
