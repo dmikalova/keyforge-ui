@@ -67,7 +67,8 @@ site, err := kfui.NewSite(kfui.Site{
 - Render each page in `layout.Shell(site, page)`.
 - The About dialog gets the disclaimer, the cookies (`kf-theme`,
   `kf-theme-mode`, and `tz` with `TZ`), the request logs, the feedback
-  line, the source link and the link to keyforge.cards.
+  line, the source link, the link to keyforge.cards, and the links to the
+  privacy policy and the terms of use (`PrivacyURL`, `TermsURL`).
 
 | Function or value  | Use                                                     |
 | ------------------ | ------------------------------------------------------- |

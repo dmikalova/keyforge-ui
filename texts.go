@@ -75,6 +75,15 @@ const (
 const FeedbackHelp = "Report a bug, a wrong card or an idea. The message goes " +
 	"to the maintainer of the site, with the address of this page."
 
+// The site-wide legal pages on the landing site. The About dialog of every
+// site links to them.
+const (
+	// PrivacyURL is the privacy policy of all the keyforge.cards sites.
+	PrivacyURL = "https://" + Domain + "/privacy"
+	// TermsURL is the terms of use of all the keyforge.cards sites.
+	TermsURL = "https://" + Domain + "/terms"
+)
+
 // BucketOrigin is the origin of PublicBucket. Each page preconnects to it,
 // because the card images and the icons come from it.
 const BucketOrigin = "https://storage.googleapis.com"

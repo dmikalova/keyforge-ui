@@ -169,6 +169,8 @@ func TestNewSite(t *testing.T) {
 		kfui.ServerFeedback,
 		"Ghost Galaxy does not endorse this site.",
 		"https://github.com/dmikalova/keyforge-gallery",
+		`<a href="https://keyforge.cards/privacy">Privacy</a>`,
+		`<a href="https://keyforge.cards/terms">Terms</a>`,
 		// The site CSS is in the page (mklv-ui layout).
 		`<style>body{}</style>`,
 		`<link rel="preload" href="/static/kfui/font/TeutonFett-Regular.woff?v=`,
