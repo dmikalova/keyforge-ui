@@ -22,28 +22,28 @@ keyforge.cards sites use it. It holds only configuration and text:
 - The dev commands that sample the house colors from the card images.
 - The preview images of the apps: the link preview and the tile picture,
   made by `mage previews` and embedded.
-- The card view settings: `Card` maps the data of a card to the card view
-  of mklv-ui `peek`. A site turns on its sections (`SectionLine`,
-  `SectionStats`, `SectionTraits`, `SectionNotes`, `SectionText`,
-  `SectionFlavor`, `SectionSets`, `SectionRelated`, `SectionGallery`).
-  The hover peek hides the sets and the related cards. `Compact` is the
-  line and the gallery link.
-  `PeekURL` is the card view of a card from the gallery, for a site
-  without card data. The type, rarity and mark icons come from the
-  keyforge-data icons.
-- The full card view of the gallery and the deck pages: package
-  `cardview`. `cardview.Card` holds the facts, the text of each printing,
-  the sets, the Menagerie packets and the related cards. `Options` hold
-  what differs by site: the gallery filter buttons (`Value`), the links
-  to other cards (`CardLink`), the set filters and the All Sets view
-  (`SetEnd`, `SetsEnd`, `SetsAfter`), no set list (`HideSets`), and
-  every printing or the shown one (`AllPrints`). A site that shows no
-  packets or related cards leaves them empty. Without the options, the sets and the related cards link
-  to the gallery in a new tab. The style sheet is `CardViewCSS`.
+- The links to the gallery: `GalleryCardURL` is the card page of a card.
+  `PeekURL` is the standard card view of a card as an HTML fragment from
+  the gallery, for a site without card data. The mark icons come from the
+  keyforge-data icons (`MarkIcon`).
+- The card view of every site: package `cardview`. `cardview.Card` holds
+  the facts, the text of each printing, the sets, the Menagerie packets
+  and the related cards. `Standard` gives the options of the standard
+  view: the title links to the gallery, and the view has no set list. The
+  deck pages, the gallery peek fragment and the games show it. A site
+  with the plain fields of a card only fills in `cardview.Basic`, and
+  `Basic.Card` makes the card view. `Options` hold what differs by site:
+  the gallery filter buttons (`Value`), the links to other cards
+  (`CardLink`), the set filters and the All Sets view (`SetEnd`,
+  `SetsEnd`, `SetsAfter`), no set list (`HideSets`), and every printing
+  or the shown one (`AllPrints`). A site that shows no packets or related
+  cards leaves them empty. Without the options, the sets and the related
+  cards link to the gallery in a new tab. The style sheet is
+  `CardViewCSS`. Each site that shows a card view puts it in its styles.
 
 The components and their behavior are in mklv-ui. Do not add a component
 here. The card view (`cardview`) is the one exception: it shows KeyForge
-data, and two sites show it.
+data, and every site shows it.
 
 ## Use it in a site
 

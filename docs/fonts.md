@@ -39,7 +39,7 @@ browser gets a font only when the page shows text in it.
 To use a card font on a site, set `font-family: var(--kf-font-stat)` or
 `font-family: var(--kf-font-card)` on the element. Or put the class `kf-stat`
 (`kfui.ClassStat`) or `kf-card-font` (`kfui.ClassCardFont`) on it. The
-card view (`Card.View`) puts them on the power, the armor, the Æmber and
+card view (`cardview`) puts `kf-card-font` on the type and
 the traits.
 
 ## Teuton Fett

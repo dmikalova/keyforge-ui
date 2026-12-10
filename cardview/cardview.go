@@ -1,8 +1,9 @@
 // Package cardview is the card view of the keyforge.cards sites: the image
-// of one printing and every field of the card. The card gallery and the
-// deck pages show it. A site fills in a Card and gives the Options of its
-// own: the gallery makes each value a filter button, and the deck pages
-// link each set and each related card to the gallery.
+// of one printing and every field of the card. Every site shows it. A site
+// fills in a Card, or a Basic for the plain fields of a card, and gives
+// the Options. Standard are the options of the standard view: the deck
+// pages, the gallery peek fragment and the games show it. The gallery card
+// page has options of its own: it makes each value a filter button.
 //
 // The view is a mklv-ui peek.View. The style sheet is kfui.CardViewCSS.
 package cardview
