@@ -261,7 +261,7 @@ func TestServices(t *testing.T) {
 	}
 
 	login, err := kfui.NewSite(kfui.Site{App: kfui.Login, Static: fstest.MapFS{}})
-	if err != nil || login.Account != nil {
+	if err != nil || login.Account == nil || login.Account.SignOut != kfui.LoginURL+"/api/logout" {
 		t.Fatalf("login: %v, account %+v", err, login.Account)
 	}
 

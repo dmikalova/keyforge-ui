@@ -77,20 +77,16 @@ func NewSite(s Site) (*layout.Site, error) {
 		desc = app.Description
 	}
 
-	// Every site but the sign-in service shows the sign-in item of the
-	// header. The service shows its own.
-	var account *layout.Account
-	if app.ID != Login {
-		account = &layout.Account{
-			Me:      LoginURL + "/api/me",
-			Refresh: LoginURL + "/refresh",
-			SignIn:  LoginURL + "/?return=",
-			// The page view counter of login (login ADR 0002).
-			Views: LoginURL + "/api/view",
-			// The menu shows it to an admin only.
-			Admin:   AdminURL,
-			SignOut: LoginURL + "/api/logout",
-		}
+	// Every site shows the account in the menu, the sign-in service too.
+	account := &layout.Account{
+		Me:      LoginURL + "/api/me",
+		Refresh: LoginURL + "/refresh",
+		SignIn:  LoginURL + "/?return=",
+		// The page view counter of login (login ADR 0002).
+		Views: LoginURL + "/api/view",
+		// The menu shows it to an admin only.
+		Admin:   AdminURL,
+		SignOut: LoginURL + "/api/logout",
 	}
 
 	landing, _ := AppByID(Landing)
