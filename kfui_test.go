@@ -146,7 +146,7 @@ func TestNewSite(t *testing.T) {
 	}
 
 	if site.Name != "Cards" || site.Origin != "https://gallery.keyforge.cards" ||
-		site.Parent.URL != "https://keyforge.cards" || site.LogoText != "KeyForge" || site.Logo.Src != "" {
+		site.Parent.URL != "https://keyforge.cards" || site.LogoText != "keyforge.cards" || site.Logo.Src != "" {
 		t.Errorf("site %+v", site)
 	}
 
@@ -161,7 +161,7 @@ func TestNewSite(t *testing.T) {
 		`<link rel="preconnect" href="https://storage.googleapis.com">`,
 		"Search every KeyForge card",
 		`<a class="mk-mark" href="https://keyforge.cards"`,
-		`<span class="mk-logo-text">KeyForge</span>`,
+		`<span class="mk-logo-text">keyforge.cards</span>`,
 		`<span class="mk-name">Cards</span>`,
 		`data-mk-tile="untamed"`,
 		"Ghost Galaxy does not endorse this site.",

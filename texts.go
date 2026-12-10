@@ -7,8 +7,9 @@ import "github.com/dmikalova/mklv-ui/layout"
 const PublicBucket = "https://storage.googleapis.com/mklv-keyforge-cards-public/"
 
 // LogoText is the text logo before the page name in the header, in the
-// heading font.
-const LogoText = "KeyForge"
+// heading font. It is the domain, not "KeyForge", so that no site looks like
+// an official KeyForge product.
+const LogoText = "keyforge.cards"
 
 // Disclaimer is the notice of the rights of Ghost Galaxy. Every site shows
 // it in its About dialog.
