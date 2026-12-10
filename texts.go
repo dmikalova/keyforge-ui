@@ -43,6 +43,13 @@ var (
 		Purpose:  "the theme that you chose, for all the keyforge.cards sites",
 		Lifetime: "1 year",
 	}
+	// CookieSession is the sign-in of login.keyforge.cards. The login
+	// service sets it for every site of the domain.
+	CookieSession = layout.Entry{
+		Name:     "kf_session",
+		Purpose:  "your sign-in, set by login.keyforge.cards when you sign in",
+		Lifetime: "up to 1 year, renewed when you visit",
+	}
 	// CookieThemeMode keeps the mode that the reader chose.
 	CookieThemeMode = layout.Entry{
 		Name:     ThemeCookie + "-mode",
@@ -78,6 +85,8 @@ const FeedbackHelp = "Report a bug, a wrong card or an idea. The message goes " 
 // The site-wide legal pages on the landing site. The About dialog of every
 // site links to them.
 const (
+	// LoginURL is the sign-in service of all the keyforge.cards sites.
+	LoginURL = "https://login." + Domain
 	// PrivacyURL is the privacy policy of all the keyforge.cards sites.
 	PrivacyURL = "https://" + Domain + "/privacy"
 	// TermsURL is the terms of use of all the keyforge.cards sites.

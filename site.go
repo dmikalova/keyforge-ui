@@ -83,7 +83,7 @@ func NewSite(s Site) (*layout.Site, error) {
 		desc = app.Description
 	}
 
-	cookies := []layout.Entry{CookieTheme, CookieThemeMode}
+	cookies := []layout.Entry{CookieTheme, CookieThemeMode, CookieSession}
 	if s.TZ {
 		cookies = append(cookies, CookieTZ)
 	}
@@ -98,6 +98,17 @@ func NewSite(s Site) (*layout.Site, error) {
 	}
 
 	server = append(server, s.Server...)
+
+	// Every site but the sign-in service shows the sign-in item of the
+	// header. The service shows its own.
+	var account *layout.Account
+	if app.ID != Login {
+		account = &layout.Account{
+			Me:      LoginURL + "/api/me",
+			Refresh: LoginURL + "/refresh",
+			SignIn:  LoginURL + "/?return=",
+		}
+	}
 
 	landing, _ := AppByID(Landing)
 	heading := HeadingFont
@@ -130,6 +141,7 @@ func NewSite(s Site) (*layout.Site, error) {
 		TZ:             s.TZ,
 		TZDomain:       tzDomain(s.TZ),
 		Feedback:       s.Feedback,
+		Account:        account,
 		FeedbackHelp:   FeedbackHelp,
 		About: layout.About{
 			Intro:   s.Intro,

@@ -266,7 +266,13 @@ func TestServices(t *testing.T) {
 		}
 	}
 
-	if _, err := kfui.NewSite(kfui.Site{App: kfui.Login, Static: fstest.MapFS{}}); err != nil {
-		t.Fatal(err)
+	login, err := kfui.NewSite(kfui.Site{App: kfui.Login, Static: fstest.MapFS{}})
+	if err != nil || login.Account != nil {
+		t.Fatalf("login: %v, account %+v", err, login.Account)
+	}
+
+	cards, err := kfui.NewSite(kfui.Site{App: kfui.Gallery, Static: fstest.MapFS{}})
+	if err != nil || cards.Account == nil || cards.Account.Me != kfui.LoginURL+"/api/me" {
+		t.Fatalf("gallery: %v, account %+v", err, cards.Account)
 	}
 }
