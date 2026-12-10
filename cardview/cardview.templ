@@ -52,10 +52,10 @@ templ facts(c Card, o Options) {
 	</dl>
 }
 
-// row is a row of values. card shows the values in Ropa Sans, the font of
-// the type line of the printed cards. Each value but the first has a dot
-// before it (the CSS). The dot of a value at the start of a line is out of
-// the row, so a line never starts or ends with a dot.
+// row is a row of values. card shows the values in KF Card (Ropa Sans),
+// the font of the type line of the printed cards. Each value but the first
+// has a dot before it (the CSS). The dot of a value at the start of a line
+// is out of the row, so a line never starts or ends with a dot.
 templ row(label string, vs []Value, card bool, o Options) {
 	if len(vs) > 0 && vs[0].Value != "" {
 		<dt>{ label }</dt>

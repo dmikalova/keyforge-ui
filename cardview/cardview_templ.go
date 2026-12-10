@@ -269,10 +269,10 @@ func facts(c Card, o Options) templ.Component {
 	})
 }
 
-// row is a row of values. card shows the values in Ropa Sans, the font of
-// the type line of the printed cards. Each value but the first has a dot
-// before it (the CSS). The dot of a value at the start of a line is out of
-// the row, so a line never starts or ends with a dot.
+// row is a row of values. card shows the values in KF Card (Ropa Sans),
+// the font of the type line of the printed cards. Each value but the first
+// has a dot before it (the CSS). The dot of a value at the start of a line
+// is out of the row, so a line never starts or ends with a dot.
 func row(label string, vs []Value, card bool, o Options) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context

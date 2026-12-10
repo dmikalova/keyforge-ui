@@ -18,15 +18,16 @@ import (
 )
 
 // fontSet is the fonts of the image: Teuton Fett for the deck name and the
-// house names, Ropa Sans for the card names and the labels, and Inter Bold
+// house names, KF Card for the card names and the labels, and Inter Bold
 // for the numbers. A heading with a letter that Teuton Fett does not have
-// falls back to Inter Bold. A text with a letter that Ropa Sans does not
+// falls back to Inter Bold. A text with a letter that KF Card does not
 // have falls back to Inter. The fonts are shared. The faces are not safe
 // for concurrent use, so each render has its own.
 type fontSet struct {
 	heading, bold, text *opentype.Font
 	headingScale        float64
-	// card is Ropa Sans, the font of the type line of the printed cards.
+	// card is KF Card, our Ropa Sans with the accented Latin letters, the
+	// font of the type line of the printed cards.
 	card      *opentype.Font
 	cardScale float64
 	// fallback are the fonts of a deck name in a script that Teuton Fett
@@ -52,7 +53,7 @@ var sharedFonts = sync.OnceValues(func() (fontSet, error) {
 		return fontSet{}, err
 	}
 
-	card, err := opentype.Parse(ropaSans)
+	card, err := opentype.Parse(kfCard)
 	if err != nil {
 		return fontSet{}, err
 	}
@@ -67,17 +68,17 @@ var sharedFonts = sync.OnceValues(func() (fontSet, error) {
 	}, nil
 })
 
-// ropaSans is Ropa Sans Regular, cut to the Latin letters (docs/fonts.md).
+// kfCard is KF Card Regular, cut to the Latin letters (docs/fonts.md).
 //
-//go:embed fonts/RopaSans-Regular-subset.ttf
-var ropaSans []byte
+//go:embed fonts/KFCard-Regular-subset.ttf
+var kfCard []byte
 
-// cardScale makes Ropa Sans, a narrow font with short lowercase letters, as
+// cardScale makes KF Card, a narrow font with short lowercase letters, as
 // large as Inter.
 const cardScale = 1.12
 
-// textFont returns the font of a card name or a label with its scale: Ropa
-// Sans, else Inter if Ropa Sans does not have every letter of s.
+// textFont returns the font of a card name or a label with its scale: KF
+// Card, else Inter if KF Card does not have every letter of s.
 func (fs *fontSet) textFont(s string) (*opentype.Font, float64) {
 	if covers(fs.card, s) {
 		return fs.card, fs.cardScale

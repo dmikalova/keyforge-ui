@@ -53,6 +53,6 @@ func MarkIcon(name string) string {
 const (
 	// ClassStat shows the power, the armor and the Æmber in Bombardier.
 	ClassStat = "kf-stat"
-	// ClassCardFont shows the type and the traits in Ropa Sans.
+	// ClassCardFont shows the type and the traits in KF Card (Ropa Sans).
 	ClassCardFont = "kf-card-font"
 )

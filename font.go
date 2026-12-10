@@ -39,7 +39,8 @@ var HeadingFont = layout.HeadingFont{
 //
 //   - --kf-font-stat: Bombardier, the font of the power and the armor
 //     numbers.
-//   - --kf-font-card: Ropa Sans, the font of the type line and the traits.
+//   - --kf-font-card: KF Card, our modified Ropa Sans, the font of the type
+//     line and the traits.
 //
 // A browser gets a font file only when a page shows text in the font.
 const CardFontsCSS = FontPrefix + "font/card.css"

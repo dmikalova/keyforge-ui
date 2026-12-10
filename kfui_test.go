@@ -175,7 +175,7 @@ func TestNewSite(t *testing.T) {
 		`--mk-font-heading:"TeutonFett",-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;--mk-font-heading-weight:400`,
 		// The card fonts are in the page, with versioned URLs.
 		`src: url("/static/kfui/font/Bombardier-subset.woff2?v=`,
-		`src: url("/static/kfui/font/RopaSans-Regular-subset.woff2?v=`,
+		`src: url("/static/kfui/font/KFCard-Regular-subset.woff2?v=`,
 		`--kf-font-stat: "Bombardier"`,
 	} {
 		if !strings.Contains(html, want) {

@@ -1,5 +1,9 @@
 Copyright 2013 The Ropa Sans Project Authors (nikoltchev@lettersoup.de), with Reserved Font Name "Ropa Sans".
 
+KF Card is a Modified Version of Ropa Sans 1.100. In 2026 keyforge.cards added accented
+Latin letters and renamed the font (docs/fonts.md). KF Card is not Ropa Sans, and it does
+not use the Reserved Font Name. The modifications are under the same license.
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
