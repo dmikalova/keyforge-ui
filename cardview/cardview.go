@@ -100,6 +100,9 @@ type Print struct {
 	Text [][]TextPart
 	// Flavor is the flavor text, one line in each element.
 	Flavor [][]TextPart
+	// After is a second text box under the card text, one line in each
+	// element, such as the skip ability of a Community card.
+	After [][]TextPart
 	// Artist is the artist of the printing, or an empty value.
 	Artist Value
 	// Errors are the Master Vault data errors of the printing, such as

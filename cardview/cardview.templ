@@ -93,7 +93,8 @@ templ Label(v Value) {
 }
 
 // texts are the card text and the flavor text of each printing that the
-// view has. The shown printing's text is visible.
+// view has, and the box under it (Print.After). The shown printing's text
+// is visible.
 templ texts(c Card, o Options) {
 	for _, p := range c.prints(o) {
 		if len(p.Text) > 0 || len(p.Flavor) > 0 {
@@ -111,6 +112,15 @@ templ texts(c Card, o Options) {
 							}
 							@TextView(line, o)
 						}
+					</p>
+				}
+			</div>
+		}
+		if len(p.After) > 0 {
+			<div class="kf-cv-text kf-cv-text-after" { printAttrs(p, c, o)... }>
+				for _, line := range p.After {
+					<p>
+						@TextView(line, o)
 					</p>
 				}
 			</div>

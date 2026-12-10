@@ -272,3 +272,29 @@ func TestDecklistIcon(t *testing.T) {
 		t.Errorf("DecklistIcon = %s", s)
 	}
 }
+
+// TestAfter checks that Print.After is a second text box under the card
+// text, with its bold run.
+func TestAfter(t *testing.T) {
+	t.Parallel()
+
+	c := troll()
+	for i := range c.Prints {
+		c.Prints[i].After = [][]cardview.TextPart{
+			{{Text: "Skip:", Bold: true}, {Text: " Gain 1 Æmber."}},
+		}
+	}
+
+	html := render(t, peek.Card(c.View(cardview.Options{HideSets: true})))
+
+	text := strings.Index(html, `<div class="kf-cv-text">`)
+	after := strings.Index(html, `<div class="kf-cv-text kf-cv-text-after">`)
+
+	if text < 0 || after < text {
+		t.Fatalf("no second text box after the card text in\n%s", html)
+	}
+
+	if !strings.Contains(html[after:], "<strong>Skip:</strong> Gain 1 Æmber.") {
+		t.Errorf("no bold Skip: in\n%s", html[after:])
+	}
+}
