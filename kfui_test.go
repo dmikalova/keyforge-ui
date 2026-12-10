@@ -172,7 +172,7 @@ func TestNewSite(t *testing.T) {
 		`<style>body{}</style>`,
 		`<link rel="preload" href="/static/kfui/font/TeutonFett-Regular.woff?v=`,
 		`@font-face{font-family:"TeutonFett";src:url("/static/kfui/font/TeutonFett-Regular.woff?v=`,
-		`--mk-font-heading:"TeutonFett",serif;--mk-font-heading-weight:400`,
+		`--mk-font-heading:"TeutonFett",-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;--mk-font-heading-weight:400`,
 		// The card fonts are in the page, with versioned URLs.
 		`src: url("/static/kfui/font/Bombardier-subset.woff2?v=`,
 		`src: url("/static/kfui/font/RopaSans-Regular-subset.woff2?v=`,

@@ -28,6 +28,9 @@ var HeadingFont = layout.HeadingFont{
 	File:    layout.Font{Name: FontPrefix + "font/TeutonFett-Regular.woff", Type: "font/woff"},
 	Weight:  400,
 	Preload: true,
+	// Teuton has Latin letters only. A sans-serif fallback draws CJK, Thai, and
+	// the other scripts closer to the rest of the page than "serif" does.
+	Fallback: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif`,
 }
 
 // CardFontsCSS is the style sheet of the card fonts (docs/fonts.md). NewSite
