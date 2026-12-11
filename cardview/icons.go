@@ -208,7 +208,8 @@ func TypeValue(typ, group, label string) Value {
 // EnhanceValues returns the Enhance row of a card: one value for each
 // enhance key, with the icon once for each enhancement. The bonus icons
 // come first in the card text order, then the houses by key. name gives
-// the name of a key, such as "Capture".
+// the name of a key, such as "Capture". The term of a value is the gallery
+// filter of the count, such as "enhance:capture=2".
 func EnhanceValues(counts map[string]int, name func(key string) string) []Value {
 	rank := func(k string) int {
 		if i := slices.Index(enhanceOrder, k); i >= 0 {
@@ -229,9 +230,10 @@ func EnhanceValues(counts map[string]int, name func(key string) string) []Value 
 			continue
 		}
 
-		n := name(k)
+		n, c := name(k), strconv.Itoa(counts[k])
 		out = append(out, Value{
-			Value: strconv.Itoa(counts[k]) + " " + n, Icon: EnhanceIcon(k, n), Repeat: counts[k],
+			Value: c + " " + n, Icon: EnhanceIcon(k, n), Repeat: counts[k],
+			Term: "enhance:" + k + "=" + c,
 		})
 	}
 

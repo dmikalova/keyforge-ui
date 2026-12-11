@@ -316,7 +316,8 @@ func TestEnhanceValues(t *testing.T) {
 		got = append(got, v.Value)
 	}
 
-	if strings.Join(got, ", ") != "1 Æmber, 2 Capture, 1 Draw, 1 Dis" {
+	if strings.Join(got, ", ") != "1 Æmber, 2 Capture, 1 Draw, 1 Dis" ||
+		vs[1].Term != "enhance:capture=2" {
 		t.Errorf("EnhanceValues = %v", got)
 	}
 
