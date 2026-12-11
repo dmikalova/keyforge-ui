@@ -97,6 +97,18 @@
   margin-right: 0.3em;
 }
 
+/* The bonus icons of an Enhance row: one icon for each enhancement, close
+   together. */
+.kf-cv-repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1em;
+}
+
+.kf-cv-facts dd .kf-cv-repeat .kf-cv-icon {
+  margin-right: 0;
+}
+
 /* The power and the armor of a creature, as on the card frame: a white
    number on the red eight-point badge or on the grey shield, in
    Bombardier. The badge is a little smaller than the number needs, and

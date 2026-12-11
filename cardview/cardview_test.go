@@ -298,3 +298,32 @@ func TestAfter(t *testing.T) {
 		t.Errorf("no bold Skip: in\n%s", html[after:])
 	}
 }
+
+// TestEnhanceValues checks that the Enhance row shows one icon for each
+// enhancement, with the count and the name as the label, in the card text
+// order and the houses last.
+func TestEnhanceValues(t *testing.T) {
+	name := func(k string) string {
+		return map[string]string{"capture": "Capture", "draw": "Draw", "aember": "Æmber", "dis": "Dis"}[k]
+	}
+	vs := cardview.EnhanceValues(
+		map[string]int{"draw": 1, "dis": 1, "capture": 2, "aember": 1},
+		name,
+	)
+
+	var got []string
+	for _, v := range vs {
+		got = append(got, v.Value)
+	}
+
+	if strings.Join(got, ", ") != "1 Æmber, 2 Capture, 1 Draw, 1 Dis" {
+		t.Errorf("EnhanceValues = %v", got)
+	}
+
+	html := render(t, cardview.Label(vs[1]))
+	if strings.Count(html, "bonus/capture.svg") != 2 ||
+		!strings.Contains(html, `role="img" aria-label="2 Capture" title="2 Capture"`) ||
+		strings.Contains(html, "Capture</") {
+		t.Errorf("Label = %s", html)
+	}
+}

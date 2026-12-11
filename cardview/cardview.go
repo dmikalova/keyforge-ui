@@ -72,6 +72,10 @@ type Value struct {
 	// Href is a page of the value, such as the gallery page /house/dis, or
 	// empty. The view does not show it. A site hook can use it.
 	Href string
+	// Repeat shows the icon this many times in place of the text, as the
+	// bonus icons of an Enhance row. Value is then the hover text and the
+	// accessible label, such as "2 Capture".
+	Repeat int
 }
 
 // Packet is one Menagerie packet: a section with the name as its heading,

@@ -1,6 +1,10 @@
 package cardview
 
 import (
+	"cmp"
+	"maps"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/a-h/templ"
@@ -53,8 +57,12 @@ var (
 	)
 	// enhanceIcons are the enhance icons that are not houses. Each has a
 	// full-color icon in bonus/: the Master Vault bonus icon, traced.
-	enhanceIcons = setOf("aember", "capture", "damage", "draw", "discard", "power")
+	enhanceIcons = setOf(enhanceOrder...)
 )
+
+// enhanceOrder is the order of the enhance icons that are not houses, as
+// Master Vault and the card text list them.
+var enhanceOrder = []string{"aember", "capture", "damage", "draw", "discard", "power"}
 
 // houseParents maps a faction without an icon of its own to its house:
 // Elders is a Mars faction.
@@ -195,4 +203,37 @@ func TypeValue(typ, group, label string) Value {
 	}
 
 	return Value{Value: label, Icon: TypeIcon(typ, label)}
+}
+
+// EnhanceValues returns the Enhance row of a card: one value for each
+// enhance key, with the icon once for each enhancement. The bonus icons
+// come first in the card text order, then the houses by key. name gives
+// the name of a key, such as "Capture".
+func EnhanceValues(counts map[string]int, name func(key string) string) []Value {
+	rank := func(k string) int {
+		if i := slices.Index(enhanceOrder, k); i >= 0 {
+			return i
+		}
+
+		return len(enhanceOrder)
+	}
+
+	keys := slices.SortedFunc(maps.Keys(counts), func(a, b string) int {
+		return cmp.Or(cmp.Compare(rank(a), rank(b)), cmp.Compare(a, b))
+	})
+
+	out := make([]Value, 0, len(keys))
+
+	for _, k := range keys {
+		if counts[k] <= 0 {
+			continue
+		}
+
+		n := name(k)
+		out = append(out, Value{
+			Value: strconv.Itoa(counts[k]) + " " + n, Icon: EnhanceIcon(k, n), Repeat: counts[k],
+		})
+	}
+
+	return out
 }

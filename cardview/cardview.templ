@@ -82,10 +82,17 @@ templ value(v Value, o Options) {
 	}
 }
 
-// Label is the text of a value: its icon and its name, or its badge.
+// Label is the text of a value: its icon and its name, its badge, or its
+// icon repeated (Value.Repeat).
 templ Label(v Value) {
 	if v.Badge != "" {
 		<span class={ "kf-cv-badge", "kf-cv-" + v.Badge }>{ v.Value }</span>
+	} else if v.Repeat > 0 && v.Icon.URL != "" {
+		<span class="kf-cv-repeat" role="img" aria-label={ v.Value } title={ v.Value }>
+			for range v.Repeat {
+				@IconView(v.Icon)
+			}
+		</span>
 	} else {
 		@IconView(v.Icon)
 		{ v.Value }
