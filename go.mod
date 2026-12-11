@@ -2,9 +2,11 @@ module github.com/dmikalova/keyforge-ui
 
 go 1.27.4
 
+toolchain go1.27.5
+
 require (
 	github.com/a-h/templ v0.3.1118
-	github.com/dmikalova/mklv-ui v0.50.0
+	github.com/dmikalova/mklv-ui v0.54.0
 	github.com/dmikalova/project-standards v1.39.1
 	github.com/magefile/mage v1.17.2
 	github.com/srwiley/oksvg v0.0.0-20221011165216-be6e8873101c

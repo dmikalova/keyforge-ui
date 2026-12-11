@@ -36,6 +36,10 @@ var (
 	}
 )
 
+// SignedInCookie is the hint cookie of login (layout.Account.Hint): "1"
+// while a sign-in lives, on the whole domain.
+const SignedInCookie = "kf_signed_in"
+
 // The cookies of the sites (project-standards ADR 0012).
 var (
 	// CookieTheme keeps the theme that the reader chose.
@@ -50,6 +54,13 @@ var (
 		Name:     "kf_session",
 		Purpose:  "your sign-in, set by login.keyforge.cards when you sign in",
 		Lifetime: "up to 1 year, renewed when you visit",
+	}
+	// CookieSignedIn marks a live sign-in of login.keyforge.cards for the
+	// account cache of the header. It holds no ID.
+	CookieSignedIn = layout.Entry{
+		Name:     SignedInCookie,
+		Purpose:  "a mark that you are signed in, with no ID, so the header shows your avatar at once",
+		Lifetime: "the same as kf_session",
 	}
 	// CookieThemeMode keeps the mode that the reader chose.
 	CookieThemeMode = layout.Entry{

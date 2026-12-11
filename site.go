@@ -87,6 +87,9 @@ func NewSite(s Site) (*layout.Site, error) {
 		// The menu shows it to an admin only.
 		Admin:   AdminURL,
 		SignOut: LoginURL + "/api/logout",
+		// login sets it while a sign-in lives, so a sign-out on one site
+		// clears the cached avatar on the others.
+		Hint: SignedInCookie,
 	}
 
 	landing, _ := AppByID(Landing)
