@@ -139,6 +139,7 @@ templ texts(c Card, o Options) {
 // row of the shown printing.
 templ sets(c Card, o Options) {
 	if len(c.Prints) > 0 && !o.HideSets {
+		@orNop(o.SetsBefore)
 		@peek.Heading(plural(len(SetRows(c.Prints, c.Print)), "Set", "Sets"), o.H1)
 		<ul class="kf-cv-sets">
 			for _, r := range SetRows(c.Prints, c.Print) {

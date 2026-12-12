@@ -153,9 +153,10 @@ func TestViewWithSiteHooks(t *testing.T) {
 		CardLink: func(id string) templ.Attributes {
 			return templ.Attributes{"href": "/?card=" + id, "data-card": id}
 		},
-		SetEnd:    func(p cardview.Print) templ.Component { return templ.Raw("<i>" + p.Set.Term + "</i>") },
-		SetsEnd:   templ.Raw("<li>all</li>"),
-		SetsAfter: templ.Raw("<section>grid</section>"),
+		SetEnd:     func(p cardview.Print) templ.Component { return templ.Raw("<i>" + p.Set.Term + "</i>") },
+		SetsBefore: templ.Raw("<ul>decks</ul>"),
+		SetsEnd:    templ.Raw("<li>all</li>"),
+		SetsAfter:  templ.Raw("<section>grid</section>"),
 	}
 
 	html := render(t, peek.Card(troll().View(o)))
@@ -170,7 +171,7 @@ func TestViewWithSiteHooks(t *testing.T) {
 		`<div class="kf-cv-text" data-print="0" hidden>`,
 		`<div class="kf-cv-text" data-print="1">`,
 		`<a class="kf-cv-mention" data-card="ogre-brobnar" href="/?card=ogre-brobnar">Ogre</a>`,
-		`<h2 class="mk-card-sub">Sets</h2>`,
+		`<ul>decks</ul><h2 class="mk-card-sub">Sets</h2>`,
 		`<button type="button" aria-current="true" aria-pressed="true" class="kf-cv-print kf-cv-set-row active" data-img="https://img.example/discovery.webp" data-print="1" title="Discovery #051">`,
 		`<i>set:discovery</i></li><li>all</li></ul><section>grid</section>`,
 		`<a class="kf-cv-related-card" title="Troll" data-card="troll-et" href="/?card=troll-et">`,

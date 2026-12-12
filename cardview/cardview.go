@@ -169,6 +169,9 @@ type Options struct {
 	// SetEnd is put at the end of each set row, such as a filter button.
 	// Nil puts nothing.
 	SetEnd func(p Print) templ.Component
+	// SetsBefore is put before the heading of the set list, such as a
+	// link to the decks with the card.
+	SetsBefore templ.Component
 	// SetsEnd are more rows at the end of the set list, each an <li>.
 	SetsEnd templ.Component
 	// SetsAfter is put after the set list.
@@ -378,4 +381,13 @@ func (c Card) image() string {
 	}
 
 	return c.Current().Image
+}
+
+// orNop returns c, or a component that writes nothing if c is nil.
+func orNop(c templ.Component) templ.Component {
+	if c == nil {
+		return templ.NopComponent
+	}
+
+	return c
 }
