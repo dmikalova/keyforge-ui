@@ -307,14 +307,9 @@
 
 /* A set row whose printing shows the art of another printing. */
 .kf-cv-maverick {
+  display: inline-flex;
   margin-left: 0.2rem;
-  padding: 0 0.25rem;
-  border: 1px solid currentColor;
-  border-radius: 0.25rem;
-  color: var(--on-surface-variant);
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1.2;
+  vertical-align: middle;
 }
 
 /* The threads of related cards. */

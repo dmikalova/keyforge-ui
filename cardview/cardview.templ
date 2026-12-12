@@ -287,7 +287,9 @@ templ TextChangedIcon() {
 // MaverickNote marks a printing that shows the art of another printing:
 // Master Vault has only maverick images of it.
 templ MaverickNote(from string) {
-	<span class="kf-cv-maverick" title={ "Maverick: art from " + from } aria-label={ "Maverick: art from " + from }>M</span>
+	<span class="kf-cv-maverick" role="img" title={ "Maverick: art from " + from } aria-label={ "Maverick: art from " + from }>
+		<img src={ iconBase + "mark/maverick.svg" } alt="" aria-hidden="true" width="14" height="14"/>
+	</span>
 }
 
 // EyeIcon marks the row of the shown printing. The CSS shows it only on
