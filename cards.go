@@ -62,7 +62,7 @@ var keywordIcons = map[string]bool{
 // icon for, by their slug (derive.Abilities).
 var abilityIcons = map[string]bool{
 	"action": true, "beforefight": true, "destroyed": true, "fate": true, "fight": true,
-	"leavesplay": true, "omni": true, "play": true, "scrap": true,
+	"leavesplay": true, "omni": true, "play": true, "reap": true, "scrap": true,
 }
 
 // AbilityIcon is the icon URL of an ability trigger slug, such as
