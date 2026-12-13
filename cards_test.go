@@ -22,6 +22,18 @@ func TestGalleryURLs(t *testing.T) {
 	}
 }
 
+func TestKeywordIcon(t *testing.T) {
+	t.Parallel()
+
+	if got := kfui.KeywordIcon("splash-attack"); got != kfui.IconBase+"keyword/splash-attack.svg" {
+		t.Errorf("splash-attack icon %q", got)
+	}
+
+	if got := kfui.KeywordIcon("rage"); got != "" {
+		t.Errorf("unknown keyword icon %q", got)
+	}
+}
+
 func TestMarkIcons(t *testing.T) {
 	t.Parallel()
 

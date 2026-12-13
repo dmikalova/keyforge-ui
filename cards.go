@@ -48,6 +48,26 @@ func MarkIcon(name string) string {
 	return IconBase + "mark/" + s + ".svg"
 }
 
+// keywordIcons are the keywords that keyforge-data publishes an icon for,
+// by their slug.
+var keywordIcons = map[string]bool{
+	"alpha": true, "assault": true, "capture": true, "deploy": true, "elusive": true,
+	"exalt": true, "graft": true, "haunted": true, "hazardous": true, "heal": true,
+	"invulnerable": true, "omega": true, "poison": true, "skirmish": true,
+	"splash-attack": true, "steal": true, "taunt": true, "treachery": true,
+	"versatile": true,
+}
+
+// KeywordIcon is the icon URL of a keyword slug, such as "splash-attack",
+// or "". The icon is an SVG in currentColor, for a mask.
+func KeywordIcon(slug string) string {
+	if !keywordIcons[slug] {
+		return ""
+	}
+
+	return IconBase + "keyword/" + slug + ".svg"
+}
+
 // The CSS classes of font/card.css. A site puts them on an element to show
 // its text in a font of the printed cards.
 const (
