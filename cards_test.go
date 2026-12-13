@@ -29,6 +29,12 @@ func TestKeywordIcon(t *testing.T) {
 		t.Errorf("splash-attack icon %q", got)
 	}
 
+	for _, k := range []string{"entrench", "overwhelmed"} {
+		if got := kfui.KeywordIcon(k); got != kfui.IconBase+"keyword/"+k+".svg" {
+			t.Errorf("%s icon %q", k, got)
+		}
+	}
+
 	if got := kfui.KeywordIcon("rage"); got != "" {
 		t.Errorf("unknown keyword icon %q", got)
 	}

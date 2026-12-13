@@ -52,8 +52,9 @@ func MarkIcon(name string) string {
 // by their slug.
 var keywordIcons = map[string]bool{
 	"alpha": true, "assault": true, "capture": true, "deploy": true, "elusive": true,
-	"exalt": true, "graft": true, "haunted": true, "hazardous": true, "heal": true,
-	"invulnerable": true, "omega": true, "poison": true, "skirmish": true,
+	"entrench": true, "exalt": true, "graft": true, "haunted": true, "hazardous": true,
+	"heal": true, "invulnerable": true, "omega": true, "overwhelmed": true, "poison": true,
+	"skirmish":      true,
 	"splash-attack": true, "steal": true, "taunt": true, "treachery": true,
 	"versatile": true,
 }
