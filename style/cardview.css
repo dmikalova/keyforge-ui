@@ -63,16 +63,16 @@
   padding: 0 calc(0.25rem + 1px);
 }
 
-/* The notes of a card are plain text, one on each line. They line up with
-   the text of the values. */
-.kf-cv-notes {
-  display: flex;
+/* The notes of a card are plain text, one on each line. They are a row of
+   values, so they line up with the text of the values, and each note is
+   at the start of a line, so the row clips its dot. */
+.kf-cv-notes .kf-cv-list {
   flex-direction: column;
-  gap: 0.15rem;
+  align-items: flex-start;
 }
 
-.kf-cv-note {
-  padding-left: calc(0.25rem + 1px);
+.kf-cv-note .kf-cv-value {
+  display: block;
 }
 
 /* Icons. An SVG icon is a mask in the text color, so it follows the theme.

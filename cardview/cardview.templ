@@ -27,11 +27,7 @@ templ facts(c Card, o Options) {
 		@row("Flags", c.Flags, false, o)
 		if len(c.Notes) > 0 {
 			<dt>Notes</dt>
-			<dd class="kf-cv-notes">
-				for _, n := range c.Notes {
-					<span class="kf-cv-note">{ n }</span>
-				}
-			</dd>
+			@notes(c.Notes)
 		}
 		for _, p := range c.prints(o) {
 			if p.Artist.Value != "" {
@@ -42,14 +38,28 @@ templ facts(c Card, o Options) {
 			}
 			if len(p.Errors) > 0 {
 				<dt { printAttrs(p, c, o)... }>Master Vault</dt>
-				<dd class="kf-cv-notes" { printAttrs(p, c, o)... }>
-					for _, e := range p.Errors {
-						<span class="kf-cv-note">{ e }</span>
-					}
+				<dd class="kf-cv-values kf-cv-notes" { printAttrs(p, c, o)... }>
+					@noteList(p.Errors)
 				</dd>
 			}
 		}
 	</dl>
+}
+
+// notes are the notes of a card, one on each line. They have the markup of
+// a row of values, so their text lines up with the values.
+templ notes(ns []string) {
+	<dd class="kf-cv-values kf-cv-notes">
+		@noteList(ns)
+	</dd>
+}
+
+templ noteList(ns []string) {
+	<span class="kf-cv-list">
+		for _, n := range ns {
+			<span class="kf-cv-item kf-cv-note"><span class="kf-cv-value">{ n }</span></span>
+		}
+	</span>
 }
 
 // row is a row of values. card shows the values in KF Card (Ropa Sans),
