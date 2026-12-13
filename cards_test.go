@@ -48,3 +48,15 @@ func TestMarkIcons(t *testing.T) {
 		}
 	}
 }
+
+func TestAbilityIcon(t *testing.T) {
+	t.Parallel()
+
+	if got := kfui.AbilityIcon("beforefight"); got != kfui.IconBase+"ability/beforefight.svg" {
+		t.Errorf("beforefight: %q", got)
+	}
+
+	if got := kfui.AbilityIcon("rage"); got != "" {
+		t.Errorf("rage: %q", got)
+	}
+}

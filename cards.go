@@ -58,6 +58,23 @@ var keywordIcons = map[string]bool{
 	"versatile": true,
 }
 
+// abilityIcons are the ability triggers that keyforge-data publishes an
+// icon for, by their slug (derive.Abilities).
+var abilityIcons = map[string]bool{
+	"action": true, "beforefight": true, "destroyed": true, "fate": true, "fight": true,
+	"leavesplay": true, "omni": true, "play": true, "scrap": true,
+}
+
+// AbilityIcon is the icon URL of an ability trigger slug, such as
+// "beforefight", or "". The icon is an SVG in currentColor, for a mask.
+func AbilityIcon(slug string) string {
+	if !abilityIcons[slug] {
+		return ""
+	}
+
+	return IconBase + "ability/" + slug + ".svg"
+}
+
 // KeywordIcon is the icon URL of a keyword slug, such as "splash-attack",
 // or "". The icon is an SVG in currentColor, for a mask.
 func KeywordIcon(slug string) string {
