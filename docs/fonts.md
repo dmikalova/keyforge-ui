@@ -87,15 +87,10 @@ the letters.
 
 ### Make Teuton Fett
 
-Run the script on the original font, from the repository root. The
-original is in git: `git show 25b0883:preview/fonts/TeutonFett-Regular.ttf`.
-
-```sh
-uv venv /tmp/ft && uv pip install -p /tmp/ft fonttools brotli
-git show 25b0883:preview/fonts/TeutonFett-Regular.ttf > /tmp/teuton.ttf
-/tmp/ft/bin/python cmd/teuton-font/build.py /tmp/teuton.ttf \
-  preview/fonts/TeutonFett-Regular.ttf font/TeutonFett-Regular.woff
-```
+Run `mage fonts:teuton`. It takes the original font from git (commit
+`25b0883`), runs `cmd/teuton-font/build.py` through `uv`, and writes
+`preview/fonts/TeutonFett-Regular.ttf` and `font/TeutonFett-Regular.woff`.
+The header of the script pins fontTools, so you only need `uv`.
 
 ## Bundled files
 
@@ -188,45 +183,23 @@ keyforge.cards text uses them.
 
 #### Make KF Card
 
-Run the steps from the root of the repository. Use a new empty directory
-for the download.
+Run `mage fonts:card` from the root of the repository. You need `uv`. The
+target does these steps:
 
-1. Download the source file and check its SHA-256. The value must be the
-   value of the table.
-
-   ```sh
-   dir=$(mktemp -d)
-   curl -sSfo "$dir/RopaSans-Regular.ttf" \
-     https://fonts.gstatic.com/s/ropasans/v16/EYqxmaNOzLlWtsZSScyKWg.ttf
-   shasum -a 256 "$dir/RopaSans-Regular.ttf"
-   ```
-
-2. Write the font as a TTX (XML) file.
-
-   ```sh
-   uvx --from 'fonttools[woff]==4.69.1' ttx -o "$dir/ropa.ttx" "$dir/RopaSans-Regular.ttf"
-   ```
-
-3. Add the letters and rename the font. `-list` shows the added letters
+1. It downloads the source file and checks its SHA-256 against the value
+   of the table.
+2. It writes the font as a TTX (XML) file with `ttx` of fontTools 4.69.1,
+   through `uvx`.
+3. It adds the letters and renames the font with `cmd/kf-card-font`. Run
+   `go run ./cmd/kf-card-font -list` on a TTX file to see the added letters
    and the letters left out.
-
-   ```sh
-   GOWORK=off go run ./cmd/kf-card-font -in "$dir/ropa.ttx" -out "$dir/kfcard.ttx" -list
-   ```
-
-4. Compile the TTX file.
-
-   ```sh
-   uvx --from 'fonttools[woff]==4.69.1' ttx -o "$dir/KFCard-Regular.ttf" "$dir/kfcard.ttx"
-   ```
-
-5. Make the subsets (see [Make the subsets](#make-the-subsets)) from
-   `$dir/KFCard-Regular.ttf`. Write them to
+4. It compiles the TTX file and writes the subsets (see
+   [Make the subsets](#make-the-subsets)) to
    `decklist/fonts/KFCard-Regular-subset.ttf` and
    `font/KFCard-Regular-subset.woff2`.
 
-6. Look at the letters in the deck list image and in a browser before you
-   commit the files.
+Look at the letters in the deck list image and in a browser before you
+commit the files.
 
 ### Bombardier
 
@@ -245,14 +218,7 @@ The source file was downloaded on 2026-12-05 from
 
 ### Make the subsets
 
-Use `pyftsubset` of fontTools. Run the commands below for each font, with
-the unicodes of the table above.
-
-```sh
-uvx --from 'fonttools[woff]' pyftsubset <source>.ttf --unicodes='<ranges>' \
-  --layout-features='*' --output-file=<name>-subset.ttf
-uvx --from 'fonttools[woff]' pyftsubset <source>.ttf --unicodes='<ranges>' \
-  --layout-features='*' --flavor=woff2 --output-file=<name>-subset.woff2
-```
-
-If you change a range, change the `unicode-range` in `font/card.css` too.
+`mage fonts:card` and `mage fonts:bombardier` make the subsets with
+`pyftsubset` of fontTools, through `uvx`. The unicodes are in
+`magefiles/fonts.go`, the same as the tables above. If you change a range,
+change the `unicode-range` in `font/card.css` too.

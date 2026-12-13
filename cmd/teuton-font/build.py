@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["fonttools[woff]==4.69.1"]
+# ///
 """Add the missing accented Latin letters to Teuton Fett.
 
 Teuton Fett has the Latin-1 and Latin Extended-A letters, but not the
@@ -5,7 +9,10 @@ Vietnamese letters. This script makes each missing letter from the base
 letter and the marks of the font, as outlines (CFF has no composite glyphs).
 docs/fonts.md has the steps.
 
-Usage: python build.py IN.ttf OUT.ttf [OUT.woff]
+Run it with `mage fonts:teuton`, which gives it the original font. uv reads
+the dependencies from the header of this file.
+
+Usage: uv run --script build.py IN.ttf OUT.ttf [OUT.woff]
 """
 
 import sys
