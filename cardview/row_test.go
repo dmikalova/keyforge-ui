@@ -28,6 +28,10 @@ func TestRowIcons(t *testing.T) {
 			"type/tokencreature.svg", "type/creature.svg",
 		},
 		{
+			"token type", cardview.Row{Type: "Token Creature"},
+			"type/tokencreature.svg", "type/creature.svg",
+		},
+		{
 			"prophecy", cardview.Row{Rarity: "Special", Type: "reference", Group: "prophecy"},
 			"", "type/prophecy.svg",
 		},

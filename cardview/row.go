@@ -31,6 +31,9 @@ func (r Row) LeadIcon() Icon {
 	}
 
 	rarity := strings.ToLower(r.Rarity)
+	if r.token() {
+		return RarityIcon("Token Creature")
+	}
 
 	switch g := strings.ToLower(r.Group); {
 	case (g == "skybeast" || g == "revenant") && rarity == "special":
@@ -43,11 +46,23 @@ func (r Row) LeadIcon() Icon {
 }
 
 // TypeIcon returns the type icon of the row, or the zero Icon. A reference
-// card shows the icon of its kind, such as the prophecy icon.
+// card shows the icon of its kind, such as the prophecy icon. A token
+// creature shows the creature icon: its lead icon tells that it is a token.
 func (r Row) TypeIcon() Icon {
 	if t := ReferenceType(r.Group); t != "" {
 		return TypeIcon(t, t)
 	}
 
+	if r.token() {
+		return TypeIcon("Creature", "Creature")
+	}
+
 	return TypeIcon(r.Type, r.Type)
+}
+
+// token reports whether the row is a token creature, by its rarity or its
+// type.
+func (r Row) token() bool {
+	return strings.EqualFold(r.Rarity, "token creature") ||
+		strings.EqualFold(r.Type, "token creature")
 }
