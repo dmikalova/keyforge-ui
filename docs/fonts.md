@@ -57,6 +57,46 @@ On 2026-12-05 the owner of the sites decided to keep Teuton Fett on the
 sites and in the images. Use Teuton Fett for the titles and the house
 names. Do not add other Teuton weights.
 
+### The added Teuton Fett letters
+
+The original font has the Latin-1 Supplement and the Latin Extended-A
+letters, but no Vietnamese letters. A Vietnamese deck name, such as "Người
+Bắt Chó Liếng Vạn Gỗ", showed in Inter in the deck list image and in the
+system font on the sites. On 2026-12-13 the owner asked for the accented
+letters of the deck names in Teuton Fett.
+
+`cmd/teuton-font/build.py` adds 252 letters to the font:
+
+- Ð and Đ: D with the bar of the hyphen across the stem.
+- Ơ, ơ, Ư and ư, and the Vietnamese letters U+1EA0 to U+1EF9.
+- The other letters of Latin Extended-B and Latin Extended Additional that
+  are a base letter and the marks of the font, such as Ǎ, ǘ and ḍ.
+
+The script makes each letter as outlines, because CFF has no composite
+glyphs. It starts from the letter with the first mark if the font has it
+(for example â for ấ), so the font's own marks keep their places. A second
+mark goes above the first. An acute, a grave or a hook after a circumflex
+goes at the top right of the circumflex. The hook above is the hook of the
+question mark, made smaller. The horn is the comma, turned by 180 degrees.
+The dot below is the dot accent, under the base. A new letter takes the
+kerning classes of its base letter.
+
+The script does not add Þ, þ, ĸ and ſ. They need new outlines, and no deck
+name uses them. `TestTitleFontCoverage` in `preview/font_test.go` checks
+the letters.
+
+### Make Teuton Fett
+
+Run the script on the original font, from the repository root. The
+original is in git: `git show 25b0883:preview/fonts/TeutonFett-Regular.ttf`.
+
+```sh
+uv venv /tmp/ft && uv pip install -p /tmp/ft fonttools brotli
+git show 25b0883:preview/fonts/TeutonFett-Regular.ttf > /tmp/teuton.ttf
+/tmp/ft/bin/python cmd/teuton-font/build.py /tmp/teuton.ttf \
+  preview/fonts/TeutonFett-Regular.ttf font/TeutonFett-Regular.woff
+```
+
 ## Bundled files
 
 ### KF Card (modified Ropa Sans)

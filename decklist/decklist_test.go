@@ -369,8 +369,8 @@ func TestWriteSamples(t *testing.T) {
 	}
 }
 
-// TestNameFonts checks the font choice of a deck name: Teuton Fett, Inter
-// for a letter that Teuton Fett lacks, and none for Chinese.
+// TestNameFonts checks the font choice of a deck name: Teuton Fett for a
+// Latin or a Vietnamese name, and none for Chinese.
 func TestNameFonts(t *testing.T) {
 	fs, err := newFonts()
 	if err != nil {
@@ -381,8 +381,10 @@ func TestNameFonts(t *testing.T) {
 		t.Error("a Latin name does not use Teuton Fett")
 	}
 
-	if f, _ := fs.headingFont("Tiên Càng Đi Đày Càng Dễ Cháy"); f == nil {
-		t.Error("no font for a Vietnamese name")
+	for _, name := range []string{"Tiên Càng Đi Đày Càng Dễ Cháy", "Người Bắt Chó Liếng Vạn Gỗ"} {
+		if f, _ := fs.headingFont(name); f != fs.heading {
+			t.Errorf("the Vietnamese name %q does not use Teuton Fett", name)
+		}
 	}
 
 	if f, _ := fs.headingFont("来自原野的尤兰达·奎恩"); f != nil {
