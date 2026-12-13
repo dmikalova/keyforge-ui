@@ -374,7 +374,9 @@
     width: var(--kf-cv-info);
   }
 
-  .mk-peek-dialog:has(.kf-cv-facts) {
-    width: min(calc(var(--kf-cv-image) + 1.25rem + var(--kf-cv-info) + 2rem + 2px), calc(100vw - 24px));
+  /* The box of the dialog fits the card view. The dialog itself is the
+     scrim, so it keeps the full width of the screen. */
+  .mk-peek-box:has(.kf-cv-facts) {
+    width: min(calc(var(--kf-cv-image) + 1.25rem + var(--kf-cv-info) + 2rem + 2px), 100%);
   }
 }
