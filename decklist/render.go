@@ -16,6 +16,8 @@ import (
 	"github.com/dmikalova/mklv-ui/preview"
 	"golang.org/x/image/draw"
 	"golang.org/x/image/font/opentype"
+
+	"github.com/dmikalova/keyforge-ui/cardview"
 )
 
 // The layout, in pixels of the 1200×630 image. Render scales it to the size.
@@ -215,7 +217,7 @@ func (r *Renderer) load(ctx context.Context, d Deck, k, band float64) (iconSet, 
 				}
 			}
 
-			add(typePath(c.Type), rowIcon)
+			add(typePath(c), rowIcon)
 
 			for _, b := range c.Bonus {
 				add(bonusPath(b), pipSize)
@@ -223,13 +225,9 @@ func (r *Renderer) load(ctx context.Context, d Deck, k, band float64) (iconSet, 
 		}
 	}
 
-	if d.Token != nil {
-		add(typePath(d.Token.Type), rowIcon)
-		add(creatureType, rowIcon)
-	}
-
-	for _, c := range d.Extras {
-		add(typePath(c.Type), rowIcon)
+	for _, it := range d.items() {
+		add(it.kind, rowIcon)
+		add(it.typ, rowIcon)
 	}
 
 	if n := len(d.Accolades); n > 0 {
@@ -289,34 +287,21 @@ func headPath(slug string) string { return "house-circle/" + slug + ".webp" }
 // bucket, such as evil twin before its icon is there.
 const rarityFallback = "rarity/special.svg"
 
-// rarityPath returns the rarity icon of a copy. An anomaly copy shows the
-// anomaly rarity, and the rarities of fixed and variant cards show special.
-// A skybeast or a revenant has its own rarity (Card.Rarity).
+// rarityPath returns the icon in the place of the rarity of a copy, by the
+// row rule of the deck page (cardview.Row).
 func rarityPath(c Card) string {
-	r := strings.ToLower(c.Rarity)
-
-	switch {
-	case c.Anomaly:
-		r = "anomaly"
-	case r == "fixed" || r == "variant":
-		r = "special"
-	case r == "evil twin":
-		r = "eviltwin"
-	case r == "":
-		return ""
-	}
-
-	return "rarity/" + r + ".svg"
+	return iconPath(c.row().LeadIcon())
 }
 
-// typePath returns the type icon: "token creature" is "tokencreature".
-func typePath(t string) string {
-	t = strings.ReplaceAll(strings.ToLower(t), " ", "")
-	if t == "" {
-		return ""
-	}
+// typePath returns the type icon of a copy, by the row rule of the deck
+// page (cardview.Row).
+func typePath(c Card) string {
+	return iconPath(c.row().TypeIcon())
+}
 
-	return "type/" + t + ".svg"
+// iconPath returns the path of an icon under IconBase.
+func iconPath(i cardview.Icon) string {
+	return strings.TrimPrefix(i.URL, IconBase)
 }
 
 // bonusPath returns the icon of a bonus: the full-color bonus icon, or the
@@ -563,7 +548,7 @@ func (p *painter) row(c Card, x, top, pitch float64) {
 	nf := p.fonts.fit(p.fonts.bold, c.Number, numSize*p.k, numSize*0.7*p.k, p.s(rowTypeX-rowNumX-3))
 	drawText(p.dst, nf.face, nf.text, p.s(x+rowNumX), base, ink)
 
-	drawIcon(p.dst, p.icon(typePath(c.Type), rowIcon), p.s(x+rowTypeX), iy, muted)
+	drawIcon(p.dst, p.icon(typePath(c), rowIcon), p.s(x+rowTypeX), iy, muted)
 
 	right := p.s(x + colWidth - rowRightPad)
 	right = p.pips(c, right, mid)

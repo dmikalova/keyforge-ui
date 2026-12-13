@@ -40,15 +40,11 @@ const (
 	enhancedText = "Enhanced"
 )
 
-// creatureType is the type icon of a token creature: a creature.
-const creatureType = "type/creature.svg"
-
 // item is one card under the rule. It shows like a row of a house: the icon
 // in the place of the rarity, the number, the type icon and the name.
 type item struct {
 	c Card
-	// kind is the icon in the place of the rarity: the token creature,
-	// prophecy, archon power or tide icon.
+	// kind is the icon in the place of the rarity, as in a house row.
 	kind string
 	// typ is the type icon, or "" for none.
 	typ string
@@ -60,14 +56,18 @@ func (d Deck) items() []item {
 	var out []item
 
 	if d.Token != nil {
-		out = append(out, item{c: *d.Token, kind: typePath(d.Token.Type), typ: creatureType})
+		out = append(out, newItem(*d.Token))
 	}
 
 	for _, c := range d.Extras {
-		out = append(out, item{c: c, kind: typePath(c.Type)})
+		out = append(out, newItem(c))
 	}
 
 	return out
+}
+
+func newItem(c Card) item {
+	return item{c: c, kind: rarityPath(c), typ: typePath(c)}
 }
 
 // hasBar reports whether the deck shows a line under the rule.
@@ -234,20 +234,21 @@ func (p *painter) itemLine(items []item, mid float64, avail int) {
 	}
 }
 
-// prophecyKind is the icon path of a prophecy under the rule.
-var prophecyKind = typePath("prophecy")
+// prophecyGroup is the group of a prophecy under the rule.
+const prophecyGroup = "prophecy"
 
 // paired reports whether the card i and the next card are the two
 // prophecies of one card: the first and the second prophecy, or the third
 // and the fourth, in the Master Vault order.
 func paired(items []item, i int) bool {
-	if i+1 >= len(items) || items[i].kind != prophecyKind || items[i+1].kind != prophecyKind {
+	if i+1 >= len(items) || items[i].c.Group != prophecyGroup ||
+		items[i+1].c.Group != prophecyGroup {
 		return false
 	}
 
 	k := 0
 	for _, it := range items[:i] {
-		if it.kind == prophecyKind {
+		if it.c.Group == prophecyGroup {
 			k++
 		}
 	}

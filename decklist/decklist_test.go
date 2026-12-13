@@ -78,7 +78,7 @@ func sample() Deck {
 			house("mars", "Mars", 131),
 			house("sanctum", "Sanctum", 186),
 		},
-		Token: &Card{Number: "110", Title: "Merchant", Type: "token creature"},
+		Token: &Card{Number: "110", Title: "Merchant", Rarity: "Token Creature", Type: "creature"},
 	}
 
 	d.Houses[0].Cards[0].Title = "Transitory Philosopher of the Very Long Name, the Unending"
@@ -448,11 +448,41 @@ func TestMarkIcons(t *testing.T) {
 
 func extras() []Card {
 	return []Card{
-		{Number: "001", Title: "Fate of the Nonbelievers", Type: "prophecy"},
-		{Number: "002", Title: "Expect the Unexpected", Type: "prophecy"},
-		{Number: "003", Title: "Forge Ahead with Confidence", Type: "prophecy"},
-		{Number: "004", Title: "Overreach", Type: "prophecy"},
-		{Number: "500", Title: "Bloodless Coup of the Many Names", Type: "archonpower"},
+		{
+			Number: "001",
+			Title:  "Fate of the Nonbelievers",
+			Rarity: "Special",
+			Type:   "reference",
+			Group:  "prophecy",
+		},
+		{
+			Number: "002",
+			Title:  "Expect the Unexpected",
+			Rarity: "Special",
+			Type:   "reference",
+			Group:  "prophecy",
+		},
+		{
+			Number: "003",
+			Title:  "Forge Ahead with Confidence",
+			Rarity: "Special",
+			Type:   "reference",
+			Group:  "prophecy",
+		},
+		{
+			Number: "004",
+			Title:  "Overreach",
+			Rarity: "Special",
+			Type:   "reference",
+			Group:  "prophecy",
+		},
+		{
+			Number: "500",
+			Title:  "Bloodless Coup of the Many Names",
+			Rarity: "Special",
+			Type:   "reference",
+			Group:  "archonpower",
+		},
 	}
 }
 
@@ -916,13 +946,43 @@ func TestRarityPath(t *testing.T) {
 // order: the first with the second, and the third with the fourth.
 func TestProphecyPairs(t *testing.T) {
 	d := Deck{
-		Token: &Card{Number: "110", Title: "Merchant", Type: "token creature"},
+		Token: &Card{Number: "110", Title: "Merchant", Rarity: "Token Creature", Type: "creature"},
 		Extras: []Card{
-			{Number: "15", Title: "The Cards Will Tell", Type: "prophecy"},
-			{Number: "9", Title: "Look How Far You've Come", Type: "prophecy"},
-			{Number: "13", Title: "Stars Aligned", Type: "prophecy"},
-			{Number: "7", Title: "Heads, I Win", Type: "prophecy"},
-			{Number: "1", Title: "Archon Power", Type: "archon power"},
+			{
+				Number: "15",
+				Title:  "The Cards Will Tell",
+				Rarity: "Special",
+				Type:   "reference",
+				Group:  "prophecy",
+			},
+			{
+				Number: "9",
+				Title:  "Look How Far You've Come",
+				Rarity: "Special",
+				Type:   "reference",
+				Group:  "prophecy",
+			},
+			{
+				Number: "13",
+				Title:  "Stars Aligned",
+				Rarity: "Special",
+				Type:   "reference",
+				Group:  "prophecy",
+			},
+			{
+				Number: "7",
+				Title:  "Heads, I Win",
+				Rarity: "Special",
+				Type:   "reference",
+				Group:  "prophecy",
+			},
+			{
+				Number: "1",
+				Title:  "Archon Power",
+				Rarity: "Special",
+				Type:   "reference",
+				Group:  "archonpower",
+			},
 		},
 	}
 	items := d.items()
@@ -939,6 +999,20 @@ func TestProphecyPairs(t *testing.T) {
 
 	if n := countPairs(items); n != 2 {
 		t.Errorf("countPairs = %d, want 2", n)
+	}
+
+	// The cards under the rule show the icons of their deck page rows.
+	icons := [][2]string{
+		{items[0].kind, items[0].typ}, {items[1].kind, items[1].typ}, {items[5].kind, items[5].typ},
+	}
+	wantIcons := [][2]string{
+		{"type/tokencreature.svg", "type/creature.svg"},
+		{"", "type/prophecy.svg"},
+		{"", "type/archonpower.svg"},
+	}
+
+	if !slices.Equal(icons, wantIcons) {
+		t.Errorf("icons = %v, want %v", icons, wantIcons)
 	}
 
 	render(t, d, OG)

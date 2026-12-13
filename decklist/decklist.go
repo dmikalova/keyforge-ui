@@ -21,11 +21,13 @@ import (
 	"encoding/json"
 
 	"github.com/dmikalova/mklv-ui/preview"
+
+	"github.com/dmikalova/keyforge-ui/cardview"
 )
 
 // layoutVersion changes when the drawing changes, so a versioned image URL
 // changes with it.
-const layoutVersion = "20"
+const layoutVersion = "21"
 
 // DeckBase is the URL of a deck page without the deck ID. The QR code
 // links to it.
@@ -58,7 +60,8 @@ type Deck struct {
 	Token *Card
 	// Extras are the cards of the deck outside its houses: the prophecies,
 	// the archon power and the tide. A compact row above the bottom bar
-	// shows them. Their Type picks the icon: prophecy, archonpower, tide.
+	// shows them. Their Group picks the type icon: prophecy, archonpower,
+	// thetide.
 	Extras []Card
 	// Packets are the Menagerie packets of the deck. The bottom bar shows
 	// them in the middle.
@@ -93,13 +96,16 @@ type Card struct {
 	// Number is the collector number as printed, such as "072" or "S01".
 	Number string
 	Title  string
-	// Rarity is the printed rarity: common, uncommon, rare, special. An
-	// anomaly copy shows the anomaly rarity. Give "skybeast" or "revenant"
-	// for the special card of that kind: it shows that rarity icon.
+	// Rarity is the printed rarity, such as common, special or token
+	// creature. The row rule of the deck page (cardview.Row) picks the icon.
 	Rarity string
-	// Type is the card type: creature, action, artifact, upgrade, or token
-	// creature.
-	Type     string
+	// Type is the card type: creature, action, artifact, upgrade, or
+	// reference.
+	Type string
+	// Group is the keyforge-data group of the card, such as "prophecy" or
+	// "skybeast". It picks the type icon of a reference card and the rarity
+	// icon of a skybeast or a revenant.
+	Group    string
 	Maverick bool
 	Legacy   bool
 	Anomaly  bool
@@ -141,6 +147,11 @@ func (d Deck) Version() string {
 	)
 
 	return hex.EncodeToString(sum[:5])
+}
+
+// row returns the icon rule input of c.
+func (c Card) row() cardview.Row {
+	return cardview.Row{Rarity: c.Rarity, Type: c.Type, Group: c.Group, Anomaly: c.Anomaly}
 }
 
 // highlight reports whether the name of c shows in blue: a maverick,
