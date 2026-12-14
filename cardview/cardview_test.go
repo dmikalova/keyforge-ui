@@ -329,3 +329,40 @@ func TestEnhanceValues(t *testing.T) {
 		t.Errorf("Label = %s", html)
 	}
 }
+
+func TestRulings(t *testing.T) {
+	t.Parallel()
+
+	c := troll()
+	c.Rulings = []cardview.Ruling{
+		{
+			Kind:     "faq",
+			Question: "Does Troll heal?",
+			Answer:   "Yes.",
+			Date:     "2019-01-19",
+			Source:   "Rulebook",
+		},
+		{Kind: "commentary", Answer: "Troll heals after it fights."},
+	}
+
+	html := render(t, peek.Card(c.View(cardview.Options{})))
+
+	for _, want := range []string{
+		"Rulings", ">FAQ<", "<strong>Q:</strong> Does Troll heal?", "2019-01-19 · Rulebook",
+		">Commentary<", "<p>Troll heals after it fights.</p>",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("the view has no %q", want)
+		}
+	}
+
+	if html := render(
+		t,
+		peek.Card(troll().View(cardview.Options{})),
+	); strings.Contains(
+		html,
+		"kf-cv-rulings",
+	) {
+		t.Error("a card without rulings has the rulings section")
+	}
+}

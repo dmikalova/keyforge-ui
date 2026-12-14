@@ -55,6 +55,47 @@ type Card struct {
 	Print int
 	// Related are the threads of related cards.
 	Related []Thread
+	// Rulings are the published rulings of the card: the FAQ, the official
+	// FFG rulings and the community commentary, in that order.
+	Rulings []Ruling
+}
+
+// Ruling is one published ruling of a card, as plain text.
+type Ruling struct {
+	// Kind is "faq", "ruling" or "commentary", as the rulings feed has it.
+	Kind string
+	// Question is empty for commentary.
+	Question string
+	Answer   string
+	// Date and Source are optional.
+	Date   string
+	Source string
+}
+
+// KindLabel is the name of the kind of the ruling for people.
+func (r Ruling) KindLabel() string {
+	switch r.Kind {
+	case "faq":
+		return "FAQ"
+	case "ruling":
+		return "FFG ruling"
+	case "commentary":
+		return "Commentary"
+	}
+
+	return r.Kind
+}
+
+// meta is the date and the source of the ruling, with a dot between them.
+func (r Ruling) meta() string {
+	switch {
+	case r.Date != "" && r.Source != "":
+		return r.Date + " · " + r.Source
+	case r.Date != "":
+		return r.Date
+	}
+
+	return r.Source
 }
 
 // Value is one value of the facts list.
@@ -199,7 +240,7 @@ func (c Card) View(o Options) peek.View {
 		Sections: []templ.Component{
 			facts(c, o),
 			texts(c, o),
-			peek.More(sets(c, o), related(c, o), packets(c, o)),
+			peek.More(rulings(c, o), sets(c, o), related(c, o), packets(c, o)),
 		},
 	}
 

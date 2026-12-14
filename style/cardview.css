@@ -346,6 +346,36 @@
 
 /* A Menagerie packet is a section as the related cards: the name, the
    description, and the other cards of the packet. */
+.kf-cv-ruling-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kf-cv-ruling {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.kf-cv-ruling p {
+  margin: 0.25rem 0 0;
+}
+
+.kf-cv-ruling-kind {
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.kf-cv-ruling-meta {
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+}
+
 .kf-cv-packet-text {
   margin: 0 0 0.5rem;
   color: var(--on-surface-variant);

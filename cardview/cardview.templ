@@ -207,6 +207,32 @@ templ printLink(c Card, p Print, variant bool, active bool, o Options) {
 	}
 }
 
+// rulings are the published rulings of the card: the FAQ, the official FFG
+// rulings and the community commentary.
+templ rulings(c Card, o Options) {
+	if len(c.Rulings) > 0 {
+		<section class="kf-cv-related kf-cv-rulings">
+			@peek.Heading("Rulings", o.H1)
+			<ol class="kf-cv-ruling-list">
+				for _, r := range c.Rulings {
+					<li class={ "kf-cv-ruling", "kf-cv-ruling-" + r.Kind }>
+						<span class="kf-cv-ruling-kind">{ r.KindLabel() }</span>
+						if r.Question != "" {
+							<p><strong>Q:</strong> { r.Question }</p>
+							<p><strong>A:</strong> { r.Answer }</p>
+						} else {
+							<p>{ r.Answer }</p>
+						}
+						if m := r.meta(); m != "" {
+							<p class="kf-cv-ruling-meta">{ m }</p>
+						}
+					</li>
+				}
+			</ol>
+		</section>
+	}
+}
+
 // packets are the Menagerie packets of the card: for each one, a section
 // with the name, the description and the other cards of the packet.
 templ packets(c Card, o Options) {
