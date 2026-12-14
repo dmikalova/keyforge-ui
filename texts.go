@@ -45,7 +45,7 @@ var (
 	// CookieTheme keeps the theme that the reader chose.
 	CookieTheme = layout.Entry{
 		Name:     ThemeCookie,
-		Purpose:  "the theme that you chose, for all the keyforge.cards sites",
+		Purpose:  "the theme that you chose, for all the KF Cards sites",
 		Lifetime: "1 year",
 	}
 	// CookieSession is the sign-in of login.keyforge.cards. The login

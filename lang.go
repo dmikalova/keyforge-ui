@@ -12,7 +12,7 @@ const LangCookie = "kf-lang"
 // CookieLang keeps the language that the reader chose.
 var CookieLang = layout.Entry{
 	Name:     LangCookie,
-	Purpose:  "the language that you chose, for all the keyforge.cards sites",
+	Purpose:  "the language that you chose, for all the KF Cards sites",
 	Lifetime: "1 year",
 }
 

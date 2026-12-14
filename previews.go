@@ -54,8 +54,7 @@ func (a App) TileMaskFile() string { return previewPrefix + "previews/" + a.ID +
 
 // previewTitles are the preview titles that are not the app name.
 var previewTitles = map[string]string{
-	Landing: "keyforge.cards",
-	Learn:   "Learn to play",
+	Learn: "Learn to play",
 }
 
 // PreviewTitle returns the large title of the previews of the app, such as
@@ -99,7 +98,7 @@ func version(name string) string {
 
 // previewAlts describe the link previews of the apps.
 var previewAlts = map[string]string{
-	Landing:   "keyforge.cards: a fan of KeyForge cards",
+	Landing:   "KF Cards: a fan of KeyForge cards",
 	Learn:     "Learn to play: a KeyForge card with labels on its house, Æmber bonus, power and armor",
 	Decks:     "Decks: a fan of KeyForge cards",
 	Gallery:   "Cards: a fan of KeyForge cards",

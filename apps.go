@@ -54,7 +54,7 @@ const Login = "login"
 var Services = []App{
 	{
 		ID: Login, Name: "Login", Host: "login.keyforge.cards", Repo: "login",
-		Description: "Sign in to the keyforge.cards sites",
+		Description: "Sign in to the KF Cards sites",
 	},
 }
 
