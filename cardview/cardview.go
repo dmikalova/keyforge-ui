@@ -240,8 +240,12 @@ func (c Card) View(o Options) peek.View {
 		Sections: []templ.Component{
 			facts(c, o),
 			texts(c, o),
-			peek.More(rulings(c, o), sets(c, o), related(c, o), packets(c, o)),
+			peek.More(sets(c, o), related(c, o), packets(c, o)),
 		},
+	}
+
+	if len(c.Rulings) > 0 {
+		v.Below = []templ.Component{rulings(c, o)}
 	}
 
 	if o.GalleryTitle && c.ID != "" {

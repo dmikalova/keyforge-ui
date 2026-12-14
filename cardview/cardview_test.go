@@ -350,6 +350,8 @@ func TestRulings(t *testing.T) {
 	for _, want := range []string{
 		"Rulings", ">FAQ<", "<strong>Q:</strong> Does Troll heal?", "2019-01-19 · Rulebook",
 		">Commentary<", "<p>Troll heals after it fights.</p>",
+		`<div class="mk-card-below"><details class="kf-cv-related kf-cv-rulings"><summary>`,
+		`<span class="kf-cv-ruling-count">2</span>`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("the view has no %q", want)

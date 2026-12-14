@@ -1,6 +1,10 @@
 package cardview
 
-import "github.com/dmikalova/mklv-ui/peek"
+import (
+	"strconv"
+
+	"github.com/dmikalova/mklv-ui/peek"
+)
 
 // facts are the fields of the card: the house, the type, the rarities, the
 // traits, the stats, the keywords, the notes, and the artist and the
@@ -208,11 +212,15 @@ templ printLink(c Card, p Print, variant bool, active bool, o Options) {
 }
 
 // rulings are the published rulings of the card: the FAQ, the official FFG
-// rulings and the community commentary.
+// rulings and the community commentary. They are in a fold under the
+// picture, so that a card with many rulings keeps the facts column short.
 templ rulings(c Card, o Options) {
 	if len(c.Rulings) > 0 {
-		<section class="kf-cv-related kf-cv-rulings">
-			@peek.Heading("Rulings", o.H1)
+		<details class="kf-cv-related kf-cv-rulings">
+			<summary>
+				@peek.Heading("Rulings", o.H1)
+				<span class="kf-cv-ruling-count">{ strconv.Itoa(len(c.Rulings)) }</span>
+			</summary>
 			<ol class="kf-cv-ruling-list">
 				for _, r := range c.Rulings {
 					<li class={ "kf-cv-ruling", "kf-cv-ruling-" + r.Kind }>
@@ -229,7 +237,7 @@ templ rulings(c Card, o Options) {
 					</li>
 				}
 			</ol>
-		</section>
+		</details>
 	}
 }
 
