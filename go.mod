@@ -5,8 +5,9 @@ go 1.27.4
 toolchain go1.27.5
 
 require (
+	github.com/BurntSushi/toml v1.6.0
 	github.com/a-h/templ v0.3.1118
-	github.com/dmikalova/mklv-ui v0.65.0
+	github.com/dmikalova/mklv-ui v0.66.0
 	github.com/dmikalova/project-standards v1.39.1
 	github.com/magefile/mage v1.17.2
 	github.com/srwiley/oksvg v0.0.0-20221011165216-be6e8873101c
@@ -18,7 +19,6 @@ require (
 )
 
 require (
-	github.com/BurntSushi/toml v1.6.0 // indirect
 	github.com/Nadim147c/material/v3 v3.1.2 // indirect
 	github.com/a-h/parse v0.0.42 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
