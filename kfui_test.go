@@ -89,7 +89,7 @@ func TestApps(t *testing.T) {
 
 	names := map[string]string{
 		kfui.Landing: "KF Cards", kfui.Learn: "Learn", kfui.Decks: "Decks",
-		kfui.Gallery: "Cards", kfui.Amasser: "Amasser", kfui.KeyFordle: "KeyFordle",
+		kfui.Gallery: "Gallery", kfui.Amasser: "Amasser", kfui.KeyFordle: "KeyFordle",
 		kfui.Chains: "Chains", kfui.Bingo: "Bingo",
 	}
 
@@ -145,7 +145,7 @@ func TestNewSite(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if site.Name != "Cards" || site.Origin != "https://gallery.keyforge.cards" ||
+	if site.Name != "Gallery" || site.Origin != "https://gallery.keyforge.cards" ||
 		site.Parent.URL != "https://keyforge.cards" || site.LogoText != "KF Cards" || site.Logo.Src != "" {
 		t.Errorf("site %+v", site)
 	}
@@ -162,7 +162,7 @@ func TestNewSite(t *testing.T) {
 		"Search every KeyForge card",
 		`<a class="mk-mark" href="https://keyforge.cards"`,
 		`<span class="mk-logo-text">KF Cards</span>`,
-		`<span class="mk-name">Cards</span>`,
+		`<span class="mk-name">Gallery</span>`,
 		`data-mk-tile="untamed"`,
 		"Ghost Galaxy does not endorse this site.",
 		"https://github.com/dmikalova/keyforge-gallery",

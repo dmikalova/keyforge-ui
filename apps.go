@@ -19,7 +19,7 @@ var Groups = []Group{GroupLearn, GroupTools, GroupMiniGames}
 type App struct {
 	// ID is the key of the app, such as "gallery".
 	ID string
-	// Name is the page name in the header, such as "Cards".
+	// Name is the page name in the header, such as "Gallery".
 	Name string
 	// Host is the host of the site, such as "gallery.keyforge.cards".
 	Host string
@@ -75,7 +75,7 @@ var Apps = []App{
 		Group:       GroupTools,
 	},
 	{
-		ID: Gallery, Name: "Cards", Host: "gallery.keyforge.cards", Repo: "keyforge-gallery",
+		ID: Gallery, Name: "Gallery", Host: "gallery.keyforge.cards", Repo: "keyforge-gallery",
 		Description: "Search every KeyForge card by house, set, and text",
 		Group:       GroupTools,
 	},
