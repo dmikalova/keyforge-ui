@@ -2,7 +2,7 @@
 
 | Term       | Meaning                                                                          |
 | ---------- | -------------------------------------------------------------------------------- |
-| App        | One site of keyforge.cards, such as Gallery or KeyFordle.                |
+| App        | One site of keyforge.cards, such as Gallery or KeyFordle.                        |
 | Registry   | The list of apps: name, host, repository, description and group.                 |
 | Group      | A group of apps on the landing page: Learn, KeyForge Tools or Mini Games.        |
 | House      | A KeyForge house. Each house has a theme, with colors from its card frame.       |
