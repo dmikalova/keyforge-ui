@@ -61,7 +61,7 @@ var Services = []App{
 // Apps are the sites, in landing page order.
 var Apps = []App{
 	{
-		ID: Landing, Name: "keyforge.cards", Host: "keyforge.cards", Repo: "keyforge.cards",
+		ID: Landing, Name: LogoText, Host: "keyforge.cards", Repo: "keyforge.cards",
 		Description: "KeyForge tools by David Mikalova",
 	},
 	{
