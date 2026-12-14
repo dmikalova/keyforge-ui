@@ -70,6 +70,20 @@ type Ruling struct {
 	// Date and Source are optional.
 	Date   string
 	Source string
+	// Mentions are the cards that the text names, as the rulings feed has
+	// them. Their names link to the cards.
+	Mentions []Mention
+}
+
+// QuestionParts is the question with the names of the cards as links. self
+// is the card of the view: its own name is not a link.
+func (r Ruling) QuestionParts(self string) []TextPart {
+	return LinkParts([]TextPart{{Text: r.Question}}, r.Mentions, self)
+}
+
+// AnswerParts is the answer with the names of the cards as links.
+func (r Ruling) AnswerParts(self string) []TextPart {
+	return LinkParts([]TextPart{{Text: r.Answer}}, r.Mentions, self)
 }
 
 // KindLabel is the name of the kind of the ruling for people.
@@ -331,10 +345,13 @@ func (o Options) cardLink(id string) templ.Attributes {
 		return o.CardLink(id)
 	}
 
+	// A hover shows the card view of the gallery, and a click opens it.
 	return templ.Attributes{
-		"href":   kfui.GalleryCardURL(id),
-		"target": "_blank",
-		"rel":    "noopener",
+		"href":               kfui.GalleryCardURL(id),
+		"target":             "_blank",
+		"rel":                "noopener",
+		"data-mk-peek":       kfui.PeekURL(id),
+		"data-mk-peek-touch": "none",
 	}
 }
 

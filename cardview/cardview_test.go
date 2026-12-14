@@ -87,15 +87,15 @@ func TestViewLinksToTheGallery(t *testing.T) {
 		`<dt class="kf-cv-artist">Artist</dt>`,
 		`<strong>After Reap:</strong>`,
 		`<img class="kf-cv-icon kf-cv-text-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/bonus/damage.svg"`,
-		`<a class="kf-cv-mention" href="https://gallery.keyforge.cards/card/ogre-brobnar" rel="noopener" target="_blank">Ogre</a>`,
+		`<a class="kf-cv-mention" data-mk-peek="https://gallery.keyforge.cards/peek/ogre-brobnar" data-mk-peek-touch="none" href="https://gallery.keyforge.cards/card/ogre-brobnar" rel="noopener" target="_blank">Ogre</a>`,
 		`<p class="kf-cv-flavor"> Don’t feed it.</p>`,
 		`<div class="mk-card-more"><h3 class="mk-card-sub">Sets</h3><ul class="kf-cv-sets">`,
 		`<a aria-current="true" class="kf-cv-print kf-cv-set-row active" href="https://gallery.keyforge.cards/card/troll-brobnar?p=1" rel="noopener" target="_blank"><span class="kf-cv-eye" role="img" aria-label="Shown printing"></span>`,
 		`href="https://gallery.keyforge.cards/card/troll-brobnar?p=0"`,
 		`<span class="kf-cv-set-name">Discovery #051</span>`,
-		`<section class="kf-cv-related kf-cv-packet" data-mk-peek-group><h3 class="mk-card-sub">Menagerie packet: Clocks</h3><p class="kf-cv-packet-text">Clocks appear.</p><ul class="kf-cv-refs"><li><a class="kf-cv-related-card" title="Clock" href="https://gallery.keyforge.cards/card/clock-logos"`,
+		`<section class="kf-cv-related kf-cv-packet" data-mk-peek-group><h3 class="mk-card-sub">Menagerie packet: Clocks</h3><p class="kf-cv-packet-text">Clocks appear.</p><ul class="kf-cv-refs"><li><a class="kf-cv-related-card" title="Clock" data-mk-peek="https://gallery.keyforge.cards/peek/clock-logos" data-mk-peek-touch="none" href="https://gallery.keyforge.cards/card/clock-logos"`,
 		`<h3 class="mk-card-sub">Evil twin</h3>`,
-		`<a class="kf-cv-related-card" title="Troll" href="https://gallery.keyforge.cards/card/troll-et" rel="noopener" target="_blank"><img src="https://img.example/et.webp" alt="" loading="lazy" width="60" height="84">`,
+		`<a class="kf-cv-related-card" title="Troll" data-mk-peek="https://gallery.keyforge.cards/peek/troll-et" data-mk-peek-touch="none" href="https://gallery.keyforge.cards/card/troll-et" rel="noopener" target="_blank"><img src="https://img.example/et.webp" alt="" loading="lazy" width="60" height="84">`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("no %s in\n%s", want, html)
@@ -343,6 +343,14 @@ func TestRulings(t *testing.T) {
 			Source:   "Rulebook",
 		},
 		{Kind: "commentary", Answer: "Troll heals after it fights."},
+		{
+			Kind:   "commentary",
+			Answer: "Troll and Ogre both heal.",
+			Mentions: []cardview.Mention{
+				{ID: "troll-brobnar", Title: "Troll"},
+				{ID: "ogre-brobnar", Title: "Ogre"},
+			},
+		},
 	}
 
 	html := render(t, peek.Card(c.View(cardview.Options{})))
@@ -351,7 +359,8 @@ func TestRulings(t *testing.T) {
 		"Rulings", ">FAQ<", "<strong>Q:</strong> Does Troll heal?", "2019-01-19 · Rulebook",
 		">Commentary<", "<p>Troll heals after it fights.</p>",
 		`<div class="mk-card-below"><details class="kf-cv-related kf-cv-rulings"><summary>`,
-		`<span class="kf-cv-ruling-count">2</span>`,
+		`<span class="kf-cv-ruling-count">3</span>`,
+		`<p>Troll and <a class="kf-cv-mention" ` + `data-mk-peek="https://gallery.keyforge.cards/peek/ogre-brobnar"`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("the view has no %q", want)

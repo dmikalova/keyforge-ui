@@ -226,10 +226,10 @@ templ rulings(c Card, o Options) {
 					<li class={ "kf-cv-ruling", "kf-cv-ruling-" + r.Kind }>
 						<span class="kf-cv-ruling-kind">{ r.KindLabel() }</span>
 						if r.Question != "" {
-							<p><strong>Q:</strong> { r.Question }</p>
-							<p><strong>A:</strong> { r.Answer }</p>
+							<p><strong>Q:</strong>{ " " }@TextView(r.QuestionParts(c.ID), o)</p>
+							<p><strong>A:</strong>{ " " }@TextView(r.AnswerParts(c.ID), o)</p>
 						} else {
-							<p>{ r.Answer }</p>
+							<p>@TextView(r.AnswerParts(c.ID), o)</p>
 						}
 						if m := r.meta(); m != "" {
 							<p class="kf-cv-ruling-meta">{ m }</p>
