@@ -24,8 +24,15 @@ A second paragraph with ` + "`code`" + ` and [` + "`sort:name`" + `].
 columns = ["Query", "Meaning"]
 
 [[section.row]]
-term = "a or b"
+term = "a or b, -a"
 text = "One of the terms matches: [` + "`h:dis or h:mars`" + `]."
+
+[[section]]
+title = "Sidebar"
+
+[[section.row]]
+icon = "sort-az"
+text = "A to Z."
 
 [[section]]
 title = "Fields"
@@ -46,7 +53,7 @@ func TestParse(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if d.Title != "Search examples" || len(d.Sections) != 2 || len(d.Fields) != 1 {
+	if d.Title != "Search examples" || len(d.Sections) != 3 || len(d.Fields) != 1 {
 		t.Fatalf("doc = %+v", d)
 	}
 
@@ -55,11 +62,15 @@ func TestParse(t *testing.T) {
 		t.Errorf("paragraphs = %q", got)
 	}
 
-	if got := d.Sections[0].Rows; len(got) != 1 || got[0].Term != "a or b" {
+	if got := d.Sections[0].Rows; len(got) != 1 || got[0].Term != "a or b, -a" {
 		t.Errorf("rows = %+v", got)
 	}
 
-	if !d.Sections[1].Fields {
+	if r := d.Sections[1].Rows[0]; r.Query() || r.Icon != "sort-az" {
+		t.Errorf("icon row = %+v", r)
+	}
+
+	if !d.Sections[2].Fields {
 		t.Error("the Fields section has no field table")
 	}
 
@@ -69,6 +80,8 @@ func TestParse(t *testing.T) {
 
 	want := []string{
 		"house:dis",
+		"a or b",
+		"-a",
 		"s:aoa",
 		`set:"Worlds Collide"`,
 		"sort:name",
@@ -77,6 +90,27 @@ func TestParse(t *testing.T) {
 	}
 	if got := d.Queries(); !slices.Equal(got, want) {
 		t.Errorf("Queries() = %q, want %q", got, want)
+	}
+}
+
+func TestHintPool(t *testing.T) {
+	t.Parallel()
+
+	d := searchdoc.MustParse([]byte(sample + `
+[[field]]
+name = "house"
+examples = ["house:dis", "h:mars"]
+
+[[section]]
+nohints = true
+
+[[section.row]]
+term = "sort:name"
+`))
+
+	want := []string{"house:dis", "s:aoa", "h:mars", "a or b", "-a"}
+	if got := d.HintPool(9); !slices.Equal(got, want) {
+		t.Errorf("HintPool(9) = %q, want %q", got, want)
 	}
 }
 

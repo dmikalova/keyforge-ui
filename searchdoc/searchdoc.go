@@ -14,10 +14,16 @@
 //	"""
 //	columns = ["Query", "Meaning"]       # optional: the table header
 //	fields = true                        # optional: the field table goes here
+//	nohints = true                       # optional: the rows are no hints
 //
 //	[[section.row]]                      # a table row of the section
-//	term = "a or b"
+//	term = "a or b"                      # a query, as a link to its search;
+//	                                     # ", " splits more than one query
 //	text = "One of the terms matches."
+//
+//	[[section.row]]                      # a row with an icon of the site
+//	icon = "sort-az"                     # the term is then a plain label
+//	text = "The values sort A to Z."
 //
 //	[[field]]                            # one row of the field table
 //	name = "set"
@@ -34,6 +40,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/BurntSushi/toml"
 )
@@ -54,12 +61,31 @@ type Section struct {
 	Rows    []Row    `toml:"row"`
 	// Fields puts the field table of the site after the text.
 	Fields bool `toml:"fields"`
+	// NoHints keeps the rows out of HintPool, for rows such as directives
+	// that select no cards.
+	NoHints bool `toml:"nohints"`
 }
 
-// Row is one row of a table: a term in code and its text.
+// Row is one row of a table. Without an icon, the term is a query, and the
+// site shows it as a link to its search. With an icon, the site shows the
+// icon of that name, and the term is an optional plain label.
 type Row struct {
+	Icon string `toml:"icon"`
 	Term string `toml:"term"`
 	Text string `toml:"text"`
+}
+
+// Query reports if the term of the row is a query.
+func (r Row) Query() bool { return r.Icon == "" }
+
+// Queries returns the queries of the term: the parts between ", ". A row
+// with an icon has none.
+func (r Row) Queries() []string {
+	if !r.Query() {
+		return nil
+	}
+
+	return strings.Split(r.Term, ", ")
 }
 
 // Field is one row of the field table.
@@ -107,7 +133,7 @@ func (d Doc) check() error {
 		}
 
 		for _, r := range s.Rows {
-			if r.Term == "" {
+			if r.Term == "" && r.Icon == "" {
 				errs = append(
 					errs,
 					fmt.Errorf("searchdoc: section %q has a row without a term", s.Title),
@@ -144,8 +170,8 @@ func (d Doc) Field(name string) (Field, bool) {
 }
 
 // Queries returns every query of the doc that the page runs as a search:
-// the hints, the field examples, and the links in the texts. A test of the
-// site parses each one, so a typo fails the build.
+// the hints, the row terms, the field examples, and the links in the texts.
+// A test of the site parses each one, so a typo fails the build.
 func (d Doc) Queries() []string {
 	out := append([]string(nil), d.Hints...)
 
@@ -153,6 +179,7 @@ func (d Doc) Queries() []string {
 	for _, s := range d.Sections {
 		texts = append(texts, s.Text)
 		for _, r := range s.Rows {
+			out = append(out, r.Queries()...)
 			texts = append(texts, r.Text)
 		}
 	}
@@ -167,6 +194,38 @@ func (d Doc) Queries() []string {
 			if sp.link {
 				out = append(out, sp.text)
 			}
+		}
+	}
+
+	return out
+}
+
+// HintPool returns the hints of the empty search bar: the hints, the field
+// examples, and the row terms of the sections without NoHints, each once, that have at most maxLen
+// characters. A site picks one at random, so a new field example or flag
+// row is a hint without an edit of the hints.
+func (d Doc) HintPool(maxLen int) []string {
+	all := append([]string(nil), d.Hints...)
+	for _, f := range d.Fields {
+		all = append(all, f.Examples...)
+	}
+
+	for _, s := range d.Sections {
+		for _, r := range s.Rows {
+			if !s.NoHints {
+				all = append(all, r.Queries()...)
+			}
+		}
+	}
+
+	var out []string
+
+	seen := map[string]bool{}
+
+	for _, q := range all {
+		if !seen[q] && utf8.RuneCountInString(q) <= maxLen {
+			seen[q] = true
+			out = append(out, q)
 		}
 	}
 
