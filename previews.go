@@ -114,12 +114,27 @@ var previewAlts = map[string]string{
 }
 
 // The paths of a live tile on the host of its app: the picture, such as the
-// board of the day, and its mask. They answer with CORS, so the landing page
-// can use the mask.
+// board of the day, and its mask, both WebP. They answer with CORS, so the
+// landing page can use the mask.
 const (
-	LiveTilePath = "/og/tile.jpg"
-	LiveMaskPath = "/og/tile.png"
+	LiveTilePath = "/og/tile.webp"
+	LiveMaskPath = "/og/mask.webp"
 )
+
+// The old paths of a live tile. A site serves them too, with the WebP
+// images, while a landing page of an older version can still ask for them.
+const (
+	OldLiveTilePath = "/og/tile.jpg"
+	OldLiveMaskPath = "/og/tile.png"
+)
+
+// LiveTilePaths are the paths that a site with a live tile serves.
+var LiveTilePaths = []string{LiveTilePath, LiveMaskPath, OldLiveTilePath, OldLiveMaskPath}
+
+// IsLiveMask is true for the path of the mask of a live tile.
+func IsLiveMask(path string) bool {
+	return path == LiveMaskPath || path == OldLiveMaskPath
+}
 
 // liveTiles are the apps whose tile shows the content of the day: their
 // sites serve LiveTilePath and LiveMaskPath.

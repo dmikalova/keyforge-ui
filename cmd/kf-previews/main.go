@@ -6,12 +6,9 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"flag"
 	"fmt"
-	"image"
-	"image/color"
 	"log"
 	"net/http"
 	"os"
@@ -19,7 +16,6 @@ import (
 	"time"
 
 	"github.com/dmikalova/mklv-ui/preview"
-	"github.com/gen2brain/webp"
 
 	kfui "github.com/dmikalova/keyforge-ui"
 	"github.com/dmikalova/keyforge-ui/decklist"
@@ -71,7 +67,11 @@ func run(dir string) error {
 // writeBlank writes the deck list without a deck, which a page shows while
 // the deck list image of a deck loads.
 func writeBlank(path string) error {
-	b, err := lossy(decklist.Blank(decklist.Tile), kfui.TileLimit)
+	b, err := kfpreview.LossyWebP(
+		decklist.Blank(decklist.Tile),
+		kfui.TileLimit,
+		kfpreview.MethodStatic,
+	)
 	if err != nil {
 		return err
 	}
@@ -87,7 +87,7 @@ func write(path string, spec preview.Spec) error {
 		return err
 	}
 
-	b, err := lossy(img, kfui.PreviewLimit)
+	b, err := kfpreview.LossyWebP(img, kfui.PreviewLimit, kfpreview.MethodStatic)
 	if err != nil {
 		return err
 	}
@@ -106,71 +106,16 @@ func writeTile(dir, app string, spec preview.Spec) error {
 		return err
 	}
 
-	colors, alpha := split(layer)
-
-	img, err := lossy(colors, kfui.TileLimit)
+	img, mask, err := kfpreview.SplitWebP(layer, kfui.TileLimit, kfpreview.MethodStatic)
 	if err != nil {
 		return err
 	}
 
-	var mask bytes.Buffer
-	if err := webp.Encode(&mask, alpha, webp.Options{Lossless: true, Method: 6}); err != nil {
-		return fmt.Errorf("encode the mask: %w", err)
-	}
-
-	log.Printf("%s tile: %d KB + %d KB mask", app, len(img)/1024, mask.Len()/1024)
+	log.Printf("%s tile: %d KB + %d KB mask", app, len(img)/1024, len(mask)/1024)
 
 	if err := os.WriteFile(filepath.Join(dir, app+"-tile.webp"), img, 0o600); err != nil {
 		return err
 	}
 
-	return os.WriteFile(filepath.Join(dir, app+"-mask.webp"), mask.Bytes(), 0o600)
-}
-
-// split returns the full colors of the premultiplied layer, opaque, and its
-// alpha as a black image with that alpha.
-func split(layer *image.RGBA) (colors *image.RGBA, alpha *image.NRGBA) {
-	b := layer.Bounds()
-	colors = image.NewRGBA(b)
-	alpha = image.NewNRGBA(b)
-
-	for y := b.Min.Y; y < b.Max.Y; y++ {
-		for x := b.Min.X; x < b.Max.X; x++ {
-			c := layer.RGBAAt(x, y)
-			alpha.SetNRGBA(x, y, color.NRGBA{A: c.A})
-
-			if c.A == 0 {
-				colors.SetRGBA(x, y, color.RGBA{A: 0xff})
-
-				continue
-			}
-
-			un := func(v uint8) uint8 { return uint8(min(255, int(v)*255/int(c.A))) }
-			colors.SetRGBA(x, y, color.RGBA{un(c.R), un(c.G), un(c.B), 0xff})
-		}
-	}
-
-	return colors, alpha
-}
-
-// qualities are the WebP qualities that lossy tries, best first.
-var qualities = []int{85, 80, 75, 70, 60, 50, 40}
-
-// lossy encodes img as a lossy WebP at the best quality under limit bytes.
-func lossy(img image.Image, limit int) ([]byte, error) {
-	var buf bytes.Buffer
-
-	for _, q := range qualities {
-		buf.Reset()
-
-		if err := webp.Encode(&buf, img, webp.Options{Quality: q, Method: 6}); err != nil {
-			return nil, fmt.Errorf("encode the webp: %w", err)
-		}
-
-		if buf.Len() <= limit {
-			return buf.Bytes(), nil
-		}
-	}
-
-	return nil, fmt.Errorf("%d bytes at the lowest quality: %w", buf.Len(), preview.ErrTooLarge)
+	return os.WriteFile(filepath.Join(dir, app+"-mask.webp"), mask, 0o600)
 }

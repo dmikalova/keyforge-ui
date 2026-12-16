@@ -387,14 +387,14 @@ func CachedImages(get Images) Images {
 	}
 }
 
-// TileLayer draws the picture of the landing page tile of a spec: a JPEG of
-// its colors and a PNG of its alpha (preview.RenderLayer and preview.Split).
+// TileLayer draws the picture of the landing page tile of a spec: a WebP of
+// its colors and a WebP of its alpha (preview.RenderLayer and SplitWebP).
 // A site that serves a live tile, such as the board of the day, serves both.
-func TileLayer(s preview.Spec) (jpg, mask []byte, err error) {
+func TileLayer(s preview.Spec) (img, mask []byte, err error) {
 	layer, err := preview.RenderLayer(s, preview.Square)
 	if err != nil {
 		return nil, nil, err
 	}
 
-	return preview.Split(layer, kfui.TileLimit)
+	return SplitWebP(layer, kfui.TileLimit, MethodLive)
 }

@@ -5,8 +5,6 @@ import (
 	"context"
 	"errors"
 	"image"
-	"image/jpeg"
-	"image/png"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -14,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/mklv-ui/preview"
+	"golang.org/x/image/webp"
 
 	kfui "github.com/dmikalova/keyforge-ui"
 	kfpreview "github.com/dmikalova/keyforge-ui/preview"
@@ -42,8 +41,9 @@ func get(h http.Handler, url string) *httptest.ResponseRecorder {
 	return w
 }
 
-// TestRandomTileServes checks the picture and the mask of a seed: a JPEG
-// and a PNG of the tile size, with CORS, kept for a year.
+// TestRandomTileServes checks the picture and the mask of a seed: two WebP
+// images of the tile size, with CORS, kept for a year. The old paths serve
+// the same images.
 func TestRandomTileServes(t *testing.T) {
 	t.Parallel()
 
@@ -51,7 +51,7 @@ func TestRandomTileServes(t *testing.T) {
 	h := kfpreview.NewRandomTile(draw, 4, nil)
 
 	w := get(h, kfui.LiveTilePath+"?s=7")
-	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "image/jpeg" {
+	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "image/webp" {
 		t.Fatalf("picture: %d %q", w.Code, w.Header().Get("Content-Type"))
 	}
 
@@ -60,17 +60,17 @@ func TestRandomTileServes(t *testing.T) {
 		t.Errorf("picture headers: %v", w.Header())
 	}
 
-	if cfg, err := jpeg.DecodeConfig(bytes.NewReader(w.Body.Bytes())); err != nil ||
+	if cfg, err := webp.DecodeConfig(bytes.NewReader(w.Body.Bytes())); err != nil ||
 		cfg.Width != kfui.TileSize || cfg.Height != kfui.TileSize {
 		t.Errorf("picture: %v %v", cfg, err)
 	}
 
 	m := get(h, kfui.LiveMaskPath+"?s=7")
-	if m.Code != http.StatusOK || m.Header().Get("Content-Type") != "image/png" {
+	if m.Code != http.StatusOK || m.Header().Get("Content-Type") != "image/webp" {
 		t.Fatalf("mask: %d %q", m.Code, m.Header().Get("Content-Type"))
 	}
 
-	if cfg, err := png.DecodeConfig(bytes.NewReader(m.Body.Bytes())); err != nil ||
+	if cfg, err := webp.DecodeConfig(bytes.NewReader(m.Body.Bytes())); err != nil ||
 		cfg.Width != kfui.TileSize {
 		t.Errorf("mask: %v %v", cfg, err)
 	}
@@ -226,8 +226,16 @@ func TestRandomTileLayers(t *testing.T) {
 	}
 
 	if w := get(h, kfui.LiveMaskPath+"?s=3"); w.Code != http.StatusOK || w.Body.String() != "png" ||
-		w.Header().Get("Content-Type") != "image/png" {
+		w.Header().Get("Content-Type") != "image/webp" {
 		t.Errorf("mask: %d %q %q", w.Code, w.Body, w.Header().Get("Content-Type"))
+	}
+
+	if w := get(h, kfui.OldLiveMaskPath+"?s=3"); w.Body.String() != "png" {
+		t.Errorf("old mask path: %d %q", w.Code, w.Body)
+	}
+
+	if w := get(h, kfui.OldLiveTilePath+"?s=3"); w.Body.String() != "jpg" {
+		t.Errorf("old picture path: %d %q", w.Code, w.Body)
 	}
 
 	if n.Load() != 1 {

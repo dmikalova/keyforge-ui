@@ -5,7 +5,6 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
-	"strings"
 	"sync"
 	"time"
 
@@ -37,7 +36,7 @@ type TileDraw func(ctx context.Context, seed int) (preview.Spec, error)
 // TileLayers returns the picture and the mask of the random tile of a seed,
 // as TileLayer gives them. A site uses it to draw the tile in another
 // process, such as a render service.
-type TileLayers func(ctx context.Context, seed int) (jpg, mask []byte, err error)
+type TileLayers func(ctx context.Context, seed int) (img, mask []byte, err error)
 
 // RandomTile serves the random tile of an app (kfui.App.LiveTile) at
 // kfui.LiveTilePath and kfui.LiveMaskPath. The seed in kfui.TileSeedParam
@@ -59,7 +58,7 @@ type RandomTile struct {
 // tilePair is the picture and the mask of a seed.
 type tilePair struct {
 	seed      int
-	jpg, mask []byte
+	img, mask []byte
 }
 
 // tileCall is a draw in progress. done closes when the draw ends.
@@ -103,7 +102,7 @@ func NewRandomTileLayers(layers TileLayers, size int, log *slog.Logger) *RandomT
 
 // Layer returns the picture and the mask of the tile of a seed, from the
 // cache or drawn. A draw that fails is not kept.
-func (t *RandomTile) Layer(ctx context.Context, seed int) (jpg, mask []byte, err error) {
+func (t *RandomTile) Layer(ctx context.Context, seed int) (img, mask []byte, err error) {
 	t.mu.Lock()
 
 	if e, ok := t.items[seed]; ok {
@@ -111,7 +110,7 @@ func (t *RandomTile) Layer(ctx context.Context, seed int) (jpg, mask []byte, err
 		p, _ := e.Value.(tilePair)
 		t.mu.Unlock()
 
-		return p.jpg, p.mask, nil
+		return p.img, p.mask, nil
 	}
 
 	c, ok := t.calls[seed]
@@ -128,7 +127,7 @@ func (t *RandomTile) Layer(ctx context.Context, seed int) (jpg, mask []byte, err
 
 	select {
 	case <-c.done:
-		return c.pair.jpg, c.pair.mask, c.err
+		return c.pair.img, c.pair.mask, c.err
 	case <-ctx.Done():
 		return nil, nil, ctx.Err()
 	}
@@ -164,12 +163,12 @@ func (t *RandomTile) layer(ctx context.Context, seed int) (tilePair, error) {
 
 	defer t.slots.Release(1)
 
-	jpg, mask, err := t.layers(ctx, seed)
+	img, mask, err := t.layers(ctx, seed)
 	if err != nil {
 		return tilePair{}, err
 	}
 
-	return tilePair{seed: seed, jpg: jpg, mask: mask}, nil
+	return tilePair{seed: seed, img: img, mask: mask}, nil
 }
 
 // put keeps a pair and drops the least recently used past the size. The
@@ -210,7 +209,7 @@ func (t *RandomTile) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		seed, cc = n, cacheSeeded
 	}
 
-	jpg, mask, err := t.Layer(r.Context(), seed)
+	img, mask, err := t.Layer(r.Context(), seed)
 	if err != nil {
 		t.log.Warn("draw a random tile", "error", err, "seed", seed)
 		w.Header().Set("Cache-Control", "no-store")
@@ -222,13 +221,13 @@ func (t *RandomTile) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Cache-Control", cc)
 
-	if strings.HasSuffix(r.URL.Path, ".png") {
-		w.Header().Set("Content-Type", "image/png")
+	w.Header().Set("Content-Type", "image/webp")
+
+	if kfui.IsLiveMask(r.URL.Path) {
 		_, _ = w.Write(mask)
 
 		return
 	}
 
-	w.Header().Set("Content-Type", "image/jpeg")
-	_, _ = w.Write(jpg)
+	_, _ = w.Write(img)
 }

@@ -125,8 +125,8 @@ func TestLiveTile(t *testing.T) {
 		ok            bool
 	}{
 		{kfui.Decks, "", "", false},
-		{kfui.Gallery, "https://gallery.keyforge.cards/og/tile.jpg?s=42&v=2", "https://gallery.keyforge.cards/og/tile.png?s=42&v=2", true},
-		{kfui.Chains, "https://chains.keyforge.cards/og/tile.jpg", "https://chains.keyforge.cards/og/tile.png", true},
+		{kfui.Gallery, "https://gallery.keyforge.cards/og/tile.webp?s=42&v=2", "https://gallery.keyforge.cards/og/mask.webp?s=42&v=2", true},
+		{kfui.Chains, "https://chains.keyforge.cards/og/tile.webp", "https://chains.keyforge.cards/og/mask.webp", true},
 		{kfui.Learn, "", "", false},
 	} {
 		a, _ := kfui.AppByID(c.id)
