@@ -399,8 +399,52 @@ func Blank(size preview.Size) *image.RGBA {
 	k := float64(size.W) / baseW
 	p := &painter{dst: frame(size.W, size.H, k), k: k}
 	p.plate()
+	p.sketch()
 
 	return p.dst
+}
+
+// sketchNames are the lengths of the name lines of the blank list, as a
+// share of the room of the name. They vary so that the lines read as text.
+var sketchNames = []float64{
+	0.62, 0.45, 0.8, 0.55, 0.7, 0.38, 0.66, 0.5, 0.74, 0.42, 0.58, 0.68,
+}
+
+// sketch draws grey bars in the place of the text of a deck list: the deck
+// name, the label, three house heads and their card rows.
+func (p *painter) sketch() {
+	k := p.k
+	bar := func(x0, y0, x1, h float64, c color.RGBA) {
+		fillRoundRect(p.dst, x0*k, (y0-h/2)*k, x1*k, (y0+h/2)*k, h/2*k, c)
+	}
+
+	plateInk := mix(bannerFill, bannerEdge, 0.55)
+	bar(bannerLeft+14, (bannerTop+bannerBottom)/2, bannerLeft+380, 16, plateInk)
+
+	line := mix(rule, paperTop, 0.1)
+	bar(bannerLeft, labelBase, bannerLeft+150, 12, line)
+
+	rows := minRows
+
+	for c := range 3 {
+		x := colLeft + float64(c)*colStep
+		mid := headTop + headIcon/2
+		fillRoundRect(p.dst, x*k, headTop*k, (x+headIcon)*k, (headTop+headIcon)*k,
+			headIcon/2*k, rule)
+		bar(x+headIcon+10, mid, x+headIcon+10+150+float64(c)*30, 16, rule)
+		bar(x, headRule+headRuleW/2, x+colWidth, headRuleW, rule)
+
+		for r := range rows {
+			y := rowsTop + rowPitch*(float64(r)+0.5)
+			bar(x+rowNumX-2, y, x+rowNumX+28, 10, line)
+			fillRoundRect(p.dst, (x+rowTypeX)*k, (y-rowIcon/2+2)*k, (x+rowTypeX+rowIcon-4)*k,
+				(y+rowIcon/2-2)*k, (rowIcon/2-2)*k, line)
+
+			room := colWidth - rowNameX - rowRightPad
+			w := room * sketchNames[(r+c*5)%len(sketchNames)]
+			bar(x+rowNameX, y, x+rowNameX+w, 12, line)
+		}
+	}
 }
 
 // plate draws the dark name plate at the top.
