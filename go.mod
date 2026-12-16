@@ -9,6 +9,7 @@ require (
 	github.com/a-h/templ v0.3.1118
 	github.com/dmikalova/mklv-ui v0.70.0
 	github.com/dmikalova/project-standards v1.39.1
+	github.com/gen2brain/webp v0.6.4
 	github.com/magefile/mage v1.17.2
 	github.com/srwiley/oksvg v0.0.0-20221011165216-be6e8873101c
 	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef
@@ -24,6 +25,7 @@ require (
 	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cli/browser v1.3.0 // indirect
+	github.com/ebitengine/purego v0.10.1 // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect

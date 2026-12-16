@@ -12,7 +12,7 @@ import (
 
 // The preview images of the apps, made by `mage previews` (cmd/kf-previews).
 //
-//go:embed previews/*.jpg previews/*.png
+//go:embed previews/*.webp
 var previews embed.FS
 
 // The byte limits of the preview images.
@@ -32,30 +32,30 @@ const (
 // the keyforge-ui prefix of the fonts.
 const previewPrefix = FontPrefix
 
-// Previews returns the preview images: previews/<app>.jpg, the link
-// preview, and the picture of the landing page tile: previews/<app>-tile.jpg
-// with its alpha mask previews/<app>-tile.png.
+// Previews returns the preview images, all WebP: previews/<app>.webp, the
+// link preview, and the picture of the landing page tile:
+// previews/<app>-tile.webp with its alpha mask previews/<app>-mask.webp.
 func Previews() fs.FS { return previews }
 
 // PreviewFile returns the static file name of the link preview of the app,
-// such as "kfui/previews/gallery.jpg". Serve it at /og.jpg with
+// such as "kfui/previews/gallery.webp". Serve it at /og.webp with
 // site.Files.File.
-func (a App) PreviewFile() string { return previewPrefix + "previews/" + a.ID + ".jpg" }
+func (a App) PreviewFile() string { return previewPrefix + "previews/" + a.ID + ".webp" }
 
 // TileFile returns the static file name of the picture of the square tile
-// of the app: a JPEG without background or title. Show it with TileMaskFile
+// of the app: a WebP without background or title. Show it with TileMaskFile
 // as its CSS mask over the theme colors, and the PreviewTitle in HTML, so
 // the tile follows the theme of the reader.
-func (a App) TileFile() string { return previewPrefix + "previews/" + a.ID + "-tile.jpg" }
+func (a App) TileFile() string { return previewPrefix + "previews/" + a.ID + "-tile.webp" }
 
 // DecklistBlankFile returns the static file name of the deck list without a
 // deck, at the size of decklist.Tile. Show it behind a deck list image, so
 // the frame shows while the image loads.
-func DecklistBlankFile() string { return previewPrefix + "previews/decklist-blank.jpg" }
+func DecklistBlankFile() string { return previewPrefix + "previews/decklist-blank.webp" }
 
 // TileMaskFile returns the static file name of the alpha mask of the tile
-// picture, a PNG.
-func (a App) TileMaskFile() string { return previewPrefix + "previews/" + a.ID + "-tile.png" }
+// picture, a WebP.
+func (a App) TileMaskFile() string { return previewPrefix + "previews/" + a.ID + "-mask.webp" }
 
 // previewTitles are the preview titles that are not the app name.
 var previewTitles = map[string]string{
@@ -79,7 +79,7 @@ func (a App) OG() layout.OG {
 		Image: a.Origin() + static.DefaultBase + a.PreviewFile() + "?v=" + version(
 			a.PreviewFile(),
 		),
-		ImageType:   "image/jpeg",
+		ImageType:   "image/webp",
 		ImageAlt:    a.PreviewAlt(),
 		ImageWidth:  PreviewWidth,
 		ImageHeight: PreviewHeight,

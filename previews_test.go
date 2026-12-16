@@ -2,13 +2,13 @@ package kfui_test
 
 import (
 	"bytes"
-	"image/jpeg"
-	"image/png"
 	"io/fs"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"golang.org/x/image/webp"
 
 	kfui "github.com/dmikalova/keyforge-ui"
 	"github.com/dmikalova/keyforge-ui/decklist"
@@ -26,8 +26,8 @@ func TestPreviews(t *testing.T) {
 			w, h  int
 			limit int
 		}{
-			{"previews/" + a.ID + ".jpg", kfui.PreviewWidth, kfui.PreviewHeight, kfui.PreviewLimit},
-			{"previews/" + a.ID + "-tile.jpg", kfui.TileSize, kfui.TileSize, kfui.TileLimit},
+			{"previews/" + a.ID + ".webp", kfui.PreviewWidth, kfui.PreviewHeight, kfui.PreviewLimit},
+			{"previews/" + a.ID + "-tile.webp", kfui.TileSize, kfui.TileSize, kfui.TileLimit},
 		} {
 			b, err := fs.ReadFile(kfui.Previews(), img.name)
 			if err != nil {
@@ -40,7 +40,7 @@ func TestPreviews(t *testing.T) {
 				t.Errorf("%s: %d bytes, over %d", img.name, len(b), img.limit)
 			}
 
-			cfg, err := jpeg.DecodeConfig(bytes.NewReader(b))
+			cfg, err := webp.DecodeConfig(bytes.NewReader(b))
 			if err != nil || cfg.Width != img.w || cfg.Height != img.h {
 				t.Errorf(
 					"%s: %dx%d %v, want %dx%d",
@@ -64,7 +64,7 @@ func TestOGServesPreview(t *testing.T) {
 	a, _ := kfui.AppByID(kfui.Chains)
 	og := a.OG()
 
-	prefix := "https://chains.keyforge.cards/static/kfui/previews/chains.jpg?v="
+	prefix := "https://chains.keyforge.cards/static/kfui/previews/chains.webp?v="
 	if !strings.HasPrefix(og.Image, prefix) || len(og.Image) == len(prefix) {
 		t.Errorf("OG image %q, want %s<version>", og.Image, prefix)
 	}
@@ -84,15 +84,15 @@ func TestOGServesPreview(t *testing.T) {
 
 	for _, name := range []string{a.PreviewFile(), a.TileFile()} {
 		w := httptest.NewRecorder()
-		site.Files.File(name).ServeHTTP(w, httptest.NewRequest("GET", "/og.jpg", nil))
+		site.Files.File(name).ServeHTTP(w, httptest.NewRequest("GET", "/og.webp", nil))
 
-		if w.Code != 200 || w.Header().Get("Content-Type") != "image/jpeg" {
+		if w.Code != 200 || w.Header().Get("Content-Type") != "image/webp" {
 			t.Errorf("%s: %d %s", name, w.Code, w.Header().Get("Content-Type"))
 		}
 	}
 }
 
-// TestTileMasks checks that each tile picture has a PNG mask of its size.
+// TestTileMasks checks that each tile picture has a WebP mask of its size.
 func TestTileMasks(t *testing.T) {
 	t.Parallel()
 
@@ -104,7 +104,7 @@ func TestTileMasks(t *testing.T) {
 			continue
 		}
 
-		cfg, err := png.DecodeConfig(bytes.NewReader(b))
+		cfg, err := webp.DecodeConfig(bytes.NewReader(b))
 		if err != nil || cfg.Width != kfui.TileSize || cfg.Height != kfui.TileSize {
 			t.Errorf("%s mask: %dx%d %v", a.ID, cfg.Width, cfg.Height, err)
 		}
