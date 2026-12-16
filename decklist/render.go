@@ -393,9 +393,18 @@ func (r *Renderer) canvas(size preview.Size) *image.RGBA {
 	return dst
 }
 
-// banner draws the deck name on the dark plate at the top, and the "DECK
-// LIST" label with the set icon under it.
-func (p *painter) banner() {
+// Blank draws a deck list without a deck: the frame and the empty name
+// plate. A page shows it while the deck list image of a deck loads.
+func Blank(size preview.Size) *image.RGBA {
+	k := float64(size.W) / baseW
+	p := &painter{dst: frame(size.W, size.H, k), k: k}
+	p.plate()
+
+	return p.dst
+}
+
+// plate draws the dark name plate at the top.
+func (p *painter) plate() {
 	l, r := bannerLeft*p.k, bannerRight*p.k
 	t, b := bannerTop*p.k, bannerBottom*p.k
 	tip := bannerTip * p.k
@@ -409,6 +418,16 @@ func (p *painter) banner() {
 		{l + e, t + e}, {r - e*0.4, t + e}, {r + tip - e*1.6, mid},
 		{r - e*0.4, b - e}, {l + e, b - e}, {l - tip + e*1.6, mid},
 	})
+}
+
+// banner draws the deck name on the dark plate at the top, and the "DECK
+// LIST" label with the set icon under it.
+func (p *painter) banner() {
+	l, r := bannerLeft*p.k, bannerRight*p.k
+	t, b := bannerTop*p.k, bannerBottom*p.k
+	mid := (t + b) / 2
+
+	p.plate()
 
 	spans, ok := p.fonts.nameSpans(p.deck.Name)
 	if !ok {

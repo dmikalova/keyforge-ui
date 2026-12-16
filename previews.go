@@ -48,6 +48,11 @@ func (a App) PreviewFile() string { return previewPrefix + "previews/" + a.ID + 
 // the tile follows the theme of the reader.
 func (a App) TileFile() string { return previewPrefix + "previews/" + a.ID + "-tile.jpg" }
 
+// DecklistBlankFile returns the static file name of the deck list without a
+// deck, at the size of decklist.Tile. Show it behind a deck list image, so
+// the frame shows while the image loads.
+func DecklistBlankFile() string { return previewPrefix + "previews/decklist-blank.jpg" }
+
 // TileMaskFile returns the static file name of the alpha mask of the tile
 // picture, a PNG.
 func (a App) TileMaskFile() string { return previewPrefix + "previews/" + a.ID + "-tile.png" }

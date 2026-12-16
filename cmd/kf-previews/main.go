@@ -1,6 +1,7 @@
 // Command kf-previews draws the preview images of the keyforge.cards apps
 // into a directory: <app>.jpg at 1200×630 for the link previews, and
-// <app>-square.jpg at 600×600 for the landing page. `mage previews` runs it
+// <app>-square.jpg at 600×600 for the landing page, and decklist-blank.jpg,
+// the deck list without a deck. `mage previews` runs it
 // into previews/, which the kfui package embeds.
 package main
 
@@ -17,6 +18,7 @@ import (
 	"github.com/dmikalova/mklv-ui/preview"
 
 	kfui "github.com/dmikalova/keyforge-ui"
+	"github.com/dmikalova/keyforge-ui/decklist"
 	kfpreview "github.com/dmikalova/keyforge-ui/preview"
 )
 
@@ -59,7 +61,20 @@ func run(dir string) error {
 		}
 	}
 
-	return nil
+	return writeBlank(filepath.Join(dir, "decklist-blank.jpg"))
+}
+
+// writeBlank writes the deck list without a deck, which a page shows while
+// the deck list image of a deck loads.
+func writeBlank(path string) error {
+	b, err := preview.JPEG(decklist.Blank(decklist.Tile), kfui.TileLimit)
+	if err != nil {
+		return err
+	}
+
+	log.Printf("%s: %d KB", path, len(b)/1024)
+
+	return os.WriteFile(path, b, 0o600)
 }
 
 func write(path string, spec preview.Spec) error {

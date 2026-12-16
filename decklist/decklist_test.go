@@ -1019,3 +1019,10 @@ func TestProphecyPairs(t *testing.T) {
 
 	render(t, d, OG)
 }
+
+func TestBlank(t *testing.T) {
+	img := Blank(Tile)
+	if b := img.Bounds(); b.Dx() != Tile.W || b.Dy() != Tile.H {
+		t.Fatalf("Blank is %v, want %dx%d", b, Tile.W, Tile.H)
+	}
+}
