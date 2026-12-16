@@ -5,6 +5,10 @@
 // The images of the apps are made at build time with `mage previews`, and
 // the kfui package embeds them. A site that draws its own images at run
 // time, such as a day of a daily game, uses Spec and Render.
+//
+// The WebP encoder is gen2brain/webp. Build a static binary that imports
+// this package with the nodynamic tag: without it, the binary loads libwebp
+// at run time and cannot start in a static image.
 package kfpreview
 
 import (
