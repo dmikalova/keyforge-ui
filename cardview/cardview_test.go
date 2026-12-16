@@ -342,7 +342,12 @@ func TestRulings(t *testing.T) {
 			Date:     "2019-01-19",
 			Source:   "Rulebook",
 		},
-		{Kind: "commentary", Answer: "Troll heals after it fights."},
+		{
+			Kind: "commentary", Answer: "Troll heals after it fights.",
+			Sources: []cardview.Link{
+				{Title: "Upgrades"}, {Title: "Issue #34", URL: "https://x.example/34"},
+			},
+		},
 		{
 			Kind:   "commentary",
 			Answer: "Troll and Ogre both heal.",
@@ -356,13 +361,24 @@ func TestRulings(t *testing.T) {
 	html := render(t, peek.Card(c.View(cardview.Options{})))
 
 	for _, want := range []string{
-		"Rulings", ">FAQ<", "<strong>Q:</strong> Does Troll heal?", "2019-01-19 · Rulebook",
+		"Rulings", ">FAQ<", "<strong>Q:</strong> Does Troll heal?",
 		">Commentary<", "<p>Troll heals after it fights.</p>",
 		`<div class="mk-card-below"><details class="kf-cv-related kf-cv-rulings"><summary>`,
 		`<span class="kf-cv-ruling-count">3</span>`,
 		`<p>Troll and <a class="kf-cv-mention" ` + `data-mk-peek="https://gallery.keyforge.cards/peek/ogre-brobnar"`,
 	} {
 		if !strings.Contains(html, want) {
+			t.Errorf("the view has no %q", want)
+		}
+	}
+
+	// HTML shows a run of spaces as one space.
+	flat := strings.Join(strings.Fields(html), " ")
+	for _, want := range []string{
+		"2019-01-19 · Rulebook",
+		`Upgrades · <a href="https://x.example/34" rel="noopener" target="_blank">Issue #34</a>`,
+	} {
+		if !strings.Contains(flat, want) {
 			t.Errorf("the view has no %q", want)
 		}
 	}

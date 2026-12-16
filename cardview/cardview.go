@@ -67,9 +67,11 @@ type Ruling struct {
 	// Question is empty for commentary.
 	Question string
 	Answer   string
-	// Date and Source are optional.
-	Date   string
-	Source string
+	// Date and Source are optional. Sources, if set, are the sources with
+	// their links, and the view shows them in place of Source.
+	Date    string
+	Source  string
+	Sources []Link
 	// Mentions are the cards that the text names, as the rulings feed has
 	// them. Their names link to the cards.
 	Mentions []Mention
@@ -100,16 +102,24 @@ func (r Ruling) KindLabel() string {
 	return r.Kind
 }
 
-// meta is the date and the source of the ruling, with a dot between them.
-func (r Ruling) meta() string {
-	switch {
-	case r.Date != "" && r.Source != "":
-		return r.Date + " · " + r.Source
-	case r.Date != "":
-		return r.Date
+// Link is a title with an optional URL.
+type Link struct {
+	Title string
+	URL   string
+}
+
+// sources are the sources of the ruling: Sources, or else Source as one
+// source without a link.
+func (r Ruling) sources() []Link {
+	if len(r.Sources) > 0 {
+		return r.Sources
 	}
 
-	return r.Source
+	if r.Source != "" {
+		return []Link{{Title: r.Source}}
+	}
+
+	return nil
 }
 
 // Value is one value of the facts list.

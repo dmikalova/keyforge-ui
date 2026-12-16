@@ -231,8 +231,20 @@ templ rulings(c Card, o Options) {
 						} else {
 							<p>@TextView(r.AnswerParts(c.ID), o)</p>
 						}
-						if m := r.meta(); m != "" {
-							<p class="kf-cv-ruling-meta">{ m }</p>
+						if srcs := r.sources(); r.Date != "" || len(srcs) > 0 {
+							<p class="kf-cv-ruling-meta">
+								{ r.Date }
+								for i, s := range srcs {
+									if i > 0 || r.Date != "" {
+										{ " · " }
+									}
+									if s.URL != "" {
+										<a href={ templ.SafeURL(s.URL) } rel="noopener" target="_blank">{ s.Title }</a>
+									} else {
+										{ s.Title }
+									}
+								}
+							</p>
 						}
 					</li>
 				}
