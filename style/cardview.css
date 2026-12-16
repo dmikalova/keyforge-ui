@@ -16,6 +16,29 @@
 
 .kf-cv-facts dd {
   margin: 0;
+  font-family: var(--kf-font-card);
+}
+
+/* The card name is a banner, as on the gallery and the deck pages, in
+   each card view of the sites: the dialog, the hover peek and a panel.
+   The close button sits on its right end. */
+.mk-card .mk-card-title {
+  padding: 0.4rem 2.8rem 0.4rem 0.8rem;
+  border-radius: var(--mk-radius, 12px);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.mk-card .mk-card-info:not(:has(> .mk-card-close)) > .mk-card-title {
+  padding-right: 0.8rem;
+}
+
+/* On a phone the close button of the dialog is at the corner of the view,
+   not on the banner. */
+@media (max-width: 720px) {
+  .mk-peek-dialog .mk-card .mk-card-title {
+    padding-right: 0.8rem;
+  }
 }
 
 .kf-cv-facts [hidden] {
