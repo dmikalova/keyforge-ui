@@ -88,7 +88,7 @@ site, err := kfui.NewSite(kfui.Site{
 | `Credit*`          | The standard credits                                    |
 | `Cookie*`          | The cookies of the privacy section                      |
 | `App.OG`           | The link preview of an app: versioned URL, size and alt |
-| `App.PreviewFile`  | The static name of the link preview, for `/og.jpg`      |
+| `App.PreviewFile`  | The static name of the link preview, for `/og.webp`     |
 | `App.TileFile`     | The static name of the tile picture (with TileMaskFile) |
 | `App.PreviewTitle` | The large title of the previews of the app              |
 | `Previews`         | The embedded preview images                             |
@@ -111,9 +111,10 @@ no theme files.
 
 ## Change the preview images
 
-The previews of each app are in `previews/`: `<app>.jpg` (1200×630) for the
-link preview, in the default dark theme, and the picture of the landing page
-tile (600×600): `<app>-tile.jpg` with its alpha mask `<app>-tile.png`. The
+The previews of each app are in `previews/`, all WebP: `<app>.webp`
+(1200×630) for the link preview, in the default dark theme, and the picture
+of the landing page tile (600×600): `<app>-tile.webp` with its alpha mask
+`<app>-mask.webp`. The
 landing page lays the picture over the theme colors of the reader and adds
 `App.PreviewTitle` as text, so the tile follows the theme. `NewSite` serves
 the files under `/static/kfui/previews/`.
