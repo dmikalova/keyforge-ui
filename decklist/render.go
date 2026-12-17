@@ -109,6 +109,12 @@ var marks = []struct {
 		muted,
 		func(c Card) bool { return c.Legacy },
 	},
+	{
+		"U",
+		"mark/unique.svg",
+		muted,
+		func(c Card) bool { return c.Unique },
+	},
 }
 
 // Renderer draws deck list images. It is safe for concurrent use.
@@ -644,7 +650,7 @@ func (p *painter) pips(c Card, right int, mid float64) int {
 	return right
 }
 
-// marks draws the maverick and legacy marks of c right to left
+// marks draws the maverick, legacy and unique marks of c right to left
 // from right, and returns the x left of them.
 func (p *painter) marks(c Card, right int, mid float64) int {
 	face := p.fonts.face(p.fonts.bold, markSize*0.68*p.k)

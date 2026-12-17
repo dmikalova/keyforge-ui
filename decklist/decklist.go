@@ -108,6 +108,9 @@ type Card struct {
 	Group    string
 	Maverick bool
 	Legacy   bool
+	// Unique is the only copy of its card, printed house and bonus icons
+	// in the deck catalog. The tag keeps the version of the other decks.
+	Unique   bool `json:",omitempty"`
 	Anomaly  bool
 	Enhanced bool
 	// Bonus are the bonus icons of the copy, one entry per icon: aember,

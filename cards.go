@@ -34,6 +34,7 @@ const IconBase = PublicBucket + "images/icons/"
 var markIcons = map[string]bool{
 	"maverick": true,
 	"legacy":   true,
+	"unique":   true,
 	"revenant": true,
 	"skybeast": true,
 }

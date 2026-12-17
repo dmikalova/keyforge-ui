@@ -3,6 +3,7 @@ package decklist
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"image"
 	"image/color"
@@ -149,6 +150,7 @@ func TestColumnsFit(t *testing.T) {
 			d.Houses[i].Cards[j].Title = strings.Repeat("Wide Name ", 6)
 			d.Houses[i].Cards[j].Maverick = true
 			d.Houses[i].Cards[j].Legacy = true
+			d.Houses[i].Cards[j].Unique = true
 			d.Houses[i].Cards[j].Bonus = []string{"aember", "aember", "draw"}
 		}
 	}
@@ -1025,4 +1027,28 @@ func TestBlank(t *testing.T) {
 	if b := img.Bounds(); b.Dx() != Tile.W || b.Dy() != Tile.H {
 		t.Fatalf("Blank is %v, want %dx%d", b, Tile.W, Tile.H)
 	}
+}
+
+// TestUniqueVersion checks that the unique mark changes the image version
+// only of a deck with a unique copy.
+func TestUniqueVersion(t *testing.T) {
+	d := sample()
+	before := d.Version()
+	if !strings.Contains(string(mustJSON(t, d)), `"Legacy"`) ||
+		strings.Contains(string(mustJSON(t, d)), `"Unique"`) {
+		t.Error("a deck without a unique copy writes the unique field")
+	}
+	d.Houses[0].Cards[0].Unique = true
+	if d.Version() == before {
+		t.Error("a unique copy keeps the image version")
+	}
+}
+
+func mustJSON(t *testing.T, d Deck) []byte {
+	t.Helper()
+	b, err := json.Marshal(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
 }

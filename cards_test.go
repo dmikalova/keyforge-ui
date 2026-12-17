@@ -46,6 +46,7 @@ func TestMarkIcons(t *testing.T) {
 	for _, c := range []struct{ got, want string }{
 		{kfui.MarkIcon("maverick"), kfui.IconBase + "mark/maverick.svg"},
 		{kfui.MarkIcon("Legacy"), kfui.IconBase + "mark/legacy.svg"},
+		{kfui.MarkIcon("Unique"), kfui.IconBase + "mark/unique.svg"},
 		{kfui.MarkIcon("revenant"), kfui.IconBase + "mark/revenant.svg"},
 		{kfui.MarkIcon("anomaly"), ""},
 	} {
