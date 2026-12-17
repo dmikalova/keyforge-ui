@@ -16,7 +16,7 @@ const FontPrefix = "kfui/"
 // (CardViewCSS). NewSite mounts it under FontPrefix, so the files have
 // versioned URLs with a long cache.
 //
-//go:embed font style
+//go:embed font style script
 var fontFS embed.FS
 
 // HeadingFont is the KeyForge heading font: TeutonFett on the page name in
@@ -49,3 +49,13 @@ const CardFontsCSS = FontPrefix + "font/card.css"
 // A site that shows the card view puts it in its styles (Site.Styles),
 // after the style sheet of mklv-ui peek.
 const CardViewCSS = FontPrefix + "style/cardview.css"
+
+// SearchDocCSS is the style sheet of the search examples of searchdoc. A
+// site that shows them puts it in its styles, with mklv-ui facets.CSS for
+// the order icons.
+const SearchDocCSS = FontPrefix + "style/searchdoc.css"
+
+// SearchDocJS is the script of the search examples of searchdoc: the sort
+// button of a table and the first-visit dialog. A site that shows them puts
+// it in its scripts.
+const SearchDocJS = FontPrefix + "script/searchdoc.js"

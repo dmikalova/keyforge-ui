@@ -16,6 +16,7 @@
 //	rows = "flag"                        # optional: the table of the section
 //	sortable = true                      # optional: the reader can sort it
 //	nohints = true                       # optional: the rows are no hints
+//	intro = true                         # optional: the first-visit dialog
 //
 //	[[flag]]                             # a row of the table named "flag"
 //	examples = ["is:anomaly", "-is:anomaly"]
@@ -72,6 +73,9 @@ type Section struct {
 	// NoHints keeps the rows out of HintPool, for rows such as directives
 	// that select no cards.
 	NoHints bool `toml:"nohints"`
+	// Intro marks the section that the first visit shows in a dialog
+	// (IntroDialog), with the "Show on each visit" button.
+	Intro bool `toml:"intro"`
 }
 
 // Row is one row of a table. Examples are queries, and the site shows each
@@ -201,6 +205,12 @@ func (d Doc) check() error {
 		}
 	}
 
+	if n := len(
+		slices.DeleteFunc(slices.Clone(d.Sections), func(s Section) bool { return !s.Intro }),
+	); n > 1 {
+		errs = append(errs, fmt.Errorf("searchdoc: %d sections have intro = true", n))
+	}
+
 	seen := map[string]bool{}
 
 	for _, f := range d.tables[FieldTable] {
@@ -216,6 +226,20 @@ func (d Doc) check() error {
 
 	return errors.Join(errs...)
 }
+
+// IntroSection returns the section with intro = true.
+func (d Doc) IntroSection() (Section, bool) {
+	i := slices.IndexFunc(d.Sections, func(s Section) bool { return s.Intro })
+	if i < 0 {
+		return Section{}, false
+	}
+
+	return d.Sections[i], true
+}
+
+// KeyTable is the name of the table of the keys of a site. Page shows the
+// keys table of the site (Page.Keys) in its section.
+const KeyTable = "key"
 
 // Rows returns the rows of the table with the name.
 func (d Doc) Rows(table string) []Row { return d.tables[table] }

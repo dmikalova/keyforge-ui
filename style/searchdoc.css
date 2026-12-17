@@ -1,0 +1,111 @@
+/* The search examples of searchdoc: the page, the Help dialog text and the
+   first-visit dialog. The text sits in an element with the class syntax. */
+
+/* A query stays on one line on a wide screen, and the text next to it
+   wraps. */
+@media (min-width: 721px) {
+  .syntax td:first-child {
+    white-space: nowrap;
+  }
+}
+
+/* Tap targets: each query link of a row is 24px tall (WCAG 2.5.8). Each
+   query of a row is on its own line. */
+.syntax td:first-child > a {
+  display: block;
+  width: fit-content;
+  min-height: 24px;
+  line-height: 24px;
+}
+
+/* On a phone a row stacks: the queries first, the notes below, so the
+   notes have the full width. The heading row keeps only its first cell,
+   which has the order button of a sortable table. */
+@media (max-width: 720px) {
+  .syntax table tr,
+  .syntax table td {
+    display: block;
+  }
+
+  .syntax table th:not(:first-child) {
+    display: none;
+  }
+
+  .syntax table td:first-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+.syntax-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.syntax-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.syntax h1,
+.syntax h2 {
+  font-family: var(--mk-font-heading);
+  color: var(--primary);
+  margin: 1rem 0 0.5rem;
+}
+
+.syntax p + p {
+  margin-top: 0.75rem;
+}
+
+.syntax table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.syntax td,
+.syntax th {
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--surface-container-high);
+  vertical-align: top;
+}
+
+/* The Help dialog has its own title, so the text needs no heading of its
+   own. */
+.mk-help-content .syntax h1 {
+  display: none;
+}
+
+.mk-help-content .syntax table {
+  font-size: 0.9rem;
+}
+
+/* The heading of the intro section, with its "Show on each visit" button. */
+.syntax-quick-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mk-dialog-head .syntax-quick-head {
+  flex: 1 1 auto;
+}
+
+.syntax-quick-head [aria-pressed="true"] {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.syntax-intro {
+  max-width: min(44rem, calc(100vw - 2rem));
+}

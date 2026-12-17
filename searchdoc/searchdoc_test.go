@@ -146,6 +146,7 @@ func TestParseErrors(t *testing.T) {
 		"field twice":      "[[section]]\nrows = \"field\"\n[[field]]\nname = \"set\"\nexamples = [\"s:a\"]\n[[field]]\nname = \"set\"\nexamples = [\"s:a\"]",
 		"field no name":    "[[section]]\nrows = \"field\"\n[[field]]\nalias = \"s\"\nexamples = [\"s:a\"]",
 		"bad toml":         "title = ",
+		"intro twice":      "[[section]]\nintro = true\nrows = \"a\"\n[[a]]\nexamples = [\"x\"]\n[[section]]\nintro = true\nrows = \"b\"\n[[b]]\nexamples = [\"y\"]",
 	} {
 		if _, err := searchdoc.Parse([]byte(src)); err == nil {
 			t.Errorf("%s: no error", name)
