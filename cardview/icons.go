@@ -82,6 +82,9 @@ func setOf(names ...string) map[string]bool {
 const (
 	referenceIcon = iconBase + "house/reference.svg"
 	otherIcon     = iconBase + "house/other.svg"
+	// darknessIcon is a trace of the Certain Darkness store map marker. It has
+	// no round badge, so it draws in the text color.
+	darknessIcon = iconBase + "house/darkness.svg"
 )
 
 // HouseIcon returns the round house badge of a house slug, as on the Master
@@ -93,6 +96,8 @@ func HouseIcon(slug, label string) Icon {
 		return Icon{URL: otherIcon, Mask: true, Label: label}
 	case "reference":
 		return Icon{URL: referenceIcon, Mask: true, Label: label}
+	case "darkness":
+		return Icon{URL: darknessIcon, Mask: true, Label: label}
 	}
 
 	// A faction without its own icon (Elders) shows the icon of its house.

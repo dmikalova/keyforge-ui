@@ -66,8 +66,12 @@ func TestIcons(t *testing.T) {
 		t.Errorf("elders icon = %+v", i)
 	}
 
-	if i := HouseIcon("none", "Other"); i.URL != iconBase+"house/other.svg" || !i.Mask {
-		t.Errorf("other icon = %+v", i)
+	if i := HouseIcon("none", "None"); i.URL != iconBase+"house/other.svg" || !i.Mask {
+		t.Errorf("none icon = %+v", i)
+	}
+
+	if i := HouseIcon("darkness", "Darkness"); i.URL != iconBase+"house/darkness.svg" || !i.Mask {
+		t.Errorf("darkness icon = %+v", i)
 	}
 
 	if i := EnhanceIcon("capture", "Capture"); i.URL != iconBase+"bonus/capture.svg" || i.Mask {
