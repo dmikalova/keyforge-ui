@@ -448,7 +448,8 @@ func introHead(p Page, title string, dialog bool) templ.Component {
 
 // IntroDialog shows the intro section to a first-time reader. searchdoc.js
 // opens it once, or on each visit after "Show on each visit". The page
-// with the search bar puts it in the page.
+// with the search bar puts it in the page. It opens beside the page, as
+// the Help dialog does, so both have the same width and place.
 func IntroDialog(p Page) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -467,7 +468,7 @@ func IntroDialog(p Page) templ.Component {
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
 		if sec, ok := p.Doc.IntroSection(); ok {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<dialog id=\"intro\" class=\"mk-dialog syntax-intro\" aria-labelledby=\"intro-title\"><div class=\"mk-dialog-head\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<dialog id=\"intro\" class=\"mk-dialog syntax-intro\" aria-labelledby=\"intro-title\" data-mk-beside><div class=\"mk-dialog-head\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

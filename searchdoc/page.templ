@@ -97,10 +97,11 @@ templ introHead(p Page, title string, dialog bool) {
 
 // IntroDialog shows the intro section to a first-time reader. searchdoc.js
 // opens it once, or on each visit after "Show on each visit". The page
-// with the search bar puts it in the page.
+// with the search bar puts it in the page. It opens beside the page, as
+// the Help dialog does, so both have the same width and place.
 templ IntroDialog(p Page) {
 	if sec, ok := p.Doc.IntroSection(); ok {
-		<dialog id="intro" class="mk-dialog syntax-intro" aria-labelledby="intro-title">
+		<dialog id="intro" class="mk-dialog syntax-intro" aria-labelledby="intro-title" data-mk-beside>
 			<div class="mk-dialog-head">
 				@introHead(p, sec.Title, true)
 				<button type="button" class="mk-icon-btn mk-close" data-mk-close aria-label="Close" title="Close (Esc)">

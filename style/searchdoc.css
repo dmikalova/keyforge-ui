@@ -1,21 +1,16 @@
 /* The search examples of searchdoc: the page, the Help dialog text and the
    first-visit dialog. The text sits in an element with the class syntax. */
 
-/* A query stays on one line on a wide screen, and the text next to it
-   wraps. */
-@media (min-width: 721px) {
-  .syntax td:first-child {
-    white-space: nowrap;
-  }
-}
-
 /* Tap targets: each query link of a row is 24px tall (WCAG 2.5.8). Each
-   query of a row is on its own line. */
+   query of a row is on its own line. A query keeps one line up to 22rem,
+   and a longer one wraps there, so it never squeezes the notes. */
 .syntax td:first-child > a {
   display: block;
-  width: fit-content;
+  width: max-content;
+  max-width: min(22rem, 100%);
   min-height: 24px;
   line-height: 24px;
+  overflow-wrap: anywhere;
 }
 
 /* On a phone a row stacks: the queries first, the notes below, so the
@@ -86,7 +81,9 @@
   display: none;
 }
 
-.mk-help-content .syntax table {
+/* The Help dialog and the first-visit dialog show the same table. */
+.mk-help-content .syntax table,
+.syntax-intro .syntax table {
   font-size: 0.9rem;
 }
 
@@ -106,8 +103,4 @@
 .syntax-quick-head [aria-pressed="true"] {
   background: var(--primary-container);
   color: var(--on-primary-container);
-}
-
-.syntax-intro {
-  max-width: min(44rem, calc(100vw - 2rem));
 }
