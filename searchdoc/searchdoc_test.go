@@ -22,27 +22,38 @@ Terms next to each other must all match.
 A second paragraph with ` + "`code`" + ` and [` + "`sort:name`" + `].
 """
 columns = ["Query", "Meaning"]
+rows = "operator"
 
-[[section.row]]
-term = "a or b, -a"
-text = "One of the terms matches: [` + "`h:dis or h:mars`" + `]."
+[[operator]]
+examples = ["a or b", "-a"]
+notes = "One of the terms matches: [` + "`h:dis or h:mars`" + `]."
 
 [[section]]
 title = "Sidebar"
+rows = "sidebar"
 
-[[section.row]]
+[[sidebar]]
 icon = "sort-az"
-text = "A to Z."
+notes = "A to Z."
 
 [[section]]
 title = "Fields"
-fields = true
+rows = "field"
+sortable = true
 
 [[field]]
 name = "set"
 alias = "s"
 examples = ["s:aoa", 'set:"Worlds Collide"']
 notes = "See [` + "`first:wc`" + `]."
+
+[[section]]
+title = "Keys"
+rows = "key"
+
+[[key]]
+keys = "+ / -"
+notes = "Zoom."
 `
 
 func TestParse(t *testing.T) {
@@ -53,7 +64,7 @@ func TestParse(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if d.Title != "Search examples" || len(d.Sections) != 3 || len(d.Fields) != 1 {
+	if d.Title != "Search examples" || len(d.Sections) != 4 || len(d.Fields()) != 1 {
 		t.Fatalf("doc = %+v", d)
 	}
 
@@ -62,20 +73,27 @@ func TestParse(t *testing.T) {
 		t.Errorf("paragraphs = %q", got)
 	}
 
-	if got := d.Sections[0].Rows; len(got) != 1 || got[0].Term != "a or b, -a" {
+	if got := d.Rows(
+		"operator",
+	); len(got) != 1 ||
+		!slices.Equal(got[0].Examples, []string{"a or b", "-a"}) {
 		t.Errorf("rows = %+v", got)
 	}
 
-	if r := d.Sections[1].Rows[0]; r.Query() || r.Icon != "sort-az" {
+	if r := d.Rows("sidebar")[0]; r.Query() || r.Icon != "sort-az" {
 		t.Errorf("icon row = %+v", r)
 	}
 
-	if !d.Sections[2].Fields {
-		t.Error("the Fields section has no field table")
+	if s := d.Sections[2]; s.Table != searchdoc.FieldTable || !s.Sortable {
+		t.Errorf("field section = %+v", s)
 	}
 
 	if f, ok := d.Field("set"); !ok || f.Alias != "s" || len(f.Examples) != 2 {
 		t.Errorf("Field(set) = %+v, %v", f, ok)
+	}
+
+	if k := d.Rows("key"); len(k) != 1 || k[0].Keys != "+ / -" || k[0].Query() {
+		t.Errorf("keys = %+v", k)
 	}
 
 	want := []string{
@@ -97,18 +115,15 @@ func TestHintPool(t *testing.T) {
 	t.Parallel()
 
 	d := searchdoc.MustParse([]byte(sample + `
-[[field]]
-name = "house"
-examples = ["house:dis", "h:mars"]
-
 [[section]]
 nohints = true
+rows = "directive"
 
-[[section.row]]
-term = "sort:name"
+[[directive]]
+examples = ["sort:name"]
 `))
 
-	want := []string{"house:dis", "s:aoa", "h:mars", "a or b", "-a"}
+	want := []string{"house:dis", "a or b", "-a", "s:aoa"}
 	if got := d.HintPool(9); !slices.Equal(got, want) {
 		t.Errorf("HintPool(9) = %q, want %q", got, want)
 	}
@@ -120,9 +135,13 @@ func TestParseErrors(t *testing.T) {
 	for name, src := range map[string]string{
 		"unknown key":      "titel = \"x\"",
 		"empty section":    "[[section]]",
-		"row without term": "[[section]]\ntext = \"x\"\n[[section.row]]\ntext = \"y\"",
-		"field twice":      "[[field]]\nname = \"set\"\n[[field]]\nname = \"set\"",
-		"field no name":    "[[field]]\nalias = \"s\"",
+		"row without term": "[[section]]\nrows = \"flag\"\n[[flag]]\nnotes = \"y\"",
+		"old row key":      "[[section]]\nrows = \"flag\"\n[[flag]]\nterm = \"is:x\"",
+		"table not shown":  "[[section]]\ntitle = \"x\"\n[[flag]]\nexamples = [\"is:x\"]",
+		"table missing":    "[[section]]\nrows = \"flag\"",
+		"table twice":      "[[section]]\nrows = \"flag\"\n[[section]]\nrows = \"flag\"\n[[flag]]\nexamples = [\"a\"]",
+		"field twice":      "[[section]]\nrows = \"field\"\n[[field]]\nname = \"set\"\nexamples = [\"s:a\"]\n[[field]]\nname = \"set\"\nexamples = [\"s:a\"]",
+		"field no name":    "[[section]]\nrows = \"field\"\n[[field]]\nalias = \"s\"\nexamples = [\"s:a\"]",
 		"bad toml":         "title = ",
 	} {
 		if _, err := searchdoc.Parse([]byte(src)); err == nil {

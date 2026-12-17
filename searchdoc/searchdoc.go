@@ -8,29 +8,35 @@
 //	hints = ["house:dis", "power>=5"]   # the hints of the empty search bar
 //
 //	[[section]]                          # one part of the page, in order
-//	title = "Sidebar"                    # optional: an h2 heading
+//	title = "Flags"                      # optional: an h2 heading
 //	text = """
 //	Paragraphs, with a blank line between them.
 //	"""
-//	columns = ["Query", "Meaning"]       # optional: the table header
-//	fields = true                        # optional: the field table goes here
+//	columns = ["Example", "Notes"]       # optional: the table header
+//	rows = "flag"                        # optional: the table of the section
+//	sortable = true                      # optional: the reader can sort it
 //	nohints = true                       # optional: the rows are no hints
 //
-//	[[section.row]]                      # a table row of the section
-//	term = "a or b"                      # a query, as a link to its search;
-//	                                     # ", " splits more than one query
-//	text = "One of the terms matches."
+//	[[flag]]                             # a row of the table named "flag"
+//	examples = ["is:anomaly", "-is:anomaly"]
+//	notes = "A card with an anomaly printing."
 //
-//	[[section.row]]                      # a row with an icon of the site
-//	icon = "sort-az"                     # the term is then a plain label
-//	text = "The values sort A to Z."
-//
-//	[[field]]                            # one row of the field table
+//	[[field]]                            # a field row also has a name
 //	name = "set"
 //	alias = "s"
 //	examples = ["s:aoa", 'set:"Worlds Collide"']
 //	notes = "The set code, slug, or name."
 //
+//	[[sidebar]]                          # a row with an icon of the site
+//	icon = "alpha"
+//	notes = "The values sort A to Z."
+//
+//	[[key]]                              # a row of the keys of the site
+//	keys = "+ / -"
+//	notes = "Make the cards larger or smaller."
+//
+// Each table is a top-level array, so a row header names its table. Each
+// table belongs to one section, and the sections show them in file order.
 // In a text, `x` is code, and [`q`] is the query q as a link to its search.
 package searchdoc
 
@@ -39,6 +45,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -47,10 +54,10 @@ import (
 
 // Doc is the content of a search examples page.
 type Doc struct {
-	Title    string    `toml:"title"`
-	Hints    []string  `toml:"hints"`
-	Sections []Section `toml:"section"`
-	Fields   []Field   `toml:"field"`
+	Title    string
+	Hints    []string
+	Sections []Section
+	tables   map[string][]Row
 }
 
 // Section is one part of the page: a heading, paragraphs and a table.
@@ -58,53 +65,92 @@ type Section struct {
 	Title   string   `toml:"title"`
 	Text    string   `toml:"text"`
 	Columns []string `toml:"columns"`
-	Rows    []Row    `toml:"row"`
-	// Fields puts the field table of the site after the text.
-	Fields bool `toml:"fields"`
+	// Table names the top-level array of the rows of the section.
+	Table string `toml:"rows"`
+	// Sortable lets the reader sort the rows A to Z.
+	Sortable bool `toml:"sortable"`
 	// NoHints keeps the rows out of HintPool, for rows such as directives
 	// that select no cards.
 	NoHints bool `toml:"nohints"`
 }
 
-// Row is one row of a table. Without an icon, the term is a query, and the
-// site shows it as a link to its search. With an icon, the site shows the
-// icon of that name, and the term is an optional plain label.
+// Row is one row of a table. Examples are queries, and the site shows each
+// as a link to its search. An icon row shows the icon of that name, and a
+// key row shows its keys. A field row names its field.
 type Row struct {
-	Icon string `toml:"icon"`
-	Term string `toml:"term"`
-	Text string `toml:"text"`
-}
-
-// Query reports if the term of the row is a query.
-func (r Row) Query() bool { return r.Icon == "" }
-
-// Queries returns the queries of the term: the parts between ", ". A row
-// with an icon has none.
-func (r Row) Queries() []string {
-	if !r.Query() {
-		return nil
-	}
-
-	return strings.Split(r.Term, ", ")
-}
-
-// Field is one row of the field table.
-type Field struct {
 	Name     string   `toml:"name"`
 	Alias    string   `toml:"alias"`
+	Icon     string   `toml:"icon"`
+	Keys     string   `toml:"keys"`
 	Examples []string `toml:"examples"`
 	Notes    string   `toml:"notes"`
 }
 
-// Parse reads a Doc. An unknown key, an empty section, a row without a
-// term, and a field without a name are errors, so a typo does not hide
-// text.
-func Parse(b []byte) (Doc, error) {
-	var d Doc
+// Query reports if the row shows queries.
+func (r Row) Query() bool { return len(r.Examples) > 0 }
 
-	md, err := toml.NewDecoder(bytes.NewReader(b)).Decode(&d)
+// FieldTable is the name of the table of the fields.
+const FieldTable = "field"
+
+// Parse reads a Doc. An unknown key, an empty section, a table that no
+// section shows, a row without content, and a field without a name are
+// errors, so a typo does not hide text.
+func Parse(b []byte) (Doc, error) {
+	var raw map[string]toml.Primitive
+
+	md, err := toml.NewDecoder(bytes.NewReader(b)).Decode(&raw)
 	if err != nil {
 		return Doc{}, fmt.Errorf("searchdoc: %w", err)
+	}
+
+	d := Doc{tables: map[string][]Row{}}
+
+	var errs []error
+
+	decode := func(key string, v any) {
+		if p, ok := raw[key]; ok {
+			if err := md.PrimitiveDecode(p, v); err != nil {
+				errs = append(errs, fmt.Errorf("searchdoc: %s: %w", key, err))
+			}
+		}
+	}
+
+	decode("title", &d.Title)
+	decode("hints", &d.Hints)
+	decode("section", &d.Sections)
+
+	for _, s := range d.Sections {
+		if s.Table == "" {
+			continue
+		}
+
+		if _, ok := raw[s.Table]; !ok {
+			errs = append(
+				errs,
+				fmt.Errorf(
+					"searchdoc: section %q shows the table %q, which has no rows",
+					s.Title,
+					s.Table,
+				),
+			)
+
+			continue
+		}
+
+		var rows []Row
+
+		decode(s.Table, &rows)
+		d.tables[s.Table] = rows
+	}
+
+	for key := range raw {
+		if key != "title" && key != "hints" && key != "section" && d.tables[key] == nil {
+			errs = append(errs, fmt.Errorf("searchdoc: unknown key or table %s", key))
+		}
+	}
+
+	if len(errs) > 0 {
+		return Doc{}, errors.Join(errs...)
 	}
 
 	if u := md.Undecoded(); len(u) > 0 {
@@ -127,16 +173,29 @@ func MustParse(b []byte) Doc {
 func (d Doc) check() error {
 	var errs []error
 
+	shown := map[string]bool{}
+
 	for i, s := range d.Sections {
-		if s.Title == "" && s.Text == "" && len(s.Rows) == 0 && !s.Fields {
+		if s.Title == "" && s.Text == "" && s.Table == "" {
 			errs = append(errs, fmt.Errorf("searchdoc: section %d is empty", i+1))
 		}
 
-		for _, r := range s.Rows {
-			if r.Term == "" && r.Icon == "" {
+		if shown[s.Table] {
+			errs = append(errs, fmt.Errorf("searchdoc: the table %q is in two sections", s.Table))
+		}
+
+		if s.Table != "" {
+			shown[s.Table] = true
+		}
+
+		for _, r := range d.tables[s.Table] {
+			if !r.Query() && r.Icon == "" && r.Keys == "" {
 				errs = append(
 					errs,
-					fmt.Errorf("searchdoc: section %q has a row without a term", s.Title),
+					fmt.Errorf(
+						"searchdoc: the table %q has a row without examples, icon or keys",
+						s.Table,
+					),
 				)
 			}
 		}
@@ -144,7 +203,7 @@ func (d Doc) check() error {
 
 	seen := map[string]bool{}
 
-	for _, f := range d.Fields {
+	for _, f := range d.tables[FieldTable] {
 		switch {
 		case f.Name == "":
 			errs = append(errs, errors.New("searchdoc: a field has no name"))
@@ -158,35 +217,36 @@ func (d Doc) check() error {
 	return errors.Join(errs...)
 }
 
-// Field returns the field with the name.
-func (d Doc) Field(name string) (Field, bool) {
-	for _, f := range d.Fields {
-		if f.Name == name {
-			return f, true
-		}
+// Rows returns the rows of the table with the name.
+func (d Doc) Rows(table string) []Row { return d.tables[table] }
+
+// Fields returns the rows of the field table.
+func (d Doc) Fields() []Row { return d.tables[FieldTable] }
+
+// Field returns the field row with the name.
+func (d Doc) Field(name string) (Row, bool) {
+	i := slices.IndexFunc(d.Fields(), func(r Row) bool { return r.Name == name })
+	if i < 0 {
+		return Row{}, false
 	}
 
-	return Field{}, false
+	return d.Fields()[i], true
 }
 
 // Queries returns every query of the doc that the page runs as a search:
-// the hints, the row terms, the field examples, and the links in the texts.
-// A test of the site parses each one, so a typo fails the build.
+// the hints, the row examples, and the links in the texts. A test of the
+// site parses each one, so a typo fails the build.
 func (d Doc) Queries() []string {
 	out := append([]string(nil), d.Hints...)
 
-	texts := make([]string, 0, len(d.Sections)+len(d.Fields))
+	var texts []string
+
 	for _, s := range d.Sections {
 		texts = append(texts, s.Text)
-		for _, r := range s.Rows {
-			out = append(out, r.Queries()...)
-			texts = append(texts, r.Text)
+		for _, r := range d.tables[s.Table] {
+			out = append(out, r.Examples...)
+			texts = append(texts, r.Notes)
 		}
-	}
-
-	for _, f := range d.Fields {
-		out = append(out, f.Examples...)
-		texts = append(texts, f.Notes)
 	}
 
 	for _, t := range texts {
@@ -200,21 +260,20 @@ func (d Doc) Queries() []string {
 	return out
 }
 
-// HintPool returns the hints of the empty search bar: the hints, the field
-// examples, and the row terms of the sections without NoHints, each once, that have at most maxLen
-// characters. A site picks one at random, so a new field example or flag
-// row is a hint without an edit of the hints.
+// HintPool returns the hints of the empty search bar: the hints, then the
+// row examples of the sections without NoHints, each once, that have at
+// most maxLen characters. A site picks one at random, so a new field
+// example or flag row is a hint without an edit of the hints.
 func (d Doc) HintPool(maxLen int) []string {
 	all := append([]string(nil), d.Hints...)
-	for _, f := range d.Fields {
-		all = append(all, f.Examples...)
-	}
 
 	for _, s := range d.Sections {
-		for _, r := range s.Rows {
-			if !s.NoHints {
-				all = append(all, r.Queries()...)
-			}
+		if s.NoHints {
+			continue
+		}
+
+		for _, r := range d.tables[s.Table] {
+			all = append(all, r.Examples...)
 		}
 	}
 
