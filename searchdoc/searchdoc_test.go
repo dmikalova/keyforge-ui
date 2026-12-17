@@ -52,7 +52,7 @@ title = "Keys"
 rows = "key"
 
 [[key]]
-keys = "+ / -"
+keys = ["+", "-"]
 notes = "Zoom."
 `
 
@@ -92,7 +92,10 @@ func TestParse(t *testing.T) {
 		t.Errorf("Field(set) = %+v, %v", f, ok)
 	}
 
-	if k := d.Rows("key"); len(k) != 1 || k[0].Keys != "+ / -" || k[0].Query() {
+	if k := d.Rows(
+		"key",
+	); len(k) != 1 || !slices.Equal(k[0].Keys, []string{"+", "-"}) ||
+		k[0].Query() {
 		t.Errorf("keys = %+v", k)
 	}
 

@@ -32,7 +32,7 @@
 //	notes = "The values sort A to Z."
 //
 //	[[key]]                              # a row of the keys of the site
-//	keys = "+ / -"
+//	keys = ["+", "-"]
 //	notes = "Make the cards larger or smaller."
 //
 // Each table is a top-level array, so a row header names its table. Each
@@ -81,7 +81,7 @@ type Row struct {
 	Name     string   `toml:"name"`
 	Alias    string   `toml:"alias"`
 	Icon     string   `toml:"icon"`
-	Keys     string   `toml:"keys"`
+	Keys     []string `toml:"keys"`
 	Examples []string `toml:"examples"`
 	Notes    string   `toml:"notes"`
 }
@@ -189,7 +189,7 @@ func (d Doc) check() error {
 		}
 
 		for _, r := range d.tables[s.Table] {
-			if !r.Query() && r.Icon == "" && r.Keys == "" {
+			if !r.Query() && r.Icon == "" && len(r.Keys) == 0 {
 				errs = append(
 					errs,
 					fmt.Errorf(
