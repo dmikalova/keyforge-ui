@@ -162,9 +162,6 @@ templ sets(c Card, o Options) {
 						@EyeIcon()
 						@IconView(r.Main.SetIcon)
 						<span class="kf-cv-set-name">{ r.Main.Full }</span>
-						if len(r.Variants) == 0 && r.Main.HouseIcon.URL != "" {
-							@IconView(r.Main.HouseIcon)
-						}
 						if r.Main.Changed {
 							@TextChangedIcon()
 						}

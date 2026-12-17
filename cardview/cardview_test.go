@@ -393,3 +393,17 @@ func TestRulings(t *testing.T) {
 		t.Error("a card without rulings has the rulings section")
 	}
 }
+
+// TestSetRowEndsAtTheNumber checks that a set row of one printing shows no
+// house icon after the number, also for a printing in another house.
+func TestSetRowEndsAtTheNumber(t *testing.T) {
+	t.Parallel()
+
+	c := troll()
+	c.Prints[0].HouseIcon = cardview.HouseIcon("none", "No house")
+
+	html := render(t, peek.Card(c.View(cardview.Options{})))
+	if strings.Contains(html, "house/other.svg") {
+		t.Errorf("house icon in the set row:\n%s", html)
+	}
+}

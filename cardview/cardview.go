@@ -180,8 +180,8 @@ type Print struct {
 	// Set is the set of the printing as a value, for a site hook
 	// (Options.SetEnd).
 	Set Value
-	// HouseIcon is the house of a printing in another house than the card
-	// (Redemption), or the zero Icon.
+	// HouseIcon is the house of a printing in another house than the card,
+	// or the zero Icon. Only the house buttons of a shared row show it.
 	HouseIcon Icon
 	// Changed reports whether the printing has its own text.
 	Changed bool
