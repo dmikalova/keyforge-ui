@@ -37,9 +37,11 @@
   }
 }
 
+/* The sort button is a tap target too: 24px tall at any font size. */
 .syntax-sort {
   display: inline-flex;
   align-items: center;
+  min-height: 24px;
   gap: 0.35rem;
   padding: 0;
   border: none;
