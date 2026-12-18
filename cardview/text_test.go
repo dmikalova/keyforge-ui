@@ -99,6 +99,12 @@ func TestIcons(t *testing.T) {
 		t.Errorf("more mutation icon = %+v", i)
 	}
 
+	for _, slug := range []string{"certaindarkness", "shatteredreality"} {
+		if i := SetIcon(slug, slug); !strings.HasSuffix(i.URL, "set/"+slug+".svg") {
+			t.Errorf("%s icon = %+v", slug, i)
+		}
+	}
+
 	if i := StatIcon("Æmber"); i.Mask || i.URL == "" {
 		t.Errorf("aember icon = %+v", i)
 	}
