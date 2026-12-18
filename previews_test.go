@@ -69,7 +69,7 @@ func TestOGServesPreview(t *testing.T) {
 		t.Errorf("OG image %q, want %s<version>", og.Image, prefix)
 	}
 
-	if og.ImageWidth != 1200 || og.ImageHeight != 630 || og.ImageAlt == "" {
+	if og.ImageWidth != 1200 || og.ImageHeight != 630 {
 		t.Errorf("OG %+v", og)
 	}
 
@@ -109,8 +109,8 @@ func TestTileMasks(t *testing.T) {
 			t.Errorf("%s mask: %dx%d %v", a.ID, cfg.Width, cfg.Height, err)
 		}
 
-		if a.PreviewTitle() == "" || a.PreviewAlt() == "" {
-			t.Errorf("%s: no preview title or alt", a.ID)
+		if a.PreviewTitle() == "" {
+			t.Errorf("%s: no preview title", a.ID)
 		}
 	}
 }

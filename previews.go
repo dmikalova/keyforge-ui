@@ -73,22 +73,16 @@ func (a App) PreviewTitle() string {
 }
 
 // OG returns the link preview of the app: the absolute, versioned URL of its
-// image, with its size and alt text.
+// image, with its size.
 func (a App) OG() layout.OG {
 	return layout.OG{
 		Image: a.Origin() + static.DefaultBase + a.PreviewFile() + "?v=" + version(
 			a.PreviewFile(),
 		),
 		ImageType:   "image/webp",
-		ImageAlt:    a.PreviewAlt(),
 		ImageWidth:  PreviewWidth,
 		ImageHeight: PreviewHeight,
 	}
-}
-
-// PreviewAlt describes the preview images of the app.
-func (a App) PreviewAlt() string {
-	return previewAlts[a.ID]
 }
 
 // version returns the version of a preview file, as static gives it.
@@ -99,18 +93,6 @@ func version(name string) string {
 	}
 
 	return static.Version(b)
-}
-
-// previewAlts describe the link previews of the apps.
-var previewAlts = map[string]string{
-	Landing:   "KF Cards: a fan of KeyForge cards",
-	Learn:     "Learn to play: a KeyForge card with labels on its house, Æmber bonus, power and armor",
-	Decks:     "Decks: a fan of KeyForge cards",
-	Gallery:   "Cards: a fan of KeyForge cards",
-	Amasser:   "Amasser: decks go from Master Vault through Amasser to Decks of KeyForge and The Crucible Online",
-	KeyFordle: "KeyFordle: a face-down card with clues for house, power and set",
-	Chains:    "Chains: 16 KeyForge cards in a 4 by 4 grid",
-	Bingo:     "Bingo: a board of KeyForge bingo spots with key tokens, one spot from a bingo",
 }
 
 // The paths of a live tile on the host of its app: the picture, such as the
