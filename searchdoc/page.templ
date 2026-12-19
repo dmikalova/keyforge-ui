@@ -95,18 +95,23 @@ templ introHead(p Page, title string, dialog bool) {
 	</div>
 }
 
-// IntroDialog shows the intro section to a first-time reader. searchdoc.js
-// opens it once, or on each visit after "Show on each visit". The page
-// with the search bar puts it in the page. It opens beside the page, as
-// the Help dialog does, so both have the same width and place.
+// IntroDialog shows the intro section to a first-time reader. The page
+// with the search bar puts it in the page. It is open in the HTML, so it
+// paints with the page, also without JavaScript. The script right after it
+// (introScript) closes it before the first paint for a reader who has seen
+// it, and for a URL that links a dialog. searchdoc.js then follows the
+// account. It is beside the page, as the Help dialog is, so both have the
+// same width and place.
 templ IntroDialog(p Page) {
 	if sec, ok := p.Doc.IntroSection(); ok {
-		<dialog id="intro" class="mk-dialog syntax-intro" aria-labelledby="intro-title" data-mk-beside>
+		<dialog id="intro" class="mk-dialog syntax-intro" aria-labelledby="intro-title" data-mk-beside open>
 			<div class="mk-dialog-head">
 				@introHead(p, sec.Title, true)
-				<button type="button" class="mk-icon-btn mk-close" data-mk-close aria-label="Close" title="Close (Esc)">
-					@icons.Close(icons.Size(16))
-				</button>
+				<form method="dialog">
+					<button type="submit" class="mk-icon-btn mk-close" data-mk-close aria-label="Close" title="Close (Esc)">
+						@icons.Close(icons.Size(16))
+					</button>
+				</form>
 			</div>
 			<div class="mk-dialog-body syntax">
 				@paragraphs(p, sec)
@@ -114,5 +119,6 @@ templ IntroDialog(p Page) {
 				<p>Press <kbd>?</kbd> or use Help in the menu for every example.</p>
 			</div>
 		</dialog>
+		@templ.Raw("<script>" + introScript + "</script>")
 	}
 }

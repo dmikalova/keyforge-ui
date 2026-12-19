@@ -23,13 +23,16 @@ document.addEventListener("click", (e) => {
       : "Sorted in the default order. Click to sort A to Z";
 });
 
-// The first visit opens the intro section (#intro). The browser keeps the
+// The first visit shows the intro section (#intro). The browser keeps the
 // choice in localStorage: "seen" after the first time, or "always" after a
-// click on "Show on each visit", which opens it on each visit. For a
-// signed-in reader the account keeps it too, so the choice follows the
-// reader to each browser: the page waits for the account settings
-// (mklv:account) before it decides. The button names the setting
-// (data-intro-always) and the storage key (data-intro-key).
+// click on "Show on each visit", which shows it on each visit. The HTML has
+// the dialog open, so it paints with the page, and the inline script after
+// it closes it for "seen" and for a linked dialog. For a signed-in reader
+// the account keeps the choice too, so it follows the reader to each
+// browser: the page waits for the account settings (mklv:account) before
+// it decides, and closes the dialog if the account says "seen". The button
+// names the setting (data-intro-always) and the storage key
+// (data-intro-key).
 (() => {
   // The names come from a button: the page or the Help text has one.
   const names = () => document.querySelector("[data-intro-always]")?.dataset ?? {};
@@ -79,9 +82,15 @@ document.addEventListener("click", (e) => {
     const v = get();
     if (intro && !linked && (v === null || v === "always")) {
       if (v === null) save("seen");
-      const show = () => globalThis.mklvUI?.open("intro");
-      if (globalThis.mklvUI) show();
-      else addEventListener("load", show, { once: true });
+      // The HTML has it open, so it painted with the page.
+      if (!intro.open) {
+        const show = () => globalThis.mklvUI?.open("intro");
+        if (globalThis.mklvUI) show();
+        else addEventListener("load", show, { once: true });
+      }
+    } else if (intro?.open && !linked) {
+      // The account says "seen" after the page painted it.
+      intro.close();
     }
     sync();
   };
