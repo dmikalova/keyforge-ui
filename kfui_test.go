@@ -88,7 +88,7 @@ func TestApps(t *testing.T) {
 	t.Parallel()
 
 	names := map[string]string{
-		kfui.Landing: "KF Cards", kfui.Learn: "Learn", kfui.Decks: "Decks",
+		kfui.Landing: "KF Cards", kfui.Learn: "Learn", kfui.Codex: "Codex", kfui.Decks: "Decks",
 		kfui.Gallery: "Gallery", kfui.Amasser: "Amasser", kfui.KeyFordle: "KeyFordle",
 		kfui.Chains: "Chains", kfui.Bingo: "Bingo",
 	}

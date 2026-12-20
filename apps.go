@@ -49,8 +49,8 @@ const (
 // it is not a tool, so the landing page and the previews leave it out.
 const Login = "login"
 
-// Codex is the ID of the rulings manager of the judges. It is private, so it
-// is in Services, not in Apps.
+// Codex is the ID of the KeyForge rules search. Its root is the public
+// rules glossary, and the rulings manager of the judges is under /manage.
 const Codex = "codex"
 
 // Services are the sites that serve the other sites, such as the sign-in.
@@ -59,10 +59,6 @@ var Services = []App{
 	{
 		ID: Login, Name: "Login", Host: "login.keyforge.cards", Repo: "login",
 		Description: "Sign in to the KF Cards sites",
-	},
-	{
-		ID: Codex, Name: "Codex", Host: "codex.keyforge.cards", Repo: "keyforge-learn",
-		Description: "Manage the KeyForge rulings, FAQ and commentary",
 	},
 }
 
@@ -75,6 +71,11 @@ var Apps = []App{
 	{
 		ID: Learn, Name: "Learn", Host: "learn.keyforge.cards", Repo: "keyforge-learn",
 		Description: "Learn to play KeyForge, then search the rules as you play",
+		Group:       GroupLearn,
+	},
+	{
+		ID: Codex, Name: "Codex", Host: "codex.keyforge.cards", Repo: "keyforge-learn",
+		Description: "Search the KeyForge rules, FAQ, timing chart and commentary",
 		Group:       GroupLearn,
 	},
 	{

@@ -80,6 +80,14 @@ var Looks = map[string]Look{
 		Cards:    cards("vaultmasters2024/385"),
 		Draw:     func(imgs []image.Image) preview.Art { return Anatomy(imgs[0], CardLabels) },
 	},
+	kfui.Codex: {
+		Title:    "KeyForge rules search",
+		Subtitle: "Every rule, FAQ, timing step and commentary in one search.",
+		Cards: cards(
+			"callofthearchons/001", "callofthearchons/059", "worldscollide/170",
+			"menagerie/244", "windsofexchange/221",
+		),
+	},
 	kfui.Decks: {
 		Cards: cards(
 			"callofthearchons/308", "callofthearchons/345", "callofthearchons/048",
