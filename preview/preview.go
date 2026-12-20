@@ -38,6 +38,9 @@ const titleScale = 1.18
 // LogoPath is the KeyForge logo in the public bucket.
 const LogoPath = "images/art/logo/keyforge-flat.webp"
 
+// CodexArt is the art of Codex of True Names, the picture of Codex.
+const CodexArt = "images/art/card/codex-of-true-names.webp"
+
 // The tile colors of the word games.
 var (
 	green  = color.RGBA{0x3d, 0x8b, 0x4f, 0xff}
@@ -83,10 +86,8 @@ var Looks = map[string]Look{
 	kfui.Codex: {
 		Title:    "KeyForge rules search",
 		Subtitle: "Every rule, FAQ, timing step and commentary in one search.",
-		Cards: cards(
-			"callofthearchons/001", "callofthearchons/059", "worldscollide/170",
-			"menagerie/244", "windsofexchange/221",
-		),
+		Cards:    []string{CodexArt},
+		Draw:     func(imgs []image.Image) preview.Art { return RoundPicture(imgs[0]) },
 	},
 	kfui.Decks: {
 		Cards: cards(
