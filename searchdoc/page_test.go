@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -127,6 +128,32 @@ func TestIntroDialog(t *testing.T) {
 		t.Error("IntroDialog shows a section other than the intro")
 	}
 
+	// The dialog is open in the HTML, so it paints with the page, and its
+	// close button works without JavaScript.
+	if !regexp.MustCompile(`<dialog id="intro"[^>]* open[ >]`).MatchString(got) {
+		t.Error("IntroDialog is not open in the HTML")
+	}
+
+	if !regexp.MustCompile(`<form method="dialog"><button type="submit"[^>]* data-mk-close`).
+		MatchString(got) {
+		t.Error("the close button of IntroDialog is not in a dialog form")
+	}
+
+	// An inline script right after the dialog closes it for a reader who has
+	// seen it. Its text is the same for each page, so a strict policy can
+	// name its hash.
+	script := introScript(t, got)
+	if !strings.Contains(script, `localStorage.getItem`) || !strings.Contains(script, ".close()") {
+		t.Errorf("the intro script = %q", script)
+	}
+
+	other := page(t)
+	other.Setting, other.Storage = "gallery.intro", "kfgallery-intro"
+
+	if s := introScript(t, render(t, searchdoc.IntroDialog(other))); s != script {
+		t.Errorf("the intro script depends on the page: %q, %q", s, script)
+	}
+
 	p := page(t)
 	p.Doc.Sections = p.Doc.Sections[1:]
 
@@ -141,4 +168,17 @@ func TestUnknownIcons(t *testing.T) {
 	if got := page(t).UnknownIcons(); !slices.Equal(got, []string{"alhpa"}) {
 		t.Errorf("UnknownIcons() = %q, want [alhpa]", got)
 	}
+}
+
+// introScript returns the text of the script element right after the intro
+// dialog.
+func introScript(t *testing.T, html string) string {
+	t.Helper()
+
+	m := regexp.MustCompile(`(?s)</dialog><script>(.*?)</script>`).FindStringSubmatch(html)
+	if m == nil {
+		t.Fatal("no script right after the intro dialog")
+	}
+
+	return m[1]
 }

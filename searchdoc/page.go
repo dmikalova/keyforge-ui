@@ -58,6 +58,20 @@ func rowAttrs(i int, r Row) templ.Attributes {
 	return templ.Attributes{"data-o": strconv.Itoa(i), "data-name": sortName(r)}
 }
 
+// introScript closes the intro dialog right before it, which is open in the
+// HTML, before the first paint: for a reader whose storage key (the
+// data-intro-key of its button) holds "seen", and for a URL with a dialog
+// parameter. ui.js then opens the dialog of the URL, also the intro. The
+// text is the same for each page, so a site with a strict policy can add
+// one hash.
+const introScript = `(() => {
+  const d = document.currentScript.previousElementSibling;
+  const key = d.querySelector("[data-intro-key]")?.dataset.introKey;
+  let v = null;
+  try { v = key && localStorage.getItem(key); } catch {}
+  if (v === "seen" || new URLSearchParams(location.search).has("dialog")) d.close();
+})();`
+
 // introAttrs are the attributes of the "Show on each visit" button.
 func (p Page) introAttrs() templ.Attributes {
 	return templ.Attributes{

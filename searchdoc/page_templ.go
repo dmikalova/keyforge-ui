@@ -446,10 +446,13 @@ func introHead(p Page, title string, dialog bool) templ.Component {
 	})
 }
 
-// IntroDialog shows the intro section to a first-time reader. searchdoc.js
-// opens it once, or on each visit after "Show on each visit". The page
-// with the search bar puts it in the page. It opens beside the page, as
-// the Help dialog does, so both have the same width and place.
+// IntroDialog shows the intro section to a first-time reader. The page
+// with the search bar puts it in the page. It is open in the HTML, so it
+// paints with the page, also without JavaScript. The script right after it
+// (introScript) closes it before the first paint for a reader who has seen
+// it, and for a URL that links a dialog. searchdoc.js then follows the
+// account. It is beside the page, as the Help dialog is, so both have the
+// same width and place.
 func IntroDialog(p Page) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -468,7 +471,7 @@ func IntroDialog(p Page) templ.Component {
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
 		if sec, ok := p.Doc.IntroSection(); ok {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<dialog id=\"intro\" class=\"mk-dialog syntax-intro\" aria-labelledby=\"intro-title\" data-mk-beside><div class=\"mk-dialog-head\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<dialog id=\"intro\" class=\"mk-dialog syntax-intro\" aria-labelledby=\"intro-title\" data-mk-beside open><div class=\"mk-dialog-head\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -476,7 +479,7 @@ func IntroDialog(p Page) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<button type=\"button\" class=\"mk-icon-btn mk-close\" data-mk-close aria-label=\"Close\" title=\"Close (Esc)\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<form method=\"dialog\"><button type=\"submit\" class=\"mk-icon-btn mk-close\" data-mk-close aria-label=\"Close\" title=\"Close (Esc)\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -484,7 +487,7 @@ func IntroDialog(p Page) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</button></div><div class=\"mk-dialog-body syntax\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</button></form></div><div class=\"mk-dialog-body syntax\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -497,6 +500,10 @@ func IntroDialog(p Page) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<p>Press <kbd>?</kbd> or use Help in the menu for every example.</p></div></dialog>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templ.Raw("<script>"+introScript+"</script>").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
