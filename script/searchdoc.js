@@ -82,8 +82,10 @@ document.addEventListener("click", (e) => {
     const v = get();
     if (intro && !linked && (v === null || v === "always")) {
       if (v === null) save("seen");
-      // The HTML has it open, so it painted with the page.
-      if (!intro.open) {
+      // The HTML has it open, so it painted with the page. It is closed
+      // only for an account "always" after a "seen" in this browser, or
+      // because the reader closed it: open it again only for "always".
+      if (!intro.open && v === "always") {
         const show = () => globalThis.mklvUI?.open("intro");
         if (globalThis.mklvUI) show();
         else addEventListener("load", show, { once: true });
