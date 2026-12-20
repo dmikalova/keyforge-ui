@@ -407,3 +407,26 @@ func TestSetRowEndsAtTheNumber(t *testing.T) {
 		t.Errorf("house icon in the set row:\n%s", html)
 	}
 }
+
+func TestPrintRarity(t *testing.T) {
+	t.Parallel()
+
+	c := troll()
+	c.Rarities = append(c.Rarities, cardview.Value{Value: "Anomaly"})
+	c.Prints[0].Rarity = cardview.Value{Value: "Anomaly", Term: "rarity:anomaly"}
+	c.Prints[1].Rarity = cardview.Value{Value: "Common", Term: "rarity:common"}
+
+	shown := render(t, peek.Card(c.View(cardview.Options{})))
+	if strings.Contains(shown, "Anomaly") || !strings.Contains(shown, "<dt>Rarity</dt>") {
+		t.Errorf("the shown printing must have only its own rarity:\n%s", shown)
+	}
+
+	all := render(t, peek.Card(c.View(cardview.Options{AllPrints: true})))
+	if !strings.Contains(all, `<dt data-print="0" hidden>Rarity</dt>`) ||
+		!strings.Contains(
+			all,
+			`<dt data-print="1">Rarity</dt>`,
+		) || strings.Contains(all, "Rarities") {
+		t.Errorf("each printing must have its rarity:\n%s", all)
+	}
+}

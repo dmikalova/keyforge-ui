@@ -9,6 +9,7 @@
 package cardview
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/a-h/templ"
@@ -172,6 +173,10 @@ type Print struct {
 	// After is a second text box under the card text, one line in each
 	// element, such as the skip ability of a Community card.
 	After [][]TextPart
+	// Rarity is the rarity of the printing, or an empty value. When a
+	// printing has one, the facts show it in the place of Card.Rarities: an
+	// anomaly reprint is common, and the anomaly printing is not.
+	Rarity Value
 	// Artist is the artist of the printing, or an empty value.
 	Artist Value
 	// Errors are the Master Vault data errors of the printing, such as
@@ -293,7 +298,7 @@ func (c Card) prints(o Options) []Print {
 	}
 
 	if p := c.Current(); p.Label != "" || len(p.Text) > 0 || len(p.Flavor) > 0 ||
-		p.Artist.Value != "" || len(p.Errors) > 0 {
+		p.Rarity.Value != "" || p.Artist.Value != "" || len(p.Errors) > 0 {
 		return []Print{p}
 	}
 
@@ -375,6 +380,11 @@ func plural(n int, one, many string) string {
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
+
+// printRarities reports whether the printings have their own rarity.
+func (c Card) printRarities() bool {
+	return slices.ContainsFunc(c.Prints, func(p Print) bool { return p.Rarity.Value != "" })
+}
 
 // printAttrs are the attributes of the text, the artist and the errors of
 // a printing: with AllPrints, the printing index, and hidden but for the

@@ -13,11 +13,24 @@ templ facts(c Card, o Options) {
 	<dl class="kf-cv-facts">
 		@row("House", []Value{c.House}, false, o)
 		@row("Type", []Value{c.Type}, true, o)
-		for i, r := range c.Rarities {
-			if i == 0 {
-				@row(plural(len(c.Rarities), "Rarity", "Rarities"), []Value{r}, false, o)
-			} else {
-				@row("", []Value{r}, false, o)
+		if c.printRarities() {
+			for _, p := range c.prints(o) {
+				if p.Rarity.Value != "" {
+					<dt { printAttrs(p, c, o)... }>Rarity</dt>
+					<dd class="kf-cv-values" { printAttrs(p, c, o)... }>
+						<span class="kf-cv-list"><span class="kf-cv-item">
+							@value(p.Rarity, o)
+						</span></span>
+					</dd>
+				}
+			}
+		} else {
+			for i, r := range c.Rarities {
+				if i == 0 {
+					@row(plural(len(c.Rarities), "Rarity", "Rarities"), []Value{r}, false, o)
+				} else {
+					@row("", []Value{r}, false, o)
+				}
 			}
 		}
 		@row("This copy", c.Copy, false, o)
