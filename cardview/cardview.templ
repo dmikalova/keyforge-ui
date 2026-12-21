@@ -7,7 +7,7 @@ import (
 )
 
 // facts are the fields of the card: the house, the type, the rarities, the
-// traits, the stats, the keywords, the notes, and the artist and the
+// traits, the counters, the stats, the keywords, the notes, and the artist and the
 // errors of the printings.
 templ facts(c Card, o Options) {
 	<dl class="kf-cv-facts">
@@ -35,6 +35,7 @@ templ facts(c Card, o Options) {
 		}
 		@row("This copy", c.Copy, false, o)
 		@row("Traits", c.Traits, true, o)
+		@row(plural(len(c.Counters), "Counter", "Counters"), c.Counters, false, o)
 		for _, s := range c.Stats {
 			@row(s.Label, []Value{s}, false, o)
 		}

@@ -448,3 +448,23 @@ func TestViewShowsTheArchitect(t *testing.T) {
 		t.Errorf("want one architect row, of the shown printing only:\n%s", html)
 	}
 }
+
+func TestViewShowsTheCounters(t *testing.T) {
+	t.Parallel()
+
+	c := troll()
+	c.Counters = []cardview.Value{{Value: "Doom", Term: "counter:doom"}}
+
+	html := render(t, peek.Card(c.View(cardview.Options{})))
+
+	if !strings.Contains(html, "<dt>Counter</dt>") || !strings.Contains(html, "Doom") {
+		t.Errorf("the view has no counter row:\n%s", html)
+	}
+
+	c.Counters = append(c.Counters, cardview.Value{Value: "Time", Term: "counter:time"})
+
+	html = render(t, peek.Card(c.View(cardview.Options{})))
+	if !strings.Contains(html, "<dt>Counters</dt>") {
+		t.Errorf("two counters must have the label Counters:\n%s", html)
+	}
+}

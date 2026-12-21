@@ -31,6 +31,9 @@ type Card struct {
 	House  Value
 	Type   Value
 	Traits []Value
+	// Counters are the counter types that the card text names, such as
+	// "Doom".
+	Counters []Value
 	// Rarities are the distinct rarities of the printings, oldest first.
 	Rarities []Value
 	// Copy are the marks of one copy of the card in a deck, such as
