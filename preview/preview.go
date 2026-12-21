@@ -87,7 +87,7 @@ var Looks = map[string]Look{
 		Title:    "KeyForge rules search",
 		Subtitle: "Every rule, FAQ, timing step and commentary in one search.",
 		Cards:    []string{CodexArt},
-		Draw:     func(imgs []image.Image) preview.Art { return RoundPicture(imgs[0]) },
+		Draw:     func(imgs []image.Image) preview.Art { return TornPicture(imgs[0]) },
 	},
 	kfui.Decks: {
 		Cards: cards(

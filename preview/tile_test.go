@@ -203,6 +203,42 @@ func TestRoundPictureArt(t *testing.T) {
 	}
 }
 
+// TestTornPictureArt checks that TornPicture cuts a torn edge: the outer
+// line of the image is clear in places, the middle is opaque, and the band
+// inside the edge is darker than the middle.
+func TestTornPictureArt(t *testing.T) {
+	t.Parallel()
+
+	img := image.NewRGBA(image.Rect(0, 0, 200, 100))
+	for i := range img.Pix {
+		img.Pix[i] = 0xff
+	}
+
+	dst := image.NewRGBA(image.Rect(0, 0, 220, 120))
+	kfpreview.TornPicture(img)(&preview.Canvas{Dst: dst, Scale: 1}, dst.Bounds())
+
+	// The image fills 10 to 210 by 10 to 110. The tear clears the outer row.
+	clearTop := 0
+	for x := 10; x < 210; x++ {
+		if dst.RGBAAt(x, 10).A == 0 {
+			clearTop++
+		}
+	}
+
+	if clearTop == 0 {
+		t.Error("the top row has no clear pixel")
+	}
+
+	mid := dst.RGBAAt(110, 60)
+	if mid.A != 0xff || mid.R != 0xff {
+		t.Errorf("middle: %v, want white", mid)
+	}
+
+	if edge := dst.RGBAAt(110, 18); edge.A != 0 && edge.R >= mid.R {
+		t.Errorf("band inside the edge: %v, want darker than the middle", edge)
+	}
+}
+
 // TestRandomTileLayers checks a RandomTile that gets the pairs from
 // layers: it serves the bytes of layers, gets a seed once, and answers 503
 // when layers fails.

@@ -419,3 +419,196 @@ func markRow(cells []BoardCell, cols, row int, rng *rand.Rand) bool {
 
 	return true
 }
+
+// The torn edge of TornPicture, as fractions of the short side of the
+// picture.
+const (
+	// tornDepth is the deepest tear into the picture.
+	tornDepth = 0.07
+	// tornStep sets the widest wave of the edge: 8 steps.
+	tornStep = 0.02
+	// tornBurn is the width of the dark band along the edge.
+	tornBurn = 0.12
+)
+
+// tornBurnDark is how dark the outer line of the burn band gets: 0 keeps
+// the color, 1 is black.
+const tornBurnDark = 0.9
+
+// tornGrain is the weight of each finer octave of the tear over the one
+// before it. A high value gives the chipped edge of the Local groups map.
+const tornGrain = 0.72
+
+// TornPicture draws one image as large as fits, as Picture does, with torn
+// paper edges: a jagged clear cut on each side and a dark band inside it,
+// as the map of the Local groups tile has. The tear is the same on each run.
+func TornPicture(img image.Image) preview.Art {
+	return func(c *preview.Canvas, box image.Rectangle) {
+		r := box.Inset(int(10 * c.Scale))
+		b := img.Bounds()
+		s := math.Min(float64(r.Dx())/float64(b.Dx()), float64(r.Dy())/float64(b.Dy()))
+		w, h := int(float64(b.Dx())*s), int(float64(b.Dy())*s)
+
+		if w <= 0 || h <= 0 {
+			return
+		}
+
+		scaled := image.NewRGBA(image.Rect(0, 0, w, h))
+		draw.CatmullRom.Scale(scaled, scaled.Bounds(), img, b, draw.Src, nil)
+		tear(scaled)
+
+		x, y := r.Min.X+(r.Dx()-w)/2, r.Min.Y+(r.Dy()-h)/2
+		draw.Draw(c.Dst, image.Rect(x, y, x+w, y+h), scaled, image.Point{}, draw.Over)
+	}
+}
+
+// tornBurn is the color that the burn band of TornPicture blends to: the
+// charred edge of the paper.
+var tornBurnColor = [3]float64{0, 0, 0}
+
+// tear cuts the torn edges into m and burns the band inside them. The burn
+// follows a blur of the cut, so it has no lines, and a soft noise makes it
+// wider in some places, as on scorched parchment. The colors stay
+// premultiplied, so a clear pixel is all zero.
+func tear(m *image.RGBA) {
+	w, h := m.Bounds().Dx(), m.Bounds().Dy()
+	short := float64(min(w, h))
+	rng := rand.New(rand.NewPCG(7, 11))
+	top, bottom := tornEdge(rng, w, short), tornEdge(rng, w, short)
+	left, right := tornEdge(rng, h, short), tornEdge(rng, h, short)
+
+	inside := make([]float64, w*h)
+	edge := make([]float64, w*h)
+
+	for py := range h {
+		for px := range w {
+			d := min(
+				float64(px)-left[py], float64(w-1-px)-right[py],
+				float64(py)-top[px], float64(h-1-py)-bottom[px],
+			)
+			// Soften the cut over one pixel.
+			inside[py*w+px] = max(0, min(d, 1))
+		}
+	}
+
+	copy(edge, inside)
+	r := max(1, int(tornBurn*short/2))
+
+	for range 3 {
+		boxBlur(edge, w, h, r)
+	}
+
+	spots := valueNoise(rng, w, h, max(8, int(short/5)))
+
+	for py := range h {
+		for px := range w {
+			j := py*w + px
+			a := inside[j]
+			i := m.PixOffset(px, py)
+
+			if a == 0 {
+				clear(m.Pix[i : i+4])
+
+				continue
+			}
+
+			// The blur is 0.5 at the cut and 1 deep inside.
+			t := max(0, min(1, (1-edge[j])*2*(0.55+0.9*spots[j])))
+			t = tornBurnDark * t * t
+
+			for k := range 3 {
+				v := float64(m.Pix[i+k])
+				m.Pix[i+k] = uint8((v*(1-t) + tornBurnColor[k]*t) * a)
+			}
+
+			m.Pix[i+3] = uint8(float64(m.Pix[i+3]) * a)
+		}
+	}
+}
+
+// boxBlur blurs v, a w by h grid, with a box of radius r, in place: first
+// the rows, then the columns. Three passes are close to a Gaussian blur.
+func boxBlur(v []float64, w, h, r int) {
+	tmp := make([]float64, max(w, h))
+	line := func(get func(int) float64, set func(int, float64), n int) {
+		for i := range n {
+			tmp[i] = get(i)
+		}
+
+		sum := 0.0
+		for i := -r; i <= r; i++ {
+			sum += tmp[max(0, min(n-1, i))]
+		}
+
+		for i := range n {
+			set(i, sum/float64(2*r+1))
+			sum += tmp[min(n-1, i+r+1)] - tmp[max(0, i-r)]
+		}
+	}
+
+	for y := range h {
+		line(func(i int) float64 { return v[y*w+i] }, func(i int, x float64) { v[y*w+i] = x }, w)
+	}
+
+	for x := range w {
+		line(func(i int) float64 { return v[i*w+x] }, func(i int, x2 float64) { v[i*w+x] = x2 }, h)
+	}
+}
+
+// valueNoise returns smooth noise from 0 to 1 on a w by h grid, with
+// knots every cell pixels.
+func valueNoise(rng *rand.Rand, w, h, cell int) []float64 {
+	kw, kh := w/cell+2, h/cell+2
+	knots := make([]float64, kw*kh)
+
+	for i := range knots {
+		knots[i] = rng.Float64()
+	}
+
+	smooth := func(t float64) float64 { return t * t * (3 - 2*t) }
+	out := make([]float64, w*h)
+
+	for y := range h {
+		ky, ty := y/cell, smooth(float64(y%cell)/float64(cell))
+		for x := range w {
+			kx, tx := x/cell, smooth(float64(x%cell)/float64(cell))
+			a := knots[ky*kw+kx] + (knots[ky*kw+kx+1]-knots[ky*kw+kx])*tx
+			b := knots[(ky+1)*kw+kx] + (knots[(ky+1)*kw+kx+1]-knots[(ky+1)*kw+kx])*tx
+			out[y*w+x] = a + (b-a)*ty
+		}
+	}
+
+	return out
+}
+
+// tornEdge returns the depth of the tear at each of n points along one
+// side. It adds octaves of smooth noise, from wide waves to pixel grain,
+// so the edge is uneven at each scale as torn paper is.
+func tornEdge(rng *rand.Rand, n int, short float64) []float64 {
+	depth := tornDepth * short
+	out := make([]float64, n)
+	total := 0.0
+
+	for o, span := 0, max(4, int(tornStep*short*8)); span >= 1; o, span = o+1, span/2 {
+		amp := math.Pow(tornGrain, float64(o))
+		total += amp
+		knots := make([]float64, n/span+2)
+
+		for i := range knots {
+			knots[i] = rng.Float64()
+		}
+
+		for i := range out {
+			k, t := i/span, float64(i%span)/float64(span)
+			// Smoothstep between two knots keeps the wide waves round.
+			t = t * t * (3 - 2*t)
+			out[i] += amp * (knots[k] + (knots[k+1]-knots[k])*t)
+		}
+	}
+
+	for i := range out {
+		out[i] = out[i] / total * depth
+	}
+
+	return out
+}
