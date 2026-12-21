@@ -53,6 +53,12 @@ templ facts(c Card, o Options) {
 					@value(p.Artist, o)
 				</dd>
 			}
+			if p.Architect.Value != "" {
+				<dt class="kf-cv-architect" { printAttrs(p, c, o)... }>Architect</dt>
+				<dd class="kf-cv-architect kf-cv-values" { printAttrs(p, c, o)... }>
+					@value(p.Architect, o)
+				</dd>
+			}
 			if len(p.Errors) > 0 {
 				<dt { printAttrs(p, c, o)... }>Master Vault</dt>
 				<dd class="kf-cv-values kf-cv-notes" { printAttrs(p, c, o)... }>

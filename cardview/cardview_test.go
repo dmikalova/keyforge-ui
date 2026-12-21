@@ -430,3 +430,21 @@ func TestPrintRarity(t *testing.T) {
 		t.Errorf("each printing must have its rarity:\n%s", all)
 	}
 }
+
+func TestViewShowsTheArchitect(t *testing.T) {
+	t.Parallel()
+
+	c := troll()
+	c.Prints[1].Architect = cardview.Value{Value: "dmikalova", Term: "is:architect"}
+
+	html := render(t, peek.Card(c.View(cardview.Options{})))
+
+	want := `<dt class="kf-cv-architect">Architect</dt>`
+	if !strings.Contains(html, want) || !strings.Contains(html, "dmikalova") {
+		t.Errorf("the view has no architect row %q:\n%s", want, html)
+	}
+
+	if strings.Count(html, "kf-cv-architect") != 2 {
+		t.Errorf("want one architect row, of the shown printing only:\n%s", html)
+	}
+}

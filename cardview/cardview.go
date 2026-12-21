@@ -179,6 +179,10 @@ type Print struct {
 	Rarity Value
 	// Artist is the artist of the printing, or an empty value.
 	Artist Value
+	// Architect is the backer of Architects of the Crucible behind the
+	// printing: a name, "Anonymous" or "Unknown". It is an empty value for
+	// a printing without one.
+	Architect Value
 	// Errors are the Master Vault data errors of the printing, such as
 	// "Blank art box".
 	Errors []string
