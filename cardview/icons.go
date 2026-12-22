@@ -30,8 +30,8 @@ func (i Icon) MaskStyle() templ.SafeCSS {
 	return templ.SafeCSS("--ico:url(" + i.URL + ")")
 }
 
-// iconBase is where keyforge-data publishes the shared icons.
-const iconBase = kfui.IconBase
+// maverickIcon is the mark of a maverick card.
+var maverickIcon = kfui.Icon("mark/maverick.svg")
 
 // The icons that keyforge-data publishes. A value without an icon shows its
 // text only.
@@ -99,12 +99,12 @@ func setOf(names ...string) map[string]bool {
 
 // The icons of the groups without a house: the reference cards, and the
 // other cards without a house. They draw in the text color.
-const (
-	referenceIcon = iconBase + "house/reference.svg"
-	otherIcon     = iconBase + "house/other.svg"
+var (
+	referenceIcon = kfui.Icon("house/reference.svg")
+	otherIcon     = kfui.Icon("house/other.svg")
 	// darknessIcon is a trace of the Certain Darkness store map marker. It has
 	// no round badge, so it draws in the text color.
-	darknessIcon = iconBase + "house/darkness.svg"
+	darknessIcon = kfui.Icon("house/darkness.svg")
 )
 
 // HouseIcon returns the round house badge of a house slug, as on the Master
@@ -129,7 +129,7 @@ func HouseIcon(slug, label string) Icon {
 		return Icon{}
 	}
 
-	return Icon{URL: iconBase + "house-circle/" + slug + ".webp", Label: label}
+	return Icon{URL: kfui.Icon("house-circle/" + slug + ".webp"), Label: label}
 }
 
 // RarityIcon returns the icon of a rarity, or the zero Icon. The rarity
@@ -137,7 +137,7 @@ func HouseIcon(slug, label string) Icon {
 func RarityIcon(rarity string) Icon {
 	r := strings.ToLower(rarity)
 	if r == "token creature" {
-		return Icon{URL: iconBase + "type/tokencreature.svg", Mask: true, Label: rarity}
+		return Icon{URL: kfui.Icon("type/tokencreature.svg"), Mask: true, Label: rarity}
 	}
 
 	r = strings.ReplaceAll(r, " ", "")
@@ -145,7 +145,7 @@ func RarityIcon(rarity string) Icon {
 		return Icon{}
 	}
 
-	return Icon{URL: iconBase + "rarity/" + r + ".svg", Mask: true, Label: rarity}
+	return Icon{URL: kfui.Icon("rarity/" + r + ".svg"), Mask: true, Label: rarity}
 }
 
 // SetIcon returns the icon of a set slug, or the zero Icon.
@@ -154,7 +154,7 @@ func SetIcon(slug, label string) Icon {
 		return Icon{}
 	}
 
-	return Icon{URL: iconBase + "set/" + slug + ".svg", Mask: true, Label: label}
+	return Icon{URL: kfui.Icon("set/" + slug + ".svg"), Mask: true, Label: label}
 }
 
 // TypeIcon returns the icon of a card type, or the zero Icon. The type
@@ -172,18 +172,18 @@ func TypeIcon(typ, label string) Icon {
 		return Icon{}
 	}
 
-	return Icon{URL: iconBase + "type/" + t + ".svg", Mask: true, Label: label}
+	return Icon{URL: kfui.Icon("type/" + t + ".svg"), Mask: true, Label: label}
 }
 
 // StatIcon returns the icon of "Power", "Armor" or "Æmber".
 func StatIcon(stat string) Icon {
 	switch stat {
 	case "Power":
-		return Icon{URL: iconBase + "stat/power-badge.svg", Label: stat}
+		return Icon{URL: kfui.Icon("stat/power-badge.svg"), Label: stat}
 	case "Armor":
-		return Icon{URL: iconBase + "stat/armor-badge.svg", Label: stat}
+		return Icon{URL: kfui.Icon("stat/armor-badge.svg"), Label: stat}
 	case "Æmber":
-		return Icon{URL: iconBase + "stat/aember.svg", Label: stat}
+		return Icon{URL: kfui.Icon("stat/aember.svg"), Label: stat}
 	}
 
 	return Icon{}
@@ -195,11 +195,11 @@ func EnhanceIcon(key, label string) Icon {
 	// The Enhance text prints a red outline for +1 power, not the power
 	// counter that bonus/power.svg shows.
 	if key == "power" {
-		return Icon{URL: iconBase + "bonus/enhance-power-2.svg", Label: label}
+		return Icon{URL: kfui.Icon("bonus/enhance-power.svg"), Label: label}
 	}
 
 	if enhanceIcons[key] {
-		return Icon{URL: iconBase + "bonus/" + key + ".svg", Label: label}
+		return Icon{URL: kfui.Icon("bonus/" + key + ".svg"), Label: label}
 	}
 
 	return HouseIcon(key, label)

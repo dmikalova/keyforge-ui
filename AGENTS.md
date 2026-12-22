@@ -24,3 +24,9 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 - **Commit the preview images.** Run `mage previews` after a change to a
   look or to the registry. Look at each image before you commit it.
 - **Use "KeyFordle" with a capital F.**
+- **Give each shared icon or art file its hashed address.** Use `Icon`,
+  `ArtURL`, `Asset` or `BucketURL`, never `IconBase` plus a name. After a
+  keyforge-data `icons:publish` or `art:publish`, run `mage assets:sync`
+  and release (keyforge-data ADR 0016). The sites run
+  `go run github.com/dmikalova/keyforge-ui/cmd/assetrefs` on their CSS and
+  JS files.

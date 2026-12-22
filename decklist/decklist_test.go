@@ -23,6 +23,8 @@ import (
 
 	"github.com/dmikalova/mklv-ui/preview"
 	"golang.org/x/image/font/opentype"
+
+	kfui "github.com/dmikalova/keyforge-ui"
 )
 
 // fakeSource serves a circle for every SVG and a colored square for every
@@ -814,7 +816,7 @@ func TestBucketSourceAccolade(t *testing.T) {
 		}
 	}
 
-	want := []string{AccoladeBase + "W.png", IconBase + "rarity/rare.svg"}
+	want := []string{AccoladeBase + "W.png", kfui.Icon("rarity/rare.svg")}
 	if !slices.Equal(urls, want) {
 		t.Errorf("urls = %q, want %q", urls, want)
 	}

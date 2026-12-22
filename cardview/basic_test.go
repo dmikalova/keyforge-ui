@@ -6,6 +6,7 @@ import (
 
 	"github.com/dmikalova/mklv-ui/peek"
 
+	kfui "github.com/dmikalova/keyforge-ui"
 	"github.com/dmikalova/keyforge-ui/cardview"
 )
 
@@ -34,9 +35,9 @@ func TestBasicCard(t *testing.T) {
 	for _, want := range []string{
 		`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/Troll" target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`,
 		`<img src="https://img.example/troll.webp"`,
-		`icons/house-circle/staralliance.webp`,
-		`icons/type/creature.svg`,
-		`icons/rarity/rare.svg`,
+		kfui.Icon("house-circle/staralliance.webp"),
+		kfui.Icon("type/creature.svg"),
+		kfui.Icon("rarity/rare.svg"),
 		`> Giant</span>`,
 		`> Space Troll</span>`,
 		`<span class="kf-cv-badge kf-cv-power">8</span>`,
@@ -87,7 +88,7 @@ func TestTypeValue(t *testing.T) {
 		{"The Tide", "", "The Tide", "The Tide", "type/tide.svg"},
 	} {
 		v := cardview.TypeValue(c.typ, c.group, c.label)
-		if v.Value != c.want || !strings.HasSuffix(v.Icon.URL, c.icon) || !v.Icon.Mask {
+		if v.Value != c.want || v.Icon.URL != kfui.Icon(c.icon) || !v.Icon.Mask {
 			t.Errorf("TypeValue(%q, %q) = %+v, want %s with %s", c.typ, c.group, v, c.want, c.icon)
 		}
 	}

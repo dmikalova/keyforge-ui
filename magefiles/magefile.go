@@ -8,12 +8,14 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"go/ast"
 	"go/format"
 	"go/parser"
 	"go/scanner"
 	"go/token"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -32,7 +34,75 @@ import (
 const templDir = "cardview"
 
 func init() {
-	ci.ExtraBuilds = append(ci.ExtraBuilds, templCurrent)
+	ci.ExtraBuilds = append(ci.ExtraBuilds, templCurrent, assetRefsCurrent)
+}
+
+// assetDirs hold the files with bucket addresses of icons and art.
+var assetDirs = []string{"style", "cardview"}
+
+// Assets holds the targets of the hashed icon and art names (keyforge-data
+// ADR 0016).
+type Assets mg.Namespace
+
+// Sync reads the icon and art manifests of the public bucket into
+// assets.json, then gives the bucket addresses in style/ and cardview/ the
+// hashed names. Run it after a keyforge-data icons:publish or art:publish,
+// and release keyforge-ui.
+func (Assets) Sync() error {
+	all := map[string]string{}
+
+	for _, group := range []string{"icons", "art"} {
+		m, err := readManifest(
+			"https://storage.googleapis.com/mklv-keyforge-cards-public/images/" + group + "/manifest.json",
+		)
+		if err != nil {
+			return err
+		}
+
+		for plain, hashed := range m {
+			all[group+"/"+plain] = group + "/" + hashed
+		}
+	}
+
+	b, err := json.MarshalIndent(all, "", " ")
+	if err != nil {
+		return err
+	}
+
+	if err := os.WriteFile("assets.json", append(b, '\n'), 0o600); err != nil {
+		return err
+	}
+
+	return sh.RunV("go", append([]string{"run", "./cmd/assetrefs"}, assetDirs...)...)
+}
+
+// readManifest gets one manifest of the public bucket.
+func readManifest(url string) (map[string]string, error) {
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = resp.Body.Close() }()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("%s: %s", url, resp.Status)
+	}
+
+	m := map[string]string{}
+
+	return m, json.NewDecoder(resp.Body).Decode(&m)
+}
+
+// assetRefsCurrent fails when a file in assetDirs has a bucket address that
+// assets.json gives another hashed name.
+func assetRefsCurrent(context.Context) error {
+	return sh.RunV("go", append([]string{"run", "./cmd/assetrefs", "-check"}, assetDirs...)...)
 }
 
 // Templ makes the Go code for the .templ files again, then runs ci:fix so

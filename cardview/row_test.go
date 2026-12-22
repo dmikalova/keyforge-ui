@@ -1,9 +1,9 @@
 package cardview_test
 
 import (
-	"strings"
 	"testing"
 
+	kfui "github.com/dmikalova/keyforge-ui"
 	"github.com/dmikalova/keyforge-ui/cardview"
 )
 
@@ -64,11 +64,11 @@ func TestRowIcons(t *testing.T) {
 
 	for _, c := range cases {
 		lead, kind := c.row.LeadIcon().URL, c.row.TypeIcon().URL
-		if lead != c.lead && (c.lead == "" || !strings.HasSuffix(lead, "/"+c.lead)) {
+		if lead != c.lead && (c.lead == "" || lead != kfui.Icon(c.lead)) {
 			t.Errorf("%s: lead %q, want %q", c.name, lead, c.lead)
 		}
 
-		if kind != c.kind && (c.kind == "" || !strings.HasSuffix(kind, "/"+c.kind)) {
+		if kind != c.kind && (c.kind == "" || kind != kfui.Icon(c.kind)) {
 			t.Errorf("%s: type %q, want %q", c.name, kind, c.kind)
 		}
 	}

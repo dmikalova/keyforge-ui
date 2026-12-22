@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	kfui "github.com/dmikalova/keyforge-ui"
 )
 
 func TestTextParts(t *testing.T) {
@@ -53,33 +55,33 @@ func TestTextParts(t *testing.T) {
 }
 
 func TestIcons(t *testing.T) {
-	if i := HouseIcon("dis", "Dis"); i.URL != iconBase+"house-circle/dis.webp" || i.Mask {
+	if i := HouseIcon("dis", "Dis"); i.URL != kfui.Icon("house-circle/dis.webp") || i.Mask {
 		t.Errorf("dis icon = %+v", i)
 	}
 
-	if i := TypeIcon("creature", "Creature"); i.URL != iconBase+"type/creature.svg" || !i.Mask {
+	if i := TypeIcon("creature", "Creature"); i.URL != kfui.Icon("type/creature.svg") || !i.Mask {
 		t.Errorf("creature icon = %+v", i)
 	}
 
 	// Elders has no icon of its own: it shows the Mars icon.
-	if i := HouseIcon("elders", "Elders"); i.URL != iconBase+"house-circle/mars.webp" {
+	if i := HouseIcon("elders", "Elders"); i.URL != kfui.Icon("house-circle/mars.webp") {
 		t.Errorf("elders icon = %+v", i)
 	}
 
-	if i := HouseIcon("none", "None"); i.URL != iconBase+"house/other.svg" || !i.Mask {
+	if i := HouseIcon("none", "None"); i.URL != kfui.Icon("house/other.svg") || !i.Mask {
 		t.Errorf("none icon = %+v", i)
 	}
 
-	if i := HouseIcon("darkness", "Darkness"); i.URL != iconBase+"house/darkness.svg" || !i.Mask {
+	if i := HouseIcon("darkness", "Darkness"); i.URL != kfui.Icon("house/darkness.svg") || !i.Mask {
 		t.Errorf("darkness icon = %+v", i)
 	}
 
-	if i := EnhanceIcon("capture", "Capture"); i.URL != iconBase+"bonus/capture.svg" || i.Mask {
+	if i := EnhanceIcon("capture", "Capture"); i.URL != kfui.Icon("bonus/capture.svg") || i.Mask {
 		t.Errorf("capture icon = %+v", i)
 	}
 
 	// The +1 power icon of Enhance (Draconian Measures).
-	if i := EnhanceIcon("power", "Power"); i.URL != iconBase+"bonus/enhance-power-2.svg" || i.Mask {
+	if i := EnhanceIcon("power", "Power"); i.URL != kfui.Icon("bonus/enhance-power.svg") || i.Mask {
 		t.Errorf("power icon = %+v", i)
 	}
 
@@ -87,20 +89,20 @@ func TestIcons(t *testing.T) {
 		t.Errorf("an unknown rarity has no icon: %+v", i)
 	}
 
-	if i := RarityIcon("Skybeast"); i.URL != iconBase+"rarity/skybeast.svg" || !i.Mask {
+	if i := RarityIcon("Skybeast"); i.URL != kfui.Icon("rarity/skybeast.svg") || !i.Mask {
 		t.Errorf("skybeast rarity icon: %+v", i)
 	}
 
-	if i := RarityIcon("Token Creature"); !strings.HasSuffix(i.URL, "type/tokencreature.svg") {
+	if i := RarityIcon("Token Creature"); i.URL != kfui.Icon("type/tokencreature.svg") {
 		t.Errorf("token creature rarity icon: %+v", i)
 	}
 
-	if i := SetIcon("moremutation", "MoMu"); !strings.HasSuffix(i.URL, "set/moremutation.svg") {
+	if i := SetIcon("moremutation", "MoMu"); i.URL != kfui.Icon("set/moremutation.svg") {
 		t.Errorf("more mutation icon = %+v", i)
 	}
 
 	for _, slug := range []string{"certaindarkness", "shatteredreality"} {
-		if i := SetIcon(slug, slug); !strings.HasSuffix(i.URL, "set/"+slug+".svg") {
+		if i := SetIcon(slug, slug); i.URL != kfui.Icon("set/"+slug+".svg") {
 			t.Errorf("%s icon = %+v", slug, i)
 		}
 	}
@@ -162,7 +164,10 @@ func TestIconPartsShowThePrintedIcons(t *testing.T) {
 		for _, p := range parts {
 			if p.Icon.URL != "" {
 				b.WriteString(
-					"[" + strings.TrimSuffix(path.Base(p.Icon.URL), path.Ext(p.Icon.URL)) + "]",
+					"[" + strings.TrimSuffix(
+						path.Base(kfui.PlainAsset(p.Icon.URL)),
+						path.Ext(p.Icon.URL),
+					) + "]",
 				)
 			} else {
 				b.WriteString(p.Text)
@@ -176,7 +181,7 @@ func TestIconPartsShowThePrintedIcons(t *testing.T) {
 		"Play: Gain 2 Æmber. Deal 3 damage to a creature.": "Play: Gain 2[aember]. Deal 3[damage] to a creature.",
 		"Enhance capture capture. Taunt.":                  "Enhance [capture][capture]. Taunt.",
 		"Enhance Æmber draw.":                              "Enhance [aember][draw].",
-		"Enhance Æmber power power.":                       "Enhance [aember][enhance-power-2][enhance-power-2].",
+		"Enhance Æmber power power.":                       "Enhance [aember][enhance-power][enhance-power].",
 		"Enhance Star Alliance.":                           "Enhance [staralliance].",
 		"Your opponent has no Æmber.":                      "Your opponent has no Æmber.",
 		"Enhance the creature.":                            "Enhance the creature.",

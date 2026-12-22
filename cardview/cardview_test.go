@@ -9,6 +9,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/dmikalova/mklv-ui/peek"
 
+	kfui "github.com/dmikalova/keyforge-ui"
 	"github.com/dmikalova/keyforge-ui/cardview"
 )
 
@@ -80,13 +81,13 @@ func TestViewLinksToTheGallery(t *testing.T) {
 
 	for _, want := range []string{
 		`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`,
-		`<dt>House</dt><dd class="kf-cv-values"><span class="kf-cv-list"><span class="kf-cv-item"><span class="kf-cv-value"><img class="kf-cv-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/house-circle/brobnar.webp"`,
+		`<dt>House</dt><dd class="kf-cv-values"><span class="kf-cv-list"><span class="kf-cv-item"><span class="kf-cv-value"><img class="kf-cv-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/house-circle/brobnar.a3d2a7e97b.webp"`,
 		`<dt>Type</dt><dd class="kf-cv-values kf-card-font">`,
 		`<span class="kf-cv-item"><span class="kf-cv-value"> Giant</span></span><span class="kf-cv-item"><span class="kf-cv-value"> Troll</span></span>`,
 		`<dt>Power</dt><dd class="kf-cv-values"><span class="kf-cv-list"><span class="kf-cv-item"><span class="kf-cv-value"><span class="kf-cv-badge kf-cv-power">8</span>`,
 		`<dt class="kf-cv-artist">Artist</dt>`,
 		`<strong>After Reap:</strong>`,
-		`<img class="kf-cv-icon kf-cv-text-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/bonus/damage.svg"`,
+		`<img class="kf-cv-icon kf-cv-text-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/bonus/damage.dee6c61512.svg"`,
 		`<a class="kf-cv-mention" data-mk-peek="https://gallery.keyforge.cards/peek/ogre-brobnar" data-mk-peek-touch="none" href="https://gallery.keyforge.cards/card/ogre-brobnar" rel="noopener" target="_blank">Ogre</a>`,
 		`<p class="kf-cv-flavor"> Don’t feed it.</p>`,
 		`<div class="mk-card-more"><h3 class="mk-card-sub">Sets</h3><ul class="kf-cv-sets">`,
@@ -97,7 +98,7 @@ func TestViewLinksToTheGallery(t *testing.T) {
 		`<h3 class="mk-card-sub">Evil twin</h3>`,
 		`<a class="kf-cv-related-card" title="Troll" data-mk-peek="https://gallery.keyforge.cards/peek/troll-et" data-mk-peek-touch="none" href="https://gallery.keyforge.cards/card/troll-et" rel="noopener" target="_blank"><img src="https://img.example/et.webp" alt="" loading="lazy" width="60" height="84">`,
 	} {
-		if !strings.Contains(html, want) {
+		if want = kfui.RewriteAssetURLs(want); !strings.Contains(html, want) {
 			t.Errorf("no %s in\n%s", want, html)
 		}
 	}
@@ -176,7 +177,7 @@ func TestViewWithSiteHooks(t *testing.T) {
 		`<i>set:discovery</i></li><li>all</li></ul><section>grid</section>`,
 		`<a class="kf-cv-related-card" title="Troll" data-card="troll-et" href="/?card=troll-et">`,
 	} {
-		if !strings.Contains(html, want) {
+		if want = kfui.RewriteAssetURLs(want); !strings.Contains(html, want) {
 			t.Errorf("no %s in\n%s", want, html)
 		}
 	}
@@ -234,7 +235,7 @@ func TestCopyAndImage(t *testing.T) {
 		`<img src="https://img.example/local.webp"`,
 		`<dt>This copy</dt><dd class="kf-cv-values"><span class="kf-cv-list"><span class="kf-cv-item"><span class="kf-cv-value"> Maverick</span></span></span></dd>`,
 	} {
-		if !strings.Contains(html, want) {
+		if want = kfui.RewriteAssetURLs(want); !strings.Contains(html, want) {
 			t.Errorf("no %s in\n%s", want, html)
 		}
 	}
@@ -323,7 +324,7 @@ func TestEnhanceValues(t *testing.T) {
 	}
 
 	html := render(t, cardview.Label(vs[1]))
-	if strings.Count(html, "bonus/capture.svg") != 2 ||
+	if strings.Count(html, kfui.Icon("bonus/capture.svg")) != 2 ||
 		!strings.Contains(html, `role="img" aria-label="2 Capture" title="2 Capture"`) ||
 		strings.Contains(html, "Capture</") {
 		t.Errorf("Label = %s", html)
@@ -367,7 +368,7 @@ func TestRulings(t *testing.T) {
 		`<span class="kf-cv-ruling-count">3</span>`,
 		`<p>Troll and <a class="kf-cv-mention" ` + `data-mk-peek="https://gallery.keyforge.cards/peek/ogre-brobnar"`,
 	} {
-		if !strings.Contains(html, want) {
+		if want = kfui.RewriteAssetURLs(want); !strings.Contains(html, want) {
 			t.Errorf("the view has no %q", want)
 		}
 	}

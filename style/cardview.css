@@ -154,12 +154,12 @@
 }
 
 .kf-cv-power {
-  background-image: url("https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/stat/power-badge.svg");
+  background-image: url("https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/stat/power-badge.3339142c05.svg");
 }
 
 .kf-cv-armor {
   padding-bottom: 0.15em;
-  background-image: url("https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/stat/armor-badge.svg");
+  background-image: url("https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/stat/armor-badge.a34e333354.svg");
 }
 
 /* The card text and the flavor text, in a box. */

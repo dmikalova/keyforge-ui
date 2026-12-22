@@ -4,6 +4,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	kfui "github.com/dmikalova/keyforge-ui"
 )
 
 // TextPart is a run of card text. Bold runs are the ability triggers.
@@ -151,7 +153,7 @@ func splitMentions(text string, ms []Mention) []TextPart {
 // textIcons are the icon tokens in the card text of the dataset. The tide
 // icon is in color, as in the card text of the printed cards.
 var textIcons = map[string]Icon{
-	"{tide}": {URL: iconBase + "stat/tide.svg", Label: "Tide"},
+	"{tide}": {URL: kfui.Icon("stat/tide.svg"), Label: "Tide"},
 }
 
 // IconParts puts the icons of the printed card in the plain runs of parts:

@@ -274,7 +274,7 @@ type Images func(ctx context.Context, path string) (image.Image, error)
 // BucketImages returns an Images that gets a path from the public bucket.
 func BucketImages(client *http.Client) Images {
 	return func(ctx context.Context, path string) (image.Image, error) {
-		return preview.Fetch(ctx, client, kfui.PublicBucket+path)
+		return preview.Fetch(ctx, client, kfui.BucketURL(path))
 	}
 }
 

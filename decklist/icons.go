@@ -41,7 +41,7 @@ type Source func(ctx context.Context, path string) ([]byte, error)
 // and an accolade image, a path under AccoladeBase, from Master Vault.
 func BucketSource(client *http.Client) Source {
 	return func(ctx context.Context, path string) ([]byte, error) {
-		url := IconBase + path
+		url := kfui.Icon(path)
 		if strings.HasPrefix(path, AccoladeBase) {
 			url = path
 		}

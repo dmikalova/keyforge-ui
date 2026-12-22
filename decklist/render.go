@@ -17,6 +17,7 @@ import (
 	"golang.org/x/image/draw"
 	"golang.org/x/image/font/opentype"
 
+	kfui "github.com/dmikalova/keyforge-ui"
 	"github.com/dmikalova/keyforge-ui/cardview"
 )
 
@@ -307,7 +308,7 @@ func typePath(c Card) string {
 
 // iconPath returns the path of an icon under IconBase.
 func iconPath(i cardview.Icon) string {
-	return strings.TrimPrefix(i.URL, IconBase)
+	return strings.TrimPrefix(kfui.PlainAsset(i.URL), IconBase)
 }
 
 // bonusPath returns the icon of a bonus: the full-color bonus icon, or the

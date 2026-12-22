@@ -25,12 +25,12 @@ func TestGalleryURLs(t *testing.T) {
 func TestKeywordIcon(t *testing.T) {
 	t.Parallel()
 
-	if got := kfui.KeywordIcon("splash-attack"); got != kfui.IconBase+"keyword/splash-attack.svg" {
+	if got := kfui.KeywordIcon("splash-attack"); got != kfui.Icon("keyword/splash-attack.svg") {
 		t.Errorf("splash-attack icon %q", got)
 	}
 
 	for _, k := range []string{"entrench", "overwhelmed"} {
-		if got := kfui.KeywordIcon(k); got != kfui.IconBase+"keyword/"+k+".svg" {
+		if got := kfui.KeywordIcon(k); got != kfui.Icon("keyword/"+k+".svg") {
 			t.Errorf("%s icon %q", k, got)
 		}
 	}
@@ -44,10 +44,10 @@ func TestMarkIcons(t *testing.T) {
 	t.Parallel()
 
 	for _, c := range []struct{ got, want string }{
-		{kfui.MarkIcon("maverick"), kfui.IconBase + "mark/maverick.svg"},
-		{kfui.MarkIcon("Legacy"), kfui.IconBase + "mark/legacy.svg"},
-		{kfui.MarkIcon("Unique"), kfui.IconBase + "mark/unique.svg"},
-		{kfui.MarkIcon("revenant"), kfui.IconBase + "mark/revenant.svg"},
+		{kfui.MarkIcon("maverick"), kfui.Icon("mark/maverick.svg")},
+		{kfui.MarkIcon("Legacy"), kfui.Icon("mark/legacy.svg")},
+		{kfui.MarkIcon("Unique"), kfui.Icon("mark/unique.svg")},
+		{kfui.MarkIcon("revenant"), kfui.Icon("mark/revenant.svg")},
 		{kfui.MarkIcon("anomaly"), ""},
 	} {
 		if c.got != c.want {
@@ -59,7 +59,7 @@ func TestMarkIcons(t *testing.T) {
 func TestAbilityIcon(t *testing.T) {
 	t.Parallel()
 
-	if got := kfui.AbilityIcon("beforefight"); got != kfui.IconBase+"ability/beforefight.svg" {
+	if got := kfui.AbilityIcon("beforefight"); got != kfui.Icon("ability/beforefight.svg") {
 		t.Errorf("beforefight: %q", got)
 	}
 

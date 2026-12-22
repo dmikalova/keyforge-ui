@@ -24,9 +24,9 @@ func galleryOrigin() string {
 	return app.Origin()
 }
 
-// IconBase is where keyforge-data publishes the shared icons
-// (keyforge-data ADR 0010). The mark icons are SVGs in currentColor, for a
-// mask.
+// IconBase is the folder of the shared icons (keyforge-data ADR 0010). Use
+// Icon for the address of an icon: it gives the hashed name. The mark icons
+// are SVGs in currentColor, for a mask.
 const IconBase = PublicBucket + "images/icons/"
 
 // markIcons are the icons that keyforge-data publishes for the deck marks,
@@ -46,7 +46,7 @@ func MarkIcon(name string) string {
 		return ""
 	}
 
-	return IconBase + "mark/" + s + ".svg"
+	return Icon("mark/" + s + ".svg")
 }
 
 // keywordIcons are the keywords that keyforge-data publishes an icon for,
@@ -74,7 +74,7 @@ func AbilityIcon(slug string) string {
 		return ""
 	}
 
-	return IconBase + "ability/" + slug + ".svg"
+	return Icon("ability/" + slug + ".svg")
 }
 
 // KeywordIcon is the icon URL of a keyword slug, such as "splash-attack",
@@ -84,7 +84,7 @@ func KeywordIcon(slug string) string {
 		return ""
 	}
 
-	return IconBase + "keyword/" + slug + ".svg"
+	return Icon("keyword/" + slug + ".svg")
 }
 
 // The CSS classes of font/card.css. A site puts them on an element to show
