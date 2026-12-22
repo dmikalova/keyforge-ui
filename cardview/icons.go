@@ -192,6 +192,12 @@ func StatIcon(stat string) Icon {
 // EnhanceIcon returns the icon of an enhance key: a bonus icon, such as
 // "capture", or the icon of a house.
 func EnhanceIcon(key, label string) Icon {
+	// The Enhance text prints a red outline for +1 power, not the power
+	// counter that bonus/power.svg shows.
+	if key == "power" {
+		return Icon{URL: iconBase + "bonus/enhance-power.svg", Label: label}
+	}
+
 	if enhanceIcons[key] {
 		return Icon{URL: iconBase + "bonus/" + key + ".svg", Label: label}
 	}
