@@ -195,7 +195,7 @@ func EnhanceIcon(key, label string) Icon {
 	// The Enhance text prints a red outline for +1 power, not the power
 	// counter that bonus/power.svg shows.
 	if key == "power" {
-		return Icon{URL: iconBase + "bonus/enhance-power.svg", Label: label}
+		return Icon{URL: iconBase + "bonus/enhance-power-2.svg", Label: label}
 	}
 
 	if enhanceIcons[key] {
