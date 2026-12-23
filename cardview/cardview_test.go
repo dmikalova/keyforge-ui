@@ -80,7 +80,7 @@ func TestViewLinksToTheGallery(t *testing.T) {
 	html := render(t, peek.Card(troll().View(cardview.Options{GalleryTitle: true})))
 
 	for _, want := range []string{
-		`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`,
+		`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll<svg class="mk-icon mk-card-ext"`,
 		`<dt>House</dt><dd class="kf-cv-values"><span class="kf-cv-list"><span class="kf-cv-item"><span class="kf-cv-value"><img class="kf-cv-icon" src="https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/house-circle/brobnar.a3d2a7e97b.webp"`,
 		`<dt>Type</dt><dd class="kf-cv-values kf-card-font">`,
 		`<span class="kf-cv-item"><span class="kf-cv-value"> Giant</span></span><span class="kf-cv-item"><span class="kf-cv-value"> Troll</span></span>`,

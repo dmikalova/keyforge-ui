@@ -33,7 +33,7 @@ func TestBasicCard(t *testing.T) {
 
 	html := render(t, peek.Card(b.Card().View(cardview.Standard())))
 	for _, want := range []string{
-		`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/Troll" target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`,
+		`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/Troll" target="_blank" rel="noopener">Troll<svg class="mk-icon mk-card-ext"`,
 		`<img src="https://img.example/troll.webp"`,
 		kfui.Icon("house-circle/staralliance.webp"),
 		kfui.Icon("type/creature.svg"),
