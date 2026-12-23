@@ -7,7 +7,7 @@ toolchain go1.27.5
 require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/a-h/templ v0.3.1118
-	github.com/dmikalova/mklv-ui v0.85.0
+	github.com/dmikalova/mklv-ui v0.87.2
 	github.com/dmikalova/project-standards v1.39.1
 	github.com/gen2brain/webp v0.6.4
 	github.com/magefile/mage v1.17.2
