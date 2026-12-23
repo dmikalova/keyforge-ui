@@ -74,7 +74,7 @@ var Apps = []App{
 		Group:       GroupLearn,
 	},
 	{
-		ID: Codex, Name: "Codex", Host: "codex.keyforge.cards", Repo: "keyforge-learn",
+		ID: Codex, Name: "Codex", Host: "codex.keyforge.cards", Repo: "keyforge-codex",
 		Description: "Search the KeyForge rules, FAQ, timing chart and commentary",
 		Group:       GroupLearn,
 	},
