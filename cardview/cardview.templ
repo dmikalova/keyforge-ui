@@ -301,7 +301,7 @@ templ refs(rs []Ref, o Options) {
 		<ul class="kf-cv-refs">
 			for _, r := range rs {
 				<li>
-					<a class="kf-cv-related-card" title={ r.Title } { o.cardLink(r.ID)... }>
+					<a class="kf-cv-related-card" { o.cardLink(r.ID)... }>
 						if r.Image != "" {
 							<img src={ r.Image } alt="" loading="lazy" width="60" height="84"/>
 						}

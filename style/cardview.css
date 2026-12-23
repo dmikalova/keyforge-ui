@@ -434,6 +434,16 @@
   }
 }
 
+/* The rulings fold: its margin is on the fold, so the heading stays in line
+   with the chevron and the count. */
+.kf-cv-related.mk-fold {
+  margin-top: 1rem;
+}
+
+.kf-cv-related.mk-fold > summary .mk-card-sub {
+  margin: 0;
+}
+
 .kf-cv-ruling-count {
   color: var(--on-surface-variant);
   font-size: 0.85rem;

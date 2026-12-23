@@ -94,9 +94,9 @@ func TestViewLinksToTheGallery(t *testing.T) {
 		`<a aria-current="true" class="kf-cv-print kf-cv-set-row active" href="https://gallery.keyforge.cards/card/troll-brobnar?p=1" rel="noopener" target="_blank"><span class="kf-cv-eye" role="img" aria-label="Shown printing"></span>`,
 		`href="https://gallery.keyforge.cards/card/troll-brobnar?p=0"`,
 		`<span class="kf-cv-set-name">Discovery #051</span>`,
-		`<section class="kf-cv-related kf-cv-packet" data-mk-peek-group><h3 class="mk-card-sub">Menagerie packet: Clocks</h3><p class="kf-cv-packet-text">Clocks appear.</p><ul class="kf-cv-refs"><li><a class="kf-cv-related-card" title="Clock" data-mk-peek="https://gallery.keyforge.cards/peek/clock-logos" data-mk-peek-touch="none" href="https://gallery.keyforge.cards/card/clock-logos"`,
+		`<section class="kf-cv-related kf-cv-packet" data-mk-peek-group><h3 class="mk-card-sub">Menagerie packet: Clocks</h3><p class="kf-cv-packet-text">Clocks appear.</p><ul class="kf-cv-refs"><li><a class="kf-cv-related-card" data-mk-peek="https://gallery.keyforge.cards/peek/clock-logos" data-mk-peek-touch="none" href="https://gallery.keyforge.cards/card/clock-logos"`,
 		`<h3 class="mk-card-sub">Evil twin</h3>`,
-		`<a class="kf-cv-related-card" title="Troll" data-mk-peek="https://gallery.keyforge.cards/peek/troll-et" data-mk-peek-touch="none" href="https://gallery.keyforge.cards/card/troll-et" rel="noopener" target="_blank"><img src="https://img.example/et.webp" alt="" loading="lazy" width="60" height="84">`,
+		`<a class="kf-cv-related-card" data-mk-peek="https://gallery.keyforge.cards/peek/troll-et" data-mk-peek-touch="none" href="https://gallery.keyforge.cards/card/troll-et" rel="noopener" target="_blank"><img src="https://img.example/et.webp" alt="" loading="lazy" width="60" height="84">`,
 	} {
 		if want = kfui.RewriteAssetURLs(want); !strings.Contains(html, want) {
 			t.Errorf("no %s in\n%s", want, html)
@@ -175,7 +175,7 @@ func TestViewWithSiteHooks(t *testing.T) {
 		`<ul>decks</ul><h2 class="mk-card-sub">Sets</h2>`,
 		`<button type="button" aria-current="true" aria-pressed="true" class="kf-cv-print kf-cv-set-row active" data-img="https://img.example/discovery.webp" data-print="1" title="Discovery #051">`,
 		`<i>set:discovery</i></li><li>all</li></ul><section>grid</section>`,
-		`<a class="kf-cv-related-card" title="Troll" data-card="troll-et" href="/?card=troll-et">`,
+		`<a class="kf-cv-related-card" data-card="troll-et" href="/?card=troll-et">`,
 	} {
 		if want = kfui.RewriteAssetURLs(want); !strings.Contains(html, want) {
 			t.Errorf("no %s in\n%s", want, html)
