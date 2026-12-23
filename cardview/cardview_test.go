@@ -364,7 +364,7 @@ func TestRulings(t *testing.T) {
 	for _, want := range []string{
 		"Rulings", ">FAQ<", "<strong>Q:</strong> Does Troll heal?",
 		">Commentary<", "<p>Troll heals after it fights.</p>",
-		`<div class="mk-card-below"><details class="kf-cv-related kf-cv-rulings"><summary>`,
+		`<div class="mk-card-below"><details class="kf-cv-related kf-cv-rulings mk-fold"><summary>`,
 		`<span class="kf-cv-ruling-count">3</span>`,
 		`<p>Troll and <a class="kf-cv-mention" ` + `data-mk-peek="https://gallery.keyforge.cards/peek/ogre-brobnar"`,
 	} {

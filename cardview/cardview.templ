@@ -233,7 +233,7 @@ templ printLink(c Card, p Print, variant bool, active bool, o Options) {
 // picture, so that a card with many rulings keeps the facts column short.
 templ rulings(c Card, o Options) {
 	if len(c.Rulings) > 0 {
-		<details class="kf-cv-related kf-cv-rulings">
+		<details class="kf-cv-related kf-cv-rulings mk-fold">
 			<summary>
 				@peek.Heading("Rulings", o.H1)
 				<span class="kf-cv-ruling-count">{ strconv.Itoa(len(c.Rulings)) }</span>

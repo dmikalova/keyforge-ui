@@ -434,36 +434,6 @@
   }
 }
 
-.kf-cv-rulings > summary {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.kf-cv-rulings > summary::-webkit-details-marker {
-  display: none;
-}
-
-.kf-cv-rulings > summary::before {
-  content: "▸";
-  color: var(--on-surface-variant);
-  transition: transform 0.15s;
-}
-
-.kf-cv-rulings[open] > summary::before {
-  transform: rotate(90deg);
-}
-
-.kf-cv-rulings > summary > * {
-  margin: 0;
-}
-
-.kf-cv-rulings[open] > summary {
-  margin-bottom: 0.5rem;
-}
-
 .kf-cv-ruling-count {
   color: var(--on-surface-variant);
   font-size: 0.85rem;
