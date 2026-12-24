@@ -145,45 +145,87 @@ func roundMask(w, h int, rad float64) *image.Alpha {
 	return m
 }
 
-// Flow draws boxes from left to right with arrows between them: the steps
-// of a tool. Each step is one or more boxes, one under the other. The step
-// at hi is in the title color.
-func Flow(steps [][]string, hi int) preview.Art {
+// Step is one box of a flow: a name and its icon. A step without an icon
+// shows its name only.
+type Step struct {
+	Text string
+	Icon image.Image
+}
+
+// Flow draws the rows of steps from the top down, with an arrow from each
+// box to each box of the next row. Each box has its icon above its name.
+// The boxes of the row hi have the title color.
+func Flow(rows [][]Step, hi int) preview.Art {
 	return func(c *preview.Canvas, box image.Rectangle) {
-		n := float64(len(steps))
-		gap := 40 * c.Scale
-		bw := (float64(box.Dx()) - gap*(n-1)) / n
-		bh := 96 * c.Scale
-		cy := float64(box.Min.Y) + float64(box.Dy())/2
+		n := float64(len(rows))
+		cols := 1.0
+		for _, r := range rows {
+			cols = math.Max(cols, float64(len(r)))
+		}
 
-		for i, step := range steps {
-			x := float64(box.Min.X) + float64(i)*(bw+gap)
-			fill, text := paper, ink
+		gap := 44 * c.Scale
+		hgap := 16 * c.Scale
+		bh := math.Min(118*c.Scale, (float64(box.Dy())-gap*(n-1))/n)
+		bw := math.Min(190*c.Scale, (float64(box.Dx())-hgap*(cols-1))/cols)
+		top := float64(box.Min.Y) + (float64(box.Dy())-(n*bh+(n-1)*gap))/2
 
-			if i == hi {
-				fill = c.Palette.Title
+		rects := make([][]image.Rectangle, len(rows))
+		for i, row := range rows {
+			w := float64(len(row))*bw + float64(len(row)-1)*hgap
+			x := float64(box.Min.X) + (float64(box.Dx())-w)/2
+			y := top + float64(i)*(bh+gap)
+
+			for j := range row {
+				x0 := x + float64(j)*(bw+hgap)
+				rects[i] = append(rects[i], image.Rect(int(x0), int(y), int(x0+bw), int(y+bh)))
 			}
+		}
 
-			total := float64(len(step))*bh + float64(len(step)-1)*bh*0.3
-			for j, s := range step {
-				y := cy - total/2 + float64(j)*bh*1.3
-				r := image.Rect(int(x), int(y), int(x+bw), int(y+bh))
-				c.Box(r, 14*c.Scale, fill, 6)
-				c.TextIn(s, r.Inset(int(10*c.Scale)), 2, preview.TextStyle{Size: 27, Ink: text})
-
-				if i+1 < len(steps) {
+		for i := 0; i+1 < len(rects); i++ {
+			for _, a := range rects[i] {
+				for _, b := range rects[i+1] {
 					c.Arrow(
-						x+bw+6*c.Scale,
-						y+bh/2,
-						x+bw+gap-6*c.Scale,
-						cy,
+						float64(a.Min.X+a.Max.X)/2,
+						float64(a.Max.Y)+6*c.Scale,
+						float64(b.Min.X+b.Max.X)/2,
+						float64(b.Min.Y)-6*c.Scale,
 						5*c.Scale,
 						arrowInk,
 					)
 				}
 			}
 		}
+
+		for i, row := range rows {
+			fill := paper
+			if i == hi {
+				fill = c.Palette.Title
+			}
+
+			for j, st := range row {
+				drawStep(c, rects[i][j], st, fill)
+			}
+		}
 	}
+}
+
+// drawStep draws one box of a flow: the icon at the top and the name under
+// it, or the name alone.
+func drawStep(c *preview.Canvas, r image.Rectangle, st Step, fill color.RGBA) {
+	c.Box(r, 14*c.Scale, fill, 6)
+
+	pad := int(10 * c.Scale)
+	text := r.Inset(pad)
+
+	if st.Icon != nil {
+		size := int(44 * c.Scale)
+		x := (r.Min.X + r.Max.X - size) / 2
+		y := r.Min.Y + pad
+		c.Image(st.Icon, image.Rect(x, y, x+size, y+size))
+		text.Min.Y = y + size + int(4*c.Scale)
+	}
+
+	c.TextIn(st.Text, text, 2, preview.TextStyle{Size: 22, Ink: ink})
 }
 
 // Chip is a clue: a short text in a colored box, such as "House ✓".

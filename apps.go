@@ -90,7 +90,7 @@ var Apps = []App{
 	},
 	{
 		ID: Amasser, Name: "Amasser", Host: "amasser.keyforge.cards", Repo: "keyforge-amasser",
-		Description: "Sync your decks from Master Vault to DoK and TCO",
+		Description: "Sync your decks from Master Vault to DoK, TCO and KF Cards",
 		Group:       GroupTools,
 	},
 	{

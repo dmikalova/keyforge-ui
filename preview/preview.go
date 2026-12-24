@@ -12,6 +12,7 @@
 package kfpreview
 
 import (
+	"bytes"
 	"context"
 	_ "embed"
 	"fmt"
@@ -22,6 +23,8 @@ import (
 
 	"github.com/dmikalova/mklv-ui/preview"
 	"github.com/dmikalova/mklv-ui/theme"
+	"github.com/srwiley/oksvg"
+	"github.com/srwiley/rasterx"
 	"golang.org/x/image/font/opentype"
 
 	kfui "github.com/dmikalova/keyforge-ui"
@@ -102,7 +105,12 @@ var Looks = map[string]Look{
 		),
 	},
 	kfui.Amasser: {
-		Draw: func([]image.Image) preview.Art { return Flow(AmasserFlow, 1) },
+		Cards: []string{
+			"images/icons/site/keyforging.webp",
+			"images/icons/site/decksofkeyforge.webp",
+			"images/icons/site/thecrucible.webp",
+		},
+		Draw: func(imgs []image.Image) preview.Art { return Flow(AmasserFlow(imgs), 1) },
 	},
 	kfui.KeyFordle: {
 		Draw: func([]image.Image) preview.Art { return CardBack(KeyFordleClues) },
@@ -144,11 +152,26 @@ var CardLabels = []Callout{
 }
 
 // AmasserFlow is the path of the decks: from Master Vault, through Amasser,
-// to Decks of KeyForge and The Crucible Online.
-var AmasserFlow = [][]string{
-	{"Master Vault"},
-	{"Amasser"},
-	{"Decks of KeyForge", "The Crucible Online"},
+// to Decks of KeyForge, The Crucible Online and KF Cards. Icons are the
+// icons of Master Vault, Decks of KeyForge and The Crucible Online.
+func AmasserFlow(icons []image.Image) [][]Step {
+	icon := func(i int) image.Image {
+		if i < len(icons) {
+			return icons[i]
+		}
+
+		return nil
+	}
+
+	return [][]Step{
+		{{Text: "Master Vault", Icon: icon(0)}},
+		{{Text: "Amasser"}},
+		{
+			{Text: "Decks of KeyForge", Icon: icon(1)},
+			{Text: "The Crucible Online", Icon: icon(2)},
+			{Text: "KF Cards", Icon: Mark()},
+		},
+	}
 }
 
 // KeyFordleClues are the clues of a guess on the KeyFordle preview.
@@ -250,6 +273,33 @@ var Roles = sync.OnceValues(func() (map[theme.Role]color.RGBA, error) {
 
 	return out, nil
 })
+
+// Mark returns the KF Cards mark of the default dark theme, or nil if it
+// does not draw.
+func Mark() image.Image {
+	t, err := darkTheme()
+	if err != nil {
+		return nil
+	}
+
+	var b bytes.Buffer
+	if err := theme.WriteFavicon(&b, kfui.Favicon(), t); err != nil {
+		return nil
+	}
+
+	icon, err := oksvg.ReadIconStream(&b, oksvg.IgnoreErrorMode)
+	if err != nil {
+		return nil
+	}
+
+	const px = 128
+
+	icon.SetTarget(0, 0, px, px)
+	img := image.NewRGBA(image.Rect(0, 0, px, px))
+	icon.Draw(rasterx.NewDasher(px, px, rasterx.NewScannerGV(px, px, img, img.Bounds())), 1)
+
+	return img
+}
 
 // darkTheme returns the default theme in dark mode.
 func darkTheme() (theme.Theme, error) {
