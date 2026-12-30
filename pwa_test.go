@@ -6,9 +6,12 @@ import (
 	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/dmikalova/mklv-ui/pwa"
+	"github.com/dmikalova/mklv-ui/theme"
 )
 
 func TestPWAManifest(t *testing.T) {
@@ -176,5 +179,149 @@ func TestPWAIconDrawsTheKey(t *testing.T) {
 	// The maskable mark is smaller, so the same point is background.
 	if mi.At(40, 40) != mi.At(0, 0) {
 		t.Error("the maskable icon has ink in its safe zone")
+	}
+}
+
+func TestPWAShortcutOrderAndIcons(t *testing.T) {
+	t.Parallel()
+
+	m, err := PWAManifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var order []string
+	for _, s := range m.Shortcuts {
+		order = append(order, s.URL)
+	}
+
+	if len(order) < 4 || order[0] != "/decks" || order[1] != "/gallery" || order[2] != "/codex" {
+		t.Errorf("shortcuts = %v, want decks, gallery, codex first", order)
+	}
+
+	landing := http.NewServeMux()
+	if err := MountPWA(landing, Landing); err != nil {
+		t.Fatal(err)
+	}
+
+	seen := map[string]bool{}
+
+	for _, s := range m.Shortcuts {
+		if len(s.Icons) != 1 || seen[s.Icons[0].Src] {
+			t.Fatalf("shortcut %s has no icon of its own: %+v", s.Name, s.Icons)
+		}
+
+		seen[s.Icons[0].Src] = true
+
+		w := httptest.NewRecorder()
+		landing.ServeHTTP(w, httptest.NewRequest(http.MethodGet, s.Icons[0].Src, nil))
+
+		if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "image/png" ||
+			!strings.Contains(w.Header().Get("Cache-Control"), "immutable") {
+			t.Errorf("%s: %d %v", s.Icons[0].Src, w.Code, w.Header())
+		}
+
+		if _, err := png.Decode(bytes.NewReader(w.Body.Bytes())); err != nil {
+			t.Errorf("%s: %v", s.Icons[0].Src, err)
+		}
+	}
+
+	for _, i := range m.Icons {
+		if !regexp.MustCompile(`^/pwa/icon-\d+(-maskable)?\.[0-9a-f]{10}\.png$`).
+			MatchString(i.Src) {
+			t.Errorf("icon %q has no content hash", i.Src)
+		}
+	}
+}
+
+func TestPWAManifestFollowsTheTheme(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	if err := MountPWA(mux, Landing); err != nil {
+		t.Fatal(err)
+	}
+
+	colorOf := func(cookies map[string]string, hint string) string {
+		r := httptest.NewRequest(http.MethodGet, "/manifest.webmanifest", nil)
+		for k, v := range cookies {
+			r.AddCookie(&http.Cookie{Name: k, Value: v})
+		}
+
+		if hint != "" {
+			r.Header.Set("Sec-CH-Prefers-Color-Scheme", hint)
+		}
+
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+
+		var m struct {
+			ThemeColor string `json:"theme_color"`
+			Background string `json:"background_color"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &m); err != nil {
+			t.Fatal(err)
+		}
+
+		if m.ThemeColor != m.Background {
+			t.Errorf("theme_color %s != background_color %s", m.ThemeColor, m.Background)
+		}
+
+		return m.ThemeColor
+	}
+
+	b, err := Themes()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	surface := func(name string, mode theme.Mode) string {
+		for _, th := range b.Themes() {
+			if th.Name == name && th.Mode == mode {
+				return th.Colors[theme.Surface]
+			}
+		}
+
+		t.Fatalf("no theme %s %s", name, mode)
+
+		return ""
+	}
+
+	def := b.Config().Default
+	var other string
+
+	for _, th := range b.Themes() {
+		if th.Name != def {
+			other = th.Name
+
+			break
+		}
+	}
+
+	light, dark := surface(def, theme.Light), surface(def, theme.Dark)
+	if light == dark {
+		t.Fatal("the light and the dark surface are the same")
+	}
+
+	if got := colorOf(nil, ""); got != dark {
+		t.Errorf("no cookie: %s, want the dark default %s", got, dark)
+	}
+
+	if got := colorOf(map[string]string{"kf-theme-mode": "light"}, ""); got != light {
+		t.Errorf("light mode: %s, want %s", got, light)
+	}
+
+	if got := colorOf(map[string]string{"kf-theme-mode": "system"}, "light"); got != light {
+		t.Errorf("system mode with the light hint: %s, want %s", got, light)
+	}
+
+	if got := colorOf(
+		map[string]string{"kf-theme": other, "kf-theme-mode": "dark"},
+		"",
+	); got != surface(
+		other,
+		theme.Dark,
+	) {
+		t.Errorf("theme %s: %s, want %s", other, got, surface(other, theme.Dark))
 	}
 }
