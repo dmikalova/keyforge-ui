@@ -129,3 +129,52 @@ func mustApp(t *testing.T, id string) App {
 
 	return a
 }
+
+// TestPWAIconDrawsTheKey checks that the key has the stroke width of the
+// favicon at the size of the icon, and that the corners are round. A thin
+// outline was once drawn here, because the rasterizer does not scale a
+// stroke width.
+func TestPWAIconDrawsTheKey(t *testing.T) {
+	t.Parallel()
+
+	b, err := pwaIconPNG(512, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	img, err := png.Decode(bytes.NewReader(b))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The shaft of the key runs along the diagonal. Its stroke is 2.74 of
+	// 32 units wide: 44 pixels. A point 8 pixels off the center line is in
+	// it, and the background is further away.
+	center := img.At(310, 310)
+	if near := img.At(310+8, 310-8); near != center {
+		t.Errorf("the stroke is thin: %v beside %v", near, center)
+	}
+
+	if bg := img.At(310+60, 310-60); bg == center {
+		t.Error("the background has the color of the stroke")
+	}
+
+	if _, _, _, a := img.At(0, 0).RGBA(); a != 0 {
+		t.Error("the corner of the icon is not transparent")
+	}
+
+	m, err := pwaIconPNG(512, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	mi, err := png.Decode(bytes.NewReader(m))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The maskable mark is smaller, so the same point is background.
+	if mi.At(40, 40) != mi.At(0, 0) {
+		t.Error("the maskable icon has ink in its safe zone")
+	}
+}
