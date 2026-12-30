@@ -110,8 +110,12 @@ func NewSite(s Site) (*layout.Site, error) {
 			static.Mount(FontPrefix, fontFS),
 			static.Mount(previewPrefix, previews),
 		),
-		Theme:          bundle,
-		Manifest:       s.Manifest,
+		Theme:    bundle,
+		Manifest: manifestURL(s),
+		Install: &layout.Install{
+			URL: landing.URL() + "/", Manifest: landing.URL() + PWAManifestPath, ID: PWAFullID(),
+			Root: s.App == Landing,
+		},
 		AppleTouchIcon: s.AppleTouchIcon,
 		AppTitle:       s.AppTitle,
 		Fonts:          s.Fonts,
@@ -151,4 +155,15 @@ func tzDomain(on bool) string {
 	}
 
 	return Domain
+}
+
+// manifestURL returns the manifest link of a site. Only the landing page
+// has one: a manifest belongs to its origin, so the other sites join the app
+// with the association file (MountPWA) and the Install app item.
+func manifestURL(s Site) string {
+	if s.App == Landing {
+		return PWAManifestPath
+	}
+
+	return ""
 }
