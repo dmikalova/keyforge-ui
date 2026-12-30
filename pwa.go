@@ -7,7 +7,9 @@ import (
 	"image/color"
 	"image/png"
 	"io"
+	"math"
 	"net/http"
+	"regexp"
 	"strconv"
 	"sync"
 
@@ -227,13 +229,20 @@ func drawIcon(size int, maskable bool) ([]byte, error) {
 		return nil, err
 	}
 
-	icon, err := oksvg.ReadIconStream(bytes.NewReader(svg), oksvg.IgnoreErrorMode)
+	img := image.NewRGBA(image.Rect(0, 0, size, size))
+	box := float64(size)
+
+	// The mark covers the whole icon, or the middle of a maskable one.
+	pad := 0.0
+	if maskable {
+		pad = box * (maskInset + 0.05)
+	}
+
+	icon, err := oksvg.ReadIconStream(
+		bytes.NewReader(scaleLengths(svg, (box-2*pad)/faviconViewBox)), oksvg.IgnoreErrorMode)
 	if err != nil {
 		return nil, fmt.Errorf("kfui: favicon: %w", err)
 	}
-
-	img := image.NewRGBA(image.Rect(0, 0, size, size))
-	box := float64(size)
 
 	if maskable {
 		bg, err := parseHex(dark.Colors[theme.PrimaryContainer])
@@ -245,13 +254,15 @@ func drawIcon(size int, maskable bool) ([]byte, error) {
 			img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3] = bg.R, bg.G, bg.B, 0xff
 		}
 
-		pad := box * (maskInset + 0.05)
-		icon.SetTarget(pad, pad, box-2*pad, box-2*pad)
-	} else {
-		icon.SetTarget(0, 0, box, box)
 	}
 
+	icon.SetTarget(pad, pad, box-2*pad, box-2*pad)
+
 	icon.Draw(rasterx.NewDasher(size, size, rasterx.NewScannerGV(size, size, img, img.Bounds())), 1)
+
+	if !maskable {
+		roundCorners(img, faviconRadius/faviconViewBox*box)
+	}
 
 	var out bytes.Buffer
 	if err := png.Encode(&out, img); err != nil {
@@ -275,4 +286,76 @@ func parseHex(s string) (color.RGBA, error) {
 	}
 
 	return color.RGBA{R: uint8(v >> 16), G: uint8(v >> 8), B: uint8(v), A: 0xff}, nil
+}
+
+// faviconViewBox is the side of the view box of the favicon template.
+const faviconViewBox = 32
+
+// lengthAttr matches the stroke width and the corner radius of the favicon.
+var lengthAttr = regexp.MustCompile(`\b(stroke-width|rx|ry)="([0-9.]+)"`)
+
+// scaleLengths multiplies the stroke widths and the corner radii of svg by k.
+// oksvg scales the path coordinates to the target size but not these two, so
+// at 512 pixels the key would be a thin outline with square corners.
+func scaleLengths(svg []byte, k float64) []byte {
+	return lengthAttr.ReplaceAllFunc(svg, func(m []byte) []byte {
+		p := lengthAttr.FindSubmatch(m)
+
+		v, err := strconv.ParseFloat(string(p[2]), 64)
+		if err != nil {
+			return m
+		}
+
+		return []byte(fmt.Sprintf(`%s="%.3f"`, p[1], v*k))
+	})
+}
+
+// faviconRadius is the corner radius of the favicon tile, in view box units.
+const faviconRadius = 7.0
+
+// roundCorners makes the corners of img transparent outside a circle of
+// radius r, with a soft edge. oksvg does not draw the rx of a rect.
+func roundCorners(img *image.RGBA, r float64) {
+	b := img.Bounds()
+	w, h := float64(b.Dx()), float64(b.Dy())
+
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			px, py := float64(x)+0.5, float64(y)+0.5
+
+			// The distance to the corner circle, in the four corners only.
+			cx, cy := px, py
+			corner := 0
+
+			switch {
+			case px < r:
+				cx, corner = r, corner+1
+			case px > w-r:
+				cx, corner = w-r, corner+1
+			}
+
+			switch {
+			case py < r:
+				cy, corner = r, corner+1
+			case py > h-r:
+				cy, corner = h-r, corner+1
+			}
+
+			// Only a pixel in a corner square has both a cx and a cy moved.
+			if corner < 2 {
+				continue
+			}
+
+			cover := math.Min(1, math.Max(0, r-math.Hypot(px-cx, py-cy)+0.5))
+			if cover >= 1 {
+				continue
+			}
+
+			c := img.RGBAAt(x, y)
+			img.SetRGBA(x, y, color.RGBA{
+				R: uint8(float64(c.R) * cover), G: uint8(float64(c.G) * cover),
+				B: uint8(float64(c.B) * cover), A: uint8(float64(c.A) * cover),
+			})
+		}
+	}
 }
