@@ -395,6 +395,38 @@ func TestRulings(t *testing.T) {
 	}
 }
 
+// TestRulingCodexLink checks that the type line of a ruling has the Codex
+// link on its right only when the ruling has a Codex URL.
+func TestRulingCodexLink(t *testing.T) {
+	t.Parallel()
+
+	c := troll()
+	c.Rulings = []cardview.Ruling{
+		{
+			Kind:     "faq",
+			Question: "Q?",
+			Answer:   "A.",
+			CodexURL: "https://codex.keyforge.cards/#troll",
+		},
+		{Kind: "commentary", Answer: "No link."},
+	}
+
+	html := render(t, peek.Card(c.View(cardview.Options{})))
+	flat := strings.Join(strings.Fields(html), " ")
+
+	want := `<div class="kf-cv-ruling-head"><span class="kf-cv-ruling-kind">FAQ</span> ` +
+		`<a class="mk-icon-btn mk-small kf-cv-ruling-codex" ` +
+		`href="https://codex.keyforge.cards/#troll" rel="noopener" ` +
+		`title="Open this ruling in the Codex" aria-label="Open this ruling in the Codex"><svg`
+	if !strings.Contains(flat, want) {
+		t.Errorf("the view has no %q", want)
+	}
+
+	if n := strings.Count(html, "kf-cv-ruling-codex"); n != 1 {
+		t.Errorf("the view has %d Codex links, want 1", n)
+	}
+}
+
 // TestSetRowEndsAtTheNumber checks that a set row of one printing shows no
 // house icon after the number, also for a printing in another house.
 func TestSetRowEndsAtTheNumber(t *testing.T) {

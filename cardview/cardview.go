@@ -79,6 +79,9 @@ type Ruling struct {
 	// Mentions are the cards that the text names, as the rulings feed has
 	// them. Their names link to the cards.
 	Mentions []Mention
+	// CodexURL is the address of the ruling in the Codex. If set, the type
+	// line of the ruling has an icon link to it, on the right.
+	CodexURL string
 }
 
 // QuestionParts is the question with the names of the cards as links. self
