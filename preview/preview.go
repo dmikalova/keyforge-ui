@@ -113,10 +113,7 @@ var Looks = map[string]Look{
 		Draw: func(imgs []image.Image) preview.Art { return Flow(AmasserFlow(imgs), 1) },
 	},
 	kfui.DiscordBot: {
-		Cards: cards(
-			"callofthearchons/232", "ageofascension/108", "worldscollide/050",
-			"callofthearchons/037", "callofthearchons/345",
-		),
+		Cards: cards("callofthearchons/232", "worldscollide/050", "callofthearchons/345"),
 	},
 	kfui.KeyFordle: {
 		Draw: func([]image.Image) preview.Art { return CardBack(KeyFordleClues) },

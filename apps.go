@@ -26,6 +26,8 @@ type App struct {
 	// Path is the path of the app on Host, such as "/discord-bot", for an
 	// app that is a page of another site and not a site of its own. It is
 	// empty for a site.
+	// A loop that builds routes, origins or site lists from Apps must skip
+	// apps where !IsSite().
 	Path string
 	// Repo is the name of the source repository, such as
 	// "keyforge-gallery".
@@ -71,6 +73,9 @@ var Services = []App{
 }
 
 // Apps are the sites, in landing page order.
+//
+// A loop that builds routes, origins or site lists from Apps must skip apps
+// where !IsSite().
 var Apps = []App{
 	{
 		ID: Landing, Name: LogoText, Host: "keyforge.cards", Repo: "keyforge.cards",
