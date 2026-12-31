@@ -112,6 +112,12 @@ var Looks = map[string]Look{
 		},
 		Draw: func(imgs []image.Image) preview.Art { return Flow(AmasserFlow(imgs), 1) },
 	},
+	kfui.DiscordBot: {
+		Cards: cards(
+			"callofthearchons/232", "ageofascension/108", "worldscollide/050",
+			"callofthearchons/037", "callofthearchons/345",
+		),
+	},
 	kfui.KeyFordle: {
 		Draw: func([]image.Image) preview.Art { return CardBack(KeyFordleClues) },
 	},
@@ -346,7 +352,7 @@ func Spec(ctx context.Context, app kfui.App, l Look, get Images) (preview.Spec, 
 	s := preview.Spec{
 		Title:    or(l.Title, app.PreviewTitle()),
 		Subtitle: or(l.Subtitle, app.Description),
-		Footer:   app.Host,
+		Footer:   app.Host + app.Path,
 		Tiles:    tiles(l.Tiles, pal),
 		Palette:  pal,
 		Fonts:    fonts,

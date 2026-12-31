@@ -67,6 +67,10 @@ func NewSite(s Site) (*layout.Site, error) {
 		return nil, fmt.Errorf("kfui: no app %q", s.App)
 	}
 
+	if !app.IsSite() {
+		return nil, fmt.Errorf("kfui: app %q is a page of %s, not a site", s.App, app.Host)
+	}
+
 	bundle, err := Themes()
 	if err != nil {
 		return nil, err

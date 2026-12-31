@@ -45,7 +45,7 @@ func TestPWAManifest(t *testing.T) {
 			t.Errorf("shortcut %s = %q", a.Name, shortcuts[a.Name])
 		}
 
-		if !origins[a.Origin()] {
+		if a.IsSite() && !origins[a.Origin()] {
 			t.Errorf("scope_extensions lacks %s", a.Origin())
 		}
 	}

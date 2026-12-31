@@ -23,6 +23,10 @@ type App struct {
 	Name string
 	// Host is the host of the site, such as "gallery.keyforge.cards".
 	Host string
+	// Path is the path of the app on Host, such as "/discord-bot", for an
+	// app that is a page of another site and not a site of its own. It is
+	// empty for a site.
+	Path string
 	// Repo is the name of the source repository, such as
 	// "keyforge-gallery".
 	Repo string
@@ -43,6 +47,10 @@ const (
 	KeyFordle = "keyfordle"
 	Chains    = "chains"
 	Bingo     = "bingo"
+
+	// DiscordBot is the page of the KeyForge Discord bot on the landing
+	// site. It is not a site: it has a Path and no host of its own.
+	DiscordBot = "discord-bot"
 )
 
 // Login is the ID of the sign-in service. It is in Services, not in Apps:
@@ -94,6 +102,12 @@ var Apps = []App{
 		Group:       GroupTools,
 	},
 	{
+		ID: DiscordBot, Name: "Discord Bot", Host: "keyforge.cards", Path: "/discord-bot",
+		Repo:        "discord-bots",
+		Description: "Look up KeyForge cards and decks in your Discord server",
+		Group:       GroupTools,
+	},
+	{
 		ID: KeyFordle, Name: "KeyFordle", Host: "keyfordle.keyforge.cards", Repo: "keyforge-wordle",
 		Description: "Guess the KeyForge card of the day",
 		Group:       GroupMiniGames,
@@ -110,10 +124,17 @@ var Apps = []App{
 	},
 }
 
-// URL returns the home page of the app.
-func (a App) URL() string { return "https://" + a.Host }
+// URL returns the home page of the app: the origin and the Path.
+func (a App) URL() string { return "https://" + a.Host + a.Path }
 
-// Origin returns the scheme and host of the app, without a slash.
+// IsSite reports whether the app is a site of its own, on its own host. An
+// app with a Path is a page of another site: it has no host to match, no
+// manifest scope, no CORS entry and no NewSite.
+func (a App) IsSite() bool { return a.Path == "" }
+
+// Origin returns the scheme and host of the app, without a slash and
+// without the Path. For an app with a Path it is the origin of the site
+// that serves it.
 func (a App) Origin() string { return "https://" + a.Host }
 
 // SourceURL returns the source repository of the app.

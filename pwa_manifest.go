@@ -41,14 +41,15 @@ var pwaShortcutFirst = []string{Decks, Gallery, Codex}
 
 // pwaGlyphs is the picture in the icon of the shortcut of each app.
 var pwaGlyphs = map[string]func(...icons.Option) templ.Component{
-	Learn:     icons.Help,
-	Codex:     icons.Document,
-	Decks:     icons.Archive,
-	Gallery:   icons.Search,
-	Amasser:   icons.Download,
-	KeyFordle: icons.Today,
-	Chains:    icons.Link,
-	Bingo:     icons.Check,
+	Learn:      icons.Help,
+	Codex:      icons.Document,
+	Decks:      icons.Archive,
+	Gallery:    icons.Search,
+	Amasser:    icons.Download,
+	KeyFordle:  icons.Today,
+	Chains:     icons.Link,
+	Bingo:      icons.Check,
+	DiscordBot: icons.Feedback,
 }
 
 // PWAFullID returns the full manifest id of the app.
@@ -226,7 +227,7 @@ func PWAManifest() (pwa.Manifest, error) {
 	}
 
 	for _, a := range Apps {
-		if a.ID != Landing {
+		if a.ID != Landing && a.IsSite() {
 			m.Extend(a.Origin())
 		}
 	}
@@ -308,8 +309,13 @@ func pwaSurface(r *http.Request) string {
 // page should send Accept-CH: Sec-CH-Prefers-Color-Scheme (PWAClientHint),
 // so the manifest can follow the color scheme of a reader in the mode System.
 func MountPWA(mux *http.ServeMux, appID string) error {
-	if _, ok := AppByID(appID); !ok {
+	app, ok := AppByID(appID)
+	if !ok {
 		return fmt.Errorf("kfui: no app %q", appID)
+	}
+
+	if !app.IsSite() {
+		return fmt.Errorf("kfui: app %q is a page of %s, not a site", appID, app.Host)
 	}
 
 	if appID != Landing {

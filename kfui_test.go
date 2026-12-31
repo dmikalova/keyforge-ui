@@ -2,6 +2,7 @@ package kfui_test
 
 import (
 	"context"
+	"net/http"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -90,7 +91,7 @@ func TestApps(t *testing.T) {
 	names := map[string]string{
 		kfui.Landing: "KF Cards", kfui.Learn: "Learn", kfui.Codex: "Codex", kfui.Decks: "Decks",
 		kfui.Gallery: "Gallery", kfui.Amasser: "Amasser", kfui.KeyFordle: "KeyFordle",
-		kfui.Chains: "Chains", kfui.Bingo: "Bingo",
+		kfui.Chains: "Chains", kfui.Bingo: "Bingo", kfui.DiscordBot: "Discord Bot",
 	}
 
 	seen := map[string]bool{}
@@ -120,7 +121,7 @@ func TestApps(t *testing.T) {
 	}
 
 	tools := kfui.InGroup(kfui.GroupTools)
-	if len(tools) != 3 || tools[0].ID != kfui.Decks || tools[1].ID != kfui.Gallery {
+	if len(tools) != 4 || tools[0].ID != kfui.Decks || tools[1].ID != kfui.Gallery {
 		t.Errorf("tools %+v", tools)
 	}
 
@@ -269,5 +270,54 @@ func TestServices(t *testing.T) {
 	if err != nil || cards.Account == nil || cards.Account.Me != kfui.LoginURL+"/api/me" ||
 		cards.Account.Views != kfui.LoginURL+"/api/view" {
 		t.Fatalf("gallery: %v, account %+v", err, cards.Account)
+	}
+}
+
+func TestAppPath(t *testing.T) {
+	t.Parallel()
+
+	bot, ok := kfui.AppByID(kfui.DiscordBot)
+	if !ok {
+		t.Fatal("no discord-bot app")
+	}
+
+	if bot.URL() != "https://keyforge.cards/discord-bot" ||
+		bot.Origin() != "https://keyforge.cards" {
+		t.Errorf("bot URL %q, origin %q", bot.URL(), bot.Origin())
+	}
+
+	if bot.IsSite() || bot.Group != kfui.GroupTools || bot.Repo != "discord-bots" {
+		t.Errorf("bot %+v", bot)
+	}
+
+	a := kfui.App{Host: "x.example", Path: "/p"}
+	if a.URL() != "https://x.example/p" || a.Origin() != "https://x.example" {
+		t.Errorf("URL %q, origin %q", a.URL(), a.Origin())
+	}
+
+	if (kfui.App{Host: "x.example"}).URL() != "https://x.example" {
+		t.Error("URL of a site has a path")
+	}
+
+	// Only the landing page may share its host with an app: the bot is a
+	// page of it, and every other app has a host of its own.
+	hosts := map[string]string{}
+
+	for _, a := range kfui.Apps {
+		if a.IsSite() {
+			if prev, dup := hosts[a.Host]; dup {
+				t.Errorf("%s and %s share the host %s", prev, a.ID, a.Host)
+			}
+
+			hosts[a.Host] = a.ID
+		}
+	}
+
+	if _, err := kfui.NewSite(kfui.Site{App: kfui.DiscordBot}); err == nil {
+		t.Error("NewSite accepts the bot as a site")
+	}
+
+	if err := kfui.MountPWA(http.NewServeMux(), kfui.DiscordBot); err == nil {
+		t.Error("MountPWA accepts the bot as a site")
 	}
 }
