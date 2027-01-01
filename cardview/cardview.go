@@ -25,6 +25,9 @@ type Card struct {
 	// ID is the gallery card ID, such as "troll-brobnar".
 	ID    string
 	Title string
+	// CodexTitle is the English name of the card, for the link to the Codex, which
+	// has English names only. Empty means Title.
+	CodexTitle string
 	// Image is the URL of the image of the view. Empty shows the image of
 	// the shown printing.
 	Image string
@@ -483,10 +486,23 @@ func orNop(c templ.Component) templ.Component {
 	return c
 }
 
-// CodexURL is the address of the record of a card in the Codex: each record
-// of the Codex has the slug of its title as its anchor, and the rulings of a
-// card are in the record with the name of the card.
-func CodexURL(title string) string {
+// codexKinds is the order of the kinds of ruling in the Codex: a card has one
+// record for each kind, and the records of the same name get the anchors
+// "name", "name-2" and "name-3" in this order.
+var codexKinds = []string{"faq", "ruling", "commentary"}
+
+// CodexURL is the address of the record of a kind of ruling of a card in the
+// Codex. The anchor of a record is the slug of its title, the name of the
+// card, and a number after the first record of that name: the cards' records
+// follow the order of codexKinds, for the kinds that the card has. A ruling
+// that the Codex files under a rule heading has another record: the link then
+// opens the Codex at a record of the card or at the top.
+func (c Card) CodexURL(kind string) string {
+	title := c.CodexTitle
+	if title == "" {
+		title = c.Title
+	}
+
 	var b strings.Builder
 
 	for _, r := range strings.ToLower(title) {
@@ -496,6 +512,24 @@ func CodexURL(title string) string {
 		case r == '-' || r == '_' || unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r):
 			b.WriteRune(r)
 		}
+	}
+
+	n := 0
+
+	for _, k := range codexKinds {
+		if !slices.ContainsFunc(c.Rulings, func(r Ruling) bool { return r.Kind == k }) {
+			continue
+		}
+
+		n++
+
+		if k == kind {
+			break
+		}
+	}
+
+	if n > 1 {
+		b.WriteString("-" + strconv.Itoa(n))
 	}
 
 	return "https://codex.keyforge.cards/#" + b.String()

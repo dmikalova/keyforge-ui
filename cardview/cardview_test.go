@@ -505,13 +505,28 @@ func TestViewShowsTheCounters(t *testing.T) {
 func TestCodexURL(t *testing.T) {
 	t.Parallel()
 
-	for title, want := range map[string]string{
-		"Center of the Battleline": "https://codex.keyforge.cards/#center-of-the-battleline",
-		"Bumpsy":                   "https://codex.keyforge.cards/#bumpsy",
-		"Ghosthawk's Call":         "https://codex.keyforge.cards/#ghosthawks-call",
+	c := cardview.Card{
+		Title: "Center of the Battleline", CodexTitle: "Center of the Battleline",
+		Rulings: []cardview.Ruling{{Kind: "commentary"}, {Kind: "faq"}},
+	}
+
+	for kind, want := range map[string]string{
+		"faq":        "https://codex.keyforge.cards/#center-of-the-battleline",
+		"commentary": "https://codex.keyforge.cards/#center-of-the-battleline-2",
 	} {
-		if got := cardview.CodexURL(title); got != want {
-			t.Errorf("CodexURL(%q) = %q, want %q", title, got, want)
+		if got := c.CodexURL(kind); got != want {
+			t.Errorf("CodexURL(%q) = %q, want %q", kind, got, want)
 		}
+	}
+
+	d := cardview.Card{
+		Title:      "Bumpsy auf Deutsch",
+		CodexTitle: "Ghosthawk's Call",
+		Rulings:    []cardview.Ruling{{Kind: "ruling"}},
+	}
+	if got, want := d.CodexURL(
+		"ruling",
+	), "https://codex.keyforge.cards/#ghosthawks-call"; got != want {
+		t.Errorf("English name: %q, want %q", got, want)
 	}
 }
