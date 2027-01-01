@@ -138,7 +138,6 @@ func TestNewSite(t *testing.T) {
 		App:      kfui.Gallery,
 		Static:   fstest.MapFS{"css/app.css": {Data: []byte("body{}")}},
 		Title:    "KeyForge card gallery",
-		Credits:  []layout.Credit{kfui.CreditMasterVault},
 		Feedback: true,
 		Styles:   []string{"css/app.css"},
 	})

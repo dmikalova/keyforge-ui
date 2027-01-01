@@ -29,8 +29,6 @@ type Site struct {
 	// The privacy policy of keyforge.cards lists the cookies and the data of
 	// every site, and the About dialog links to it.
 	Intro templ.Component
-	// Credits are the credits of the site, such as CreditMasterVault.
-	Credits []layout.Credit
 	// TZ tells that the site sets the tz cookie. The pages then load the tz
 	// script of mklv-ui, with the cookie on Domain for every site.
 	TZ bool
@@ -141,12 +139,12 @@ func NewSite(s Site) (*layout.Site, error) {
 		FeedbackHelp:   FeedbackHelp,
 		About: layout.About{
 			Intro:      s.Intro,
-			Credits:    s.Credits,
 			Disclaimer: Disclaimer,
 			Source:     layout.Link{URL: app.SourceURL(), Label: "Source code"},
 			Links: []layout.Link{
 				{URL: PrivacyURL, Label: "Privacy policy", Icon: icons.Shield},
 				{URL: TermsURL, Label: "Terms of use", Icon: icons.Document},
+				{URL: CreditsURL, Label: "Credits", Icon: icons.Info},
 			},
 		},
 		Help:      s.Help,

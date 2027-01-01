@@ -1,6 +1,6 @@
 # keyforge-ui
 
-The KeyForge layer on [mklv-ui](https://github.com/dmikalova/mklv-ui). The
+Part of [keyforge.cards](https://github.com/dmikalova/keyforge.cards). The KeyForge layer on [mklv-ui](https://github.com/dmikalova/mklv-ui). The
 keyforge.cards sites use it. It holds only configuration and text:
 
 - The house themes: the default theme and one theme for each house, in
@@ -16,7 +16,8 @@ keyforge.cards sites use it. It holds only configuration and text:
   of the cards and their licenses.
 - The app registry: the name, host, repository, description and group of
   each site.
-- The standard texts: the Ghost Galaxy disclaimer, the credits, the
+- The standard texts: the Ghost Galaxy disclaimer, the link to the
+  credits page, the
   cookies and the privacy statements.
 - The cookie and domain settings.
 - The dev commands that sample the house colors from the card images.
@@ -55,7 +56,6 @@ site, err := kfui.NewSite(kfui.Site{
     Static:   staticFS,
     Title:    "KeyForge card gallery",
     Intro:    aboutIntro(),
-    Credits:  []layout.Credit{kfui.CreditMasterVault, kfui.CreditDatastar},
     Storage:  []layout.Entry{{Name: "kfsearch.size", Purpose: "the card size"}},
     Feedback: true,
     Styles:   []string{"css/app.css"},
@@ -88,7 +88,6 @@ site, err := kfui.NewSite(kfui.Site{
 | `CardFontsCSS`     | The style sheet of the card fonts                       |
 | `CardViewCSS`      | The style sheet of the card view of `cardview`          |
 | `Disclaimer`       | The notice of the rights of Ghost Galaxy                |
-| `Credit*`          | The standard credits                                    |
 | `Cookie*`          | The cookies of the privacy section                      |
 | `App.OG`           | The link preview of an app: versioned URL, size and alt |
 | `App.PreviewFile`  | The static name of the link preview, for `/og.webp`     |

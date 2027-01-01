@@ -20,25 +20,6 @@ const Disclaimer = "Unofficial fan site. KeyForge and its logos, key tokens, hou
 	"symbols, card text and card images are the property of Ghost Galaxy. " +
 	"Ghost Galaxy does not endorse this site."
 
-// The standard credits. A site adds the credits of its own data.
-var (
-	// CreditMasterVault names the source of the card data and images.
-	CreditMasterVault = layout.Credit{
-		Text: "Card data and images: Master Vault, by Ghost Galaxy",
-		URL:  "https://www.keyforgegame.com",
-	}
-	// CreditEmoji names the emoji font.
-	CreditEmoji = layout.Credit{
-		Text: "Emoji: Noto Color Emoji, by Google (SIL Open Font License)",
-		URL:  "https://github.com/googlefonts/noto-emoji",
-	}
-	// CreditDatastar names the Datastar library.
-	CreditDatastar = layout.Credit{
-		Text: "Datastar, by Star Federation (MIT License)",
-		URL:  "https://github.com/starfederation/datastar",
-	}
-)
-
 // SignedInCookie is the hint cookie of login (layout.Account.Hint): "1"
 // while a sign-in lives, on the whole domain.
 const SignedInCookie = "kf_signed_in"
@@ -116,6 +97,9 @@ const (
 	PrivacyURL = "https://" + Domain + "/privacy"
 	// TermsURL is the terms of use of all the keyforge.cards sites.
 	TermsURL = "https://" + Domain + "/terms"
+	// CreditsURL is the credits of all the keyforge.cards sites. No site has
+	// credits of its own: the About dialog links to this page.
+	CreditsURL = "https://" + Domain + "/credits"
 )
 
 // BucketOrigin is the origin of PublicBucket. Each page preconnects to it,
