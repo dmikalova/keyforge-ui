@@ -238,7 +238,7 @@ func TestNewSiteLanguages(t *testing.T) {
 	html := b.String()
 	for _, want := range []string{
 		`<html lang="de"`,
-		`data-mk-cookie="kf-lang" data-mk-param="lang" data-mk-default="en" data-mk-domain="keyforge.cards"`,
+		`data-mk-cookie="kf-lang" data-mk-default="en" data-mk-domain="keyforge.cards" data-mk-param="lang"`,
 		`Deutsch</`,
 	} {
 		if !strings.Contains(html, want) {
