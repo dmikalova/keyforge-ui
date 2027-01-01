@@ -396,7 +396,7 @@ func TestRulings(t *testing.T) {
 }
 
 // TestRulingCodexLink checks that the type line of a ruling has the Codex
-// link on its right only when the ruling has a Codex URL.
+// link on its right with the anchor of the card.
 func TestRulingCodexLink(t *testing.T) {
 	t.Parallel()
 
@@ -406,9 +406,8 @@ func TestRulingCodexLink(t *testing.T) {
 			Kind:     "faq",
 			Question: "Q?",
 			Answer:   "A.",
-			CodexURL: "https://codex.keyforge.cards/#troll",
 		},
-		{Kind: "commentary", Answer: "No link."},
+		{Kind: "commentary", Answer: "Also a link."},
 	}
 
 	html := render(t, peek.Card(c.View(cardview.Options{})))
@@ -417,13 +416,13 @@ func TestRulingCodexLink(t *testing.T) {
 	want := `<div class="kf-cv-ruling-head"><span class="kf-cv-ruling-kind">FAQ</span> ` +
 		`<a class="mk-icon-btn mk-small kf-cv-ruling-codex" ` +
 		`href="https://codex.keyforge.cards/#troll" rel="noopener" ` +
-		`title="Open this ruling in the Codex" aria-label="Open this ruling in the Codex"><svg`
+		`title="Open in the Codex" aria-label="Open in the Codex"><svg`
 	if !strings.Contains(flat, want) {
 		t.Errorf("the view has no %q", want)
 	}
 
-	if n := strings.Count(html, "kf-cv-ruling-codex"); n != 1 {
-		t.Errorf("the view has %d Codex links, want 1", n)
+	if n := strings.Count(html, "kf-cv-ruling-codex"); n != 2 {
+		t.Errorf("the view has %d Codex links, want 2", n)
 	}
 }
 
@@ -499,5 +498,20 @@ func TestViewShowsTheCounters(t *testing.T) {
 	html = render(t, peek.Card(c.View(cardview.Options{})))
 	if !strings.Contains(html, "<dt>Counters</dt>") {
 		t.Errorf("two counters must have the label Counters:\n%s", html)
+	}
+}
+
+// TestCodexURL checks the anchor of a card in the Codex.
+func TestCodexURL(t *testing.T) {
+	t.Parallel()
+
+	for title, want := range map[string]string{
+		"Center of the Battleline": "https://codex.keyforge.cards/#center-of-the-battleline",
+		"Bumpsy":                   "https://codex.keyforge.cards/#bumpsy",
+		"Ghosthawk's Call":         "https://codex.keyforge.cards/#ghosthawks-call",
+	} {
+		if got := cardview.CodexURL(title); got != want {
+			t.Errorf("CodexURL(%q) = %q, want %q", title, got, want)
+		}
 	}
 }

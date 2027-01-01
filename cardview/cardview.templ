@@ -244,8 +244,8 @@ templ rulings(c Card, o Options) {
 					<li class={ "kf-cv-ruling", "kf-cv-ruling-" + r.Kind }>
 						<div class="kf-cv-ruling-head">
 							<span class="kf-cv-ruling-kind">{ r.KindLabel() }</span>
-							if r.CodexURL != "" {
-								<a class="mk-icon-btn mk-small kf-cv-ruling-codex" href={ templ.SafeURL(r.CodexURL) } rel="noopener" title="Open this ruling in the Codex" aria-label="Open this ruling in the Codex">
+							if c.Title != "" {
+								<a class="mk-icon-btn mk-small kf-cv-ruling-codex" href={ templ.SafeURL(CodexURL(c.Title)) } rel="noopener" title="Open in the Codex" aria-label="Open in the Codex">
 									@icons.External(icons.Size(16))
 								</a>
 							}

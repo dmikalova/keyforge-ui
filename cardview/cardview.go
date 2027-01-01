@@ -11,6 +11,8 @@ package cardview
 import (
 	"slices"
 	"strconv"
+	"strings"
+	"unicode"
 
 	"github.com/a-h/templ"
 	"github.com/dmikalova/mklv-ui/peek"
@@ -79,9 +81,6 @@ type Ruling struct {
 	// Mentions are the cards that the text names, as the rulings feed has
 	// them. Their names link to the cards.
 	Mentions []Mention
-	// CodexURL is the address of the ruling in the Codex. If set, the type
-	// line of the ruling has an icon link to it, on the right.
-	CodexURL string
 }
 
 // QuestionParts is the question with the names of the cards as links. self
@@ -482,4 +481,22 @@ func orNop(c templ.Component) templ.Component {
 	}
 
 	return c
+}
+
+// CodexURL is the address of the record of a card in the Codex: each record
+// of the Codex has the slug of its title as its anchor, and the rulings of a
+// card are in the record with the name of the card.
+func CodexURL(title string) string {
+	var b strings.Builder
+
+	for _, r := range strings.ToLower(title) {
+		switch {
+		case r == ' ':
+			b.WriteByte('-')
+		case r == '-' || r == '_' || unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r):
+			b.WriteRune(r)
+		}
+	}
+
+	return "https://codex.keyforge.cards/#" + b.String()
 }
