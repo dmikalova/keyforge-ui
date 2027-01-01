@@ -193,6 +193,31 @@ func TestNewSite(t *testing.T) {
 	}
 }
 
+func TestNewSiteGate(t *testing.T) {
+	t.Parallel()
+
+	for _, on := range []bool{false, true} {
+		site, err := kfui.NewSite(kfui.Site{App: kfui.Gallery, Static: fstest.MapFS{}, Gate: on})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		var b strings.Builder
+		if err := layout.Shell(site, layout.Page{}).Render(context.Background(), &b); err != nil {
+			t.Fatal(err)
+		}
+
+		html := b.String()
+		if got := strings.Contains(html, `<script src="/static/mklv-ui/js/gate.js?v=`); got != on {
+			t.Errorf("Gate %t: the page loads gate.js: %t", on, got)
+		}
+
+		if got := strings.Contains(html, `data-domain="keyforge.cards" defer>`); got != on {
+			t.Errorf("Gate %t: the script has the domain: %t", on, got)
+		}
+	}
+}
+
 func TestNewSiteTZ(t *testing.T) {
 	t.Parallel()
 

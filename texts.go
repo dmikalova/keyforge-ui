@@ -1,6 +1,9 @@
 package kfui
 
-import "github.com/dmikalova/mklv-ui/layout"
+import (
+	"github.com/dmikalova/mklv-ui/gate"
+	"github.com/dmikalova/mklv-ui/layout"
+)
 
 // PublicBucket is the public bucket of the shared KeyForge files: the card
 // images, the icons, the art and the fonts.
@@ -72,6 +75,13 @@ var (
 	CookieTZ = layout.Entry{
 		Name:     "tz",
 		Purpose:  "your time zone, to find your local day",
+		Lifetime: "1 year",
+	}
+	// CookieGate marks a browser that runs scripts, for a site behind the
+	// gate of mklv-ui. It holds no ID.
+	CookieGate = layout.Entry{
+		Name:     gate.Cookie,
+		Purpose:  "a mark that your browser runs scripts, with no ID, so the site can stop crawlers",
 		Lifetime: "1 year",
 	}
 )

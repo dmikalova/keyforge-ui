@@ -34,6 +34,10 @@ type Site struct {
 	// TZ tells that the site sets the tz cookie. The pages then load the tz
 	// script of mklv-ui, with the cookie on Domain for every site.
 	TZ bool
+	// Gate tells that the site is behind the gate of mklv-ui. The pages
+	// then load the gate cookie script, with the cookie on Domain for every
+	// site. Give Domain to the gate.Config of the site too.
+	Gate bool
 
 	// Feedback shows the feedback form. Turn it on only if the site serves
 	// the feedback handler.
@@ -130,6 +134,8 @@ func NewSite(s Site) (*layout.Site, error) {
 		Datastar:       s.Datastar,
 		TZ:             s.TZ,
 		TZDomain:       tzDomain(s.TZ),
+		Gate:           s.Gate,
+		GateDomain:     tzDomain(s.Gate),
 		Feedback:       s.Feedback,
 		Account:        account,
 		FeedbackHelp:   FeedbackHelp,
@@ -151,8 +157,8 @@ func NewSite(s Site) (*layout.Site, error) {
 	}, nil
 }
 
-// tzDomain returns the domain of the tz cookie of a site with the cookie,
-// or "".
+// tzDomain returns the domain of a shared cookie, such as the tz cookie, of
+// a site with the cookie, or "".
 func tzDomain(on bool) string {
 	if !on {
 		return ""

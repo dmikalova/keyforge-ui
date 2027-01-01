@@ -67,6 +67,9 @@ site, err := kfui.NewSite(kfui.Site{
 - `site.Files` serves the static files of the site, the mklv-ui assets and
   the themes. Route `GET /static/` to `site.Files.Handler()`.
 - Render each page in `layout.Shell(site, page)`.
+- Set `Gate` on a site behind the `gate` package of mklv-ui. Each page then
+  loads the gate cookie script, with the cookie on `Domain`. Give `Domain` to
+  the `gate.Config` of the site too.
 - The About dialog gets the disclaimer, the cookies (`kf-theme`,
   `kf-theme-mode`, and `tz` with `TZ`), the request logs, the feedback
   line, the source link, the link to keyforge.cards, and the links to the
