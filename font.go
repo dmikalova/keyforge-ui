@@ -50,6 +50,10 @@ const CardFontsCSS = FontPrefix + "font/card.css"
 // after the style sheet of mklv-ui peek.
 const CardViewCSS = FontPrefix + "style/cardview.css"
 
+// PageCSS is the style sheet of the page color, --page. NewSite puts it
+// before the style sheets of the site, so every site has the same page.
+const PageCSS = FontPrefix + "style/page.css"
+
 // SearchDocCSS is the style sheet of the search examples of searchdoc. A
 // site that shows them puts it in its styles, with mklv-ui facets.CSS for
 // the order icons.

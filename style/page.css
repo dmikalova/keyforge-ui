@@ -1,0 +1,10 @@
+/* The page of every keyforge.cards site: the dark grey (in the light mode,
+   the cream) of the deck pages, a step from the surface of the theme. A
+   site that needs the color of the page uses var(--page). */
+:root {
+  --page: var(--surface-container-low);
+}
+
+body {
+  background: var(--page);
+}

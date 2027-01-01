@@ -129,7 +129,7 @@ func NewSite(s Site) (*layout.Site, error) {
 		Fonts:          s.Fonts,
 		Preconnect:     []string{BucketOrigin},
 		HeadingFont:    &heading,
-		Styles:         append([]string{CardFontsCSS}, s.Styles...),
+		Styles:         append([]string{CardFontsCSS, PageCSS}, s.Styles...),
 		Scripts:        s.Scripts,
 		Datastar:       s.Datastar,
 		TZ:             s.TZ,
