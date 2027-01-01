@@ -145,7 +145,6 @@ func NewSite(s Site) (*layout.Site, error) {
 			Disclaimer: Disclaimer,
 			Source:     layout.Link{URL: app.SourceURL(), Label: "Source code"},
 			Links: []layout.Link{
-				{URL: landing.URL(), Label: "More KeyForge tools", Icon: icons.Home},
 				{URL: PrivacyURL, Label: "Privacy policy", Icon: icons.Shield},
 				{URL: TermsURL, Label: "Terms of use", Icon: icons.Document},
 			},
