@@ -10,6 +10,9 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 
 ## Rules
 
+- **Use a new browser feature as an enhancement.** A Baseline Newly available
+  feature is allowed if the page still works without it. Do not add a
+  polyfill. Do not use a feature that only one browser engine has.
 - **Hold configuration, not components.** Put a component, a script or a
   style in mklv-ui. Put only KeyForge values and texts here: themes, the
   favicon template, the logo, the registry, the texts and the settings.
