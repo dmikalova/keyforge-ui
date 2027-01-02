@@ -50,6 +50,13 @@
    (it is in the flow, at the right end, over the banner). The info column is
    as tall as the whole view, so the banner stays as far as the view goes. */
 @media (min-width: 721px) {
+  /* The rulings and the other parts under the picture can make the left column
+     taller than the facts column. The facts column is as tall as the whole
+     view, so the banner stays up as far as the view goes. */
+  .mk-card:has(> .mk-card-below) > .mk-card-info {
+    align-self: stretch;
+  }
+
   .mk-peek-dialog .mk-card .mk-card-info > .mk-card-title {
     position: sticky;
     top: 0;
