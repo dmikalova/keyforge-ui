@@ -33,11 +33,52 @@
   padding-right: 0.8rem;
 }
 
+/* The close button fits the banner: it is as tall as the first line of the
+   title with the room above it and below it, and it is centered in it. */
+.mk-card .mk-card-info > .mk-card-close {
+  --banner: calc(1.35rem * 1.2 + 0.8rem);
+  --size: 1.8rem;
+
+  top: calc((var(--banner) - var(--size)) / 2);
+  right: calc((var(--banner) - var(--size)) / 2);
+  width: var(--size);
+  height: var(--size);
+}
+
+/* In the dialog the banner stays at the top while a long view scrolls: the
+   title is sticky, and so is the close button, which takes no room of its own
+   (it is in the flow, at the right end, over the banner). The info column is
+   as tall as the whole view, so the banner stays as far as the view goes. */
+@media (min-width: 721px) {
+  .mk-peek-dialog .mk-card .mk-card-info > .mk-card-title {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .mk-peek-dialog .mk-card .mk-card-info > .mk-card-close {
+    --gap: calc((var(--banner) - var(--size)) / 2);
+
+    position: sticky;
+    top: var(--gap);
+    right: auto;
+    z-index: 3;
+    margin: var(--gap) var(--gap) calc(-1 * (var(--size) + var(--gap))) auto;
+  }
+}
+
 /* On a phone the close button of the dialog is at the corner of the view,
    not on the banner. */
 @media (max-width: 720px) {
   .mk-peek-dialog .mk-card .mk-card-title {
     padding-right: 0.8rem;
+  }
+
+  .mk-peek-dialog .mk-card .mk-card-info > .mk-card-close {
+    top: 0;
+    right: 0;
+    width: 2.25rem;
+    height: 2.25rem;
   }
 }
 
