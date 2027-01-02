@@ -396,7 +396,7 @@ func TestRulings(t *testing.T) {
 }
 
 // TestRulingCodexLink checks that the type line of a ruling has the Codex
-// link on its right with the anchor of the card.
+// link on its right only for a ruling that has a Codex record.
 func TestRulingCodexLink(t *testing.T) {
 	t.Parallel()
 
@@ -406,8 +406,9 @@ func TestRulingCodexLink(t *testing.T) {
 			Kind:     "faq",
 			Question: "Q?",
 			Answer:   "A.",
+			CodexID:  "troll",
 		},
-		{Kind: "commentary", Answer: "Also a link."},
+		{Kind: "commentary", Answer: "No link."},
 	}
 
 	html := render(t, peek.Card(c.View(cardview.Options{})))
@@ -421,8 +422,8 @@ func TestRulingCodexLink(t *testing.T) {
 		t.Errorf("the view has no %q", want)
 	}
 
-	if n := strings.Count(html, "kf-cv-ruling-codex"); n != 2 {
-		t.Errorf("the view has %d Codex links, want 2", n)
+	if n := strings.Count(html, "kf-cv-ruling-codex"); n != 1 {
+		t.Errorf("the view has %d Codex links, want 1", n)
 	}
 }
 
@@ -501,32 +502,12 @@ func TestViewShowsTheCounters(t *testing.T) {
 	}
 }
 
-// TestCodexURL checks the anchor of a card in the Codex.
 func TestCodexURL(t *testing.T) {
 	t.Parallel()
 
-	c := cardview.Card{
-		Title: "Center of the Battleline", CodexTitle: "Center of the Battleline",
-		Rulings: []cardview.Ruling{{Kind: "commentary"}, {Kind: "faq"}},
-	}
-
-	for kind, want := range map[string]string{
-		"faq":        "https://codex.keyforge.cards/#center-of-the-battleline",
-		"commentary": "https://codex.keyforge.cards/#center-of-the-battleline-2",
-	} {
-		if got := c.CodexURL(kind); got != want {
-			t.Errorf("CodexURL(%q) = %q, want %q", kind, got, want)
-		}
-	}
-
-	d := cardview.Card{
-		Title:      "Bumpsy auf Deutsch",
-		CodexTitle: "Ghosthawk's Call",
-		Rulings:    []cardview.Ruling{{Kind: "ruling"}},
-	}
-	if got, want := d.CodexURL(
-		"ruling",
-	), "https://codex.keyforge.cards/#ghosthawks-call"; got != want {
-		t.Errorf("English name: %q, want %q", got, want)
+	if got, want := cardview.CodexURL(
+		"bumpsy-2",
+	), "https://codex.keyforge.cards/#bumpsy-2"; got != want {
+		t.Errorf("CodexURL = %q, want %q", got, want)
 	}
 }

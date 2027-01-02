@@ -11,8 +11,6 @@ package cardview
 import (
 	"slices"
 	"strconv"
-	"strings"
-	"unicode"
 
 	"github.com/a-h/templ"
 	"github.com/dmikalova/mklv-ui/peek"
@@ -25,9 +23,6 @@ type Card struct {
 	// ID is the gallery card ID, such as "troll-brobnar".
 	ID    string
 	Title string
-	// CodexTitle is the English name of the card, for the link to the Codex, which
-	// has English names only. Empty means Title.
-	CodexTitle string
 	// Image is the URL of the image of the view. Empty shows the image of
 	// the shown printing.
 	Image string
@@ -84,6 +79,10 @@ type Ruling struct {
 	// Mentions are the cards that the text names, as the rulings feed has
 	// them. Their names link to the cards.
 	Mentions []Mention
+	// CodexID is the ID of the record of the ruling in the Codex, the anchor of
+	// https://codex.keyforge.cards/#<id>, as the rulings feed has it. If set,
+	// the type line of the ruling has an icon link to it, on the right.
+	CodexID string
 }
 
 // QuestionParts is the question with the names of the cards as links. self
@@ -486,51 +485,5 @@ func orNop(c templ.Component) templ.Component {
 	return c
 }
 
-// codexKinds is the order of the kinds of ruling in the Codex: a card has one
-// record for each kind, and the records of the same name get the anchors
-// "name", "name-2" and "name-3" in this order.
-var codexKinds = []string{"faq", "ruling", "commentary"}
-
-// CodexURL is the address of the record of a kind of ruling of a card in the
-// Codex. The anchor of a record is the slug of its title, the name of the
-// card, and a number after the first record of that name: the cards' records
-// follow the order of codexKinds, for the kinds that the card has. A ruling
-// that the Codex files under a rule heading has another record: the link then
-// opens the Codex at a record of the card or at the top.
-func (c Card) CodexURL(kind string) string {
-	title := c.CodexTitle
-	if title == "" {
-		title = c.Title
-	}
-
-	var b strings.Builder
-
-	for _, r := range strings.ToLower(title) {
-		switch {
-		case r == ' ':
-			b.WriteByte('-')
-		case r == '-' || r == '_' || unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r):
-			b.WriteRune(r)
-		}
-	}
-
-	n := 0
-
-	for _, k := range codexKinds {
-		if !slices.ContainsFunc(c.Rulings, func(r Ruling) bool { return r.Kind == k }) {
-			continue
-		}
-
-		n++
-
-		if k == kind {
-			break
-		}
-	}
-
-	if n > 1 {
-		b.WriteString("-" + strconv.Itoa(n))
-	}
-
-	return "https://codex.keyforge.cards/#" + b.String()
-}
+// CodexURL is the address of a record of the Codex, by its ID.
+func CodexURL(id string) string { return "https://codex.keyforge.cards/#" + id }
