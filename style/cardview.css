@@ -151,7 +151,8 @@
 }
 
 .kf-cv-mask {
-  background-color: currentColor;
+  /* Dark grey, as the icons of the deck lists: not the black of the text. */
+  background-color: var(--on-surface-variant, currentColor);
   -webkit-mask: var(--ico) center / contain no-repeat;
   mask: var(--ico) center / contain no-repeat;
 }
